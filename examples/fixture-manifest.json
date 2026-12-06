@@ -1,0 +1,21 @@
+{
+  "schema_version": "0.1",
+  "fixture_id": "invoice-v1-v2",
+  "fixture_hash": "ffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffffff",
+  "case_sets": [
+    {
+      "check_id": "existing-tests",
+      "case_ids": [
+        "unit-client"
+      ]
+    },
+    {
+      "check_id": "invoice-behavior",
+      "case_ids": [
+        "invoice-valid",
+        "invoice-other-id",
+        "invoice-rejected"
+      ]
+    }
+  ]
+}

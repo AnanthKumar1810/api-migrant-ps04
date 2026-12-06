@@ -1,0 +1,10 @@
+{
+  "scope": "Selected actual runtime evidence; unchanged source snapshots are supplied in ../bundle",
+  "omitted_redundant_runtime_trees": [
+    "prepared",
+    "original",
+    "candidate",
+    "job.json"
+  ],
+  "original_runtime_manifest": "runtime-export-manifest.json"
+}

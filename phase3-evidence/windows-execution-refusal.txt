@@ -1,0 +1,1 @@
+{"error": "ContractError", "detail": "Execution and run-store commands require the supported Linux isolation profile; analyze is portable", "verified": false}

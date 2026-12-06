@@ -1,0 +1,13 @@
+node_modules/
+.runs/
+.env
+*.key
+*.pem
+__pycache__/
+.venv/
+build/
+dist/
+*.egg-info/
+phase2-evidence/
+
+.venv-approvals/

@@ -1,0 +1,16 @@
+test_changed_report_is_rejected (__main__.MappingApprovalTests.test_changed_report_is_rejected) ... ok
+test_duplicate_json_keys_are_rejected (__main__.MappingApprovalTests.test_duplicate_json_keys_are_rejected) ... ok
+test_invalid_fields_are_rejected (__main__.MappingApprovalTests.test_invalid_fields_are_rejected) ... ok
+test_invalid_utf8_is_rejected (__main__.MappingApprovalTests.test_invalid_utf8_is_rejected) ... ok
+test_matching_hash_does_not_replace_schema_validation (__main__.MappingApprovalTests.test_matching_hash_does_not_replace_schema_validation) ... ok
+test_missing_validator_is_explicit_not_schema_rejection (__main__.MappingApprovalTests.test_missing_validator_is_explicit_not_schema_rejection) ... ok
+test_nonbytes_are_rejected (__main__.MappingApprovalTests.test_nonbytes_are_rejected) ... ok
+test_oversized_report_is_rejected (__main__.MappingApprovalTests.test_oversized_report_is_rejected) ... ok
+test_record_cannot_be_reassigned (__main__.MappingApprovalTests.test_record_cannot_be_reassigned) ... ok
+test_reviewed_report_is_accepted (__main__.MappingApprovalTests.test_reviewed_report_is_accepted) ... ok
+test_valid_record (__main__.MappingApprovalTests.test_valid_record) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.150s
+
+OK

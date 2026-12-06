@@ -1,0 +1,64 @@
+Current release: 0.8.0. Read RELEASE_START_HERE.md and release-evidence/. Real-engineer pilot and native Windows UI qualification remain pending. Older content below is historical.
+
+Current release: Phase 6. Read PHASE_6_START_HERE.md and phase6-evidence/. The following content is historical.
+
+Phase 1 actual validation output
+Node: v24.19.0
+PowerShell: 7.6.9
+No Python, model, Docker or migration execution was performed.
+
+Contract/schema/document checks:
+{
+  "schema_cases": 20,
+  "schema_cases_passed": 20,
+  "documents_checked": 13,
+  "illustrative_bundle_outcome": "VERIFICATION_INCOMPLETE",
+  "production_execution_performed": false
+}
+
+Reference conformance tests:
+Γ£ö published JSON schemas reject unsafe and malformed documents (980.0842ms)
+Γ£ö complete internally consistent fabricated evidence satisfies reference policy (3.3512ms)
+Γ£ö illustrative evidence cannot verify (1.103ms)
+Γ£ö missing behavioral check (1.088ms)
+Γ£ö stale candidate approval (0.8966ms)
+Γ£ö changed environment invalidates approval (0.9485ms)
+Γ£ö check from another run (1.0509ms)
+Γ£ö duplicate check cannot replace missing coverage (0.9015ms)
+Γ£ö wrong source was checked (0.8891ms)
+Γ£ö skipped candidate cases (0.9777ms)
+Γ£ö candidate timeout (1.3402ms)
+Γ£ö empty test collection (0.8343ms)
+Γ£ö partial candidate failure (0.8546ms)
+Γ£ö failing old baseline (0.7564ms)
+Γ£ö unresolved mapping (0.7564ms)
+Γ£ö unresolved affected usage (0.7659ms)
+Γ£ö unconfirmed candidate usage (0.7062ms)
+Γ£ö unsupported input (0.7552ms)
+Γ£ö user cancellation (0.6407ms)
+Γ£ö provider error (0.6912ms)
+Γ£ö empty repair (0.6982ms)
+Γ£ö candidate identical to original (1.1463ms)
+Γ£ö protected test mutation (0.8043ms)
+Γ£ö new unreviewed file (0.6579ms)
+Γ£ö missing approval (0.6902ms)
+Γ£ö no candidate for regression (0.7309ms)
+Γ£ö incomplete lifecycle (0.7029ms)
+Γ£ö expected case substituted (0.6958ms)
+Γ£ö server not ready (0.6649ms)
+Γ£ö counts disagree (0.6313ms)
+Γ£ö unchanged original is reported without a repair claim (0.8153ms)
+Γ£ö model-provided success declaration is not authoritative (0.8068ms)
+Γ£ö report explanations cannot substitute a different result reason (1.3542ms)
+Γ£ö repair cannot silently widen editable scope (0.7999ms)
+Γ£ö model egress requires explicit configuration consent (0.7053ms)
+Γ£ö shell invocation is rejected even with absolute executable (0.6356ms)
+Γ£ö behavioral evaluation cannot be omitted (1.0735ms)
+Γä╣ tests 37
+Γä╣ suites 0
+Γä╣ pass 37
+Γä╣ fail 0
+Γä╣ cancelled 0
+Γä╣ skipped 0
+Γä╣ todo 0
+Γä╣ duration_ms 2350.6696

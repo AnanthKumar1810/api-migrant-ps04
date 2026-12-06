@@ -1,0 +1,15 @@
+{
+  "release": "0.8.0",
+  "phase7": "IMPLEMENTED_AND_QUALIFIED_LOCAL_PROFILE",
+  "phase8_automated": "IMPLEMENTED_AND_QUALIFIED",
+  "phase8_human_pilot": "NOT_STARTED",
+  "native_windows_ui": "PENDING",
+  "python_tests": 215,
+  "node_tests": 37,
+  "schema_cases": 20,
+  "browser_checks": 11,
+  "reliability_cases": 12,
+  "actual_repeats": 3,
+  "fresh_wheel_install": "passed",
+  "scope": "Local single-user, registered deterministic request-key rename. No public hosted or universal repair claim."
+}

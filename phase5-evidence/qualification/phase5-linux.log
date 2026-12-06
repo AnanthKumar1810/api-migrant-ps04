@@ -1,0 +1,8 @@
+test_actual_original_failure_candidate_success_and_export (__main__.LinuxQualification.test_actual_original_failure_candidate_success_and_export) ... ok
+test_actual_worker_printing_expected_output_without_http_fails (__main__.LinuxQualification.test_actual_worker_printing_expected_output_without_http_fails) ... ok
+test_cancelled_verification_never_reports_verified (__main__.LinuxQualification.test_cancelled_verification_never_reports_verified) ... ok
+
+----------------------------------------------------------------------
+Ran 3 tests in 12.702s
+
+OK

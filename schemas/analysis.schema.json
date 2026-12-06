@@ -1,0 +1,501 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "analysis_id",
+    "profile",
+    "execution_performed",
+    "review_required",
+    "verification_status",
+    "inputs",
+    "changes",
+    "mapping_candidates",
+    "operation_pairs",
+    "contract_issues",
+    "call_sites",
+    "usages",
+    "coverage_gaps",
+    "files_parsed",
+    "functions_inspected",
+    "limitations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "0.3"
+    },
+    "analysis_id": {
+      "type": "string"
+    },
+    "profile": {
+      "type": "string"
+    },
+    "execution_performed": {
+      "const": false
+    },
+    "review_required": {
+      "type": "boolean"
+    },
+    "verification_status": {
+      "const": "NOT_PERFORMED"
+    },
+    "inputs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "path",
+          "sha256",
+          "bytes"
+        ],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[0-9a-f]{64}$"
+          },
+          "bytes": {
+            "type": "integer",
+            "minimum": 0
+          }
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "old_operation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "new_operation": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "operation_id": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "old_pointer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "new_pointer": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "type": "string"
+          },
+          "area": {
+            "type": "string"
+          },
+          "old_field": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "new_field": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "type": "string"
+            }
+          },
+          "old_schema": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "new_schema": {
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "new_required": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "potentially_breaking": {
+            "type": "boolean"
+          },
+          "requires_review": {
+            "type": "boolean"
+          },
+          "parameter_location": {
+            "type": "string"
+          },
+          "parameter_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "old_operation",
+          "new_operation",
+          "operation_id",
+          "old_pointer",
+          "new_pointer",
+          "id",
+          "kind",
+          "area",
+          "old_field",
+          "new_field",
+          "old_schema",
+          "new_schema",
+          "new_required",
+          "potentially_breaking"
+        ]
+      }
+    },
+    "mapping_candidates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "request_field",
+              "response_field"
+            ]
+          },
+          "area": {
+            "type": "string"
+          },
+          "old_operation": {
+            "type": "string"
+          },
+          "new_operation": {
+            "type": "string"
+          },
+          "old_field": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "new_field": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "old_pointer": {
+            "type": "string"
+          },
+          "new_pointer": {
+            "type": "string"
+          },
+          "change_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "status": {
+            "const": "proposed"
+          },
+          "basis": {
+            "const": "matching_structural_shape_not_semantic_proof"
+          },
+          "ambiguous": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "area",
+          "old_operation",
+          "new_operation",
+          "old_field",
+          "new_field",
+          "old_pointer",
+          "new_pointer",
+          "change_ids",
+          "status",
+          "basis",
+          "ambiguous"
+        ]
+      }
+    },
+    "operation_pairs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "old": {
+            "type": "string"
+          },
+          "new": {
+            "type": "string"
+          },
+          "basis": {
+            "enum": [
+              "same_method_path",
+              "unique_operation_id"
+            ]
+          }
+        },
+        "required": [
+          "old",
+          "new",
+          "basis"
+        ]
+      }
+    },
+    "contract_issues": {
+      "type": "array",
+      "items": {
+        "type": "object"
+      }
+    },
+    "call_sites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "library": {
+            "enum": [
+              "requests",
+              "httpx"
+            ]
+          },
+          "method": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "url_template": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "$ref": "#/$defs/source"
+          },
+          "function": {
+            "type": "string"
+          },
+          "matched_operations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "certainty": {
+            "enum": [
+              "confirmed",
+              "candidate"
+            ]
+          },
+          "call_chain": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "library",
+          "method",
+          "url_template",
+          "source",
+          "function",
+          "matched_operations",
+          "certainty",
+          "call_chain"
+        ]
+      }
+    },
+    "usages": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "change_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "operation": {
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "endpoint",
+              "request_shape",
+              "request_field",
+              "response_field"
+            ]
+          },
+          "source": {
+            "$ref": "#/$defs/source"
+          },
+          "certainty": {
+            "enum": [
+              "confirmed",
+              "candidate"
+            ]
+          },
+          "call_id": {
+            "type": "string"
+          },
+          "call_chain": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "detail": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "change_ids",
+          "operation",
+          "kind",
+          "source",
+          "certainty",
+          "call_id",
+          "call_chain",
+          "detail"
+        ]
+      }
+    },
+    "coverage_gaps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "type": "string"
+          },
+          "source": {
+            "$ref": "#/$defs/source"
+          },
+          "function": {
+            "type": "string"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "call_chain": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "code",
+          "source",
+          "function",
+          "detail",
+          "call_chain"
+        ]
+      }
+    },
+    "files_parsed": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "functions_inspected": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "path": {
+          "type": "string"
+        },
+        "start_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "end_line": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "start_column": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "end_column": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "snippet": {
+          "type": "string",
+          "maxLength": 600
+        }
+      },
+      "required": [
+        "path",
+        "start_line",
+        "end_line",
+        "start_column",
+        "end_column",
+        "snippet"
+      ]
+    }
+  }
+}

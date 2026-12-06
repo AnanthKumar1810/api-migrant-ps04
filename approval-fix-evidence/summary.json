@@ -1,0 +1,25 @@
+{
+  "checks": [
+    {
+      "name": "approvals",
+      "exit_code": 0
+    },
+    {
+      "name": "phase3-regressions",
+      "exit_code": 0
+    },
+    {
+      "name": "node-regressions",
+      "exit_code": 0
+    },
+    {
+      "name": "setup-repeat",
+      "exit_code": 0
+    }
+  ],
+  "approval_tests": 11,
+  "phase3_tests": 36,
+  "node_tests": 37,
+  "offline_dependency_install_verified": true,
+  "linux_isolation_rerun": false
+}

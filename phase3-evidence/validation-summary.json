@@ -1,0 +1,22 @@
+{
+  "python": "3.12.10",
+  "platform": "win32",
+  "phase3_tests": {
+    "passed": 36,
+    "failed": 0
+  },
+  "node_regressions": {
+    "passed": 37,
+    "failed": 0
+  },
+  "schema_cases": {
+    "passed": 20,
+    "failed": 0
+  },
+  "policy_vectors_checked": 29,
+  "python_source_files_parsed": 20,
+  "example_cli_exit": 2,
+  "windows_execution_refused": true,
+  "linux_phase2_suite_rerun": false,
+  "wheel_built": false
+}

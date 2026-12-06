@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "version": "0.8.0",
+  "isolated_import": true,
+  "assets_present": true,
+  "permission_fix_packaged": true,
+  "privacy_guard_packaged": true,
+  "semantic_gate": "passed",
+  "outcome": "VERIFIED_PATCH"
+}

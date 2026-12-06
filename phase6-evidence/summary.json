@@ -1,0 +1,13 @@
+{
+  "phase": 6,
+  "scope": "local single-user registered request-key rename review",
+  "python_tests": 156,
+  "node_tests": 37,
+  "schema_cases": 20,
+  "new_http_journal_tests": 26,
+  "new_actual_linux_workflow_tests": 1,
+  "browser_checks": 11,
+  "browser_passed": true,
+  "windows_ui_qualification": "pending",
+  "linux_qualification": "passed"
+}

@@ -1,0 +1,50 @@
+approvals 0
+phase3 0
+migration 0
+phase2-linux 0
+phase5-linux 0
+node-reference 0
+schema-cases 0
+{
+  "profile": "linux-bwrap-offline-v1",
+  "python": "3.12.16",
+  "kernel": "6.18.56",
+  "checks": [
+    {
+      "name": "approvals",
+      "exit_code": 0,
+      "tests": 11
+    },
+    {
+      "name": "phase3",
+      "exit_code": 0,
+      "tests": 36
+    },
+    {
+      "name": "migration",
+      "exit_code": 0,
+      "tests": 39
+    },
+    {
+      "name": "phase2-linux",
+      "exit_code": 0,
+      "tests": 40
+    },
+    {
+      "name": "phase5-linux",
+      "exit_code": 0,
+      "tests": 3
+    },
+    {
+      "name": "node-reference",
+      "exit_code": 0,
+      "tests": 37
+    },
+    {
+      "name": "schema-cases",
+      "exit_code": 0,
+      "tests": null
+    }
+  ],
+  "passed": true
+}

@@ -1,0 +1,42 @@
+test_bad_zip_is_actionable (__main__.ArchiveTests.test_bad_zip_is_actionable) ... ok
+test_case_colliding_directories (__main__.ArchiveTests.test_case_colliding_directories) ... ok
+test_case_collisions (__main__.ArchiveTests.test_case_collisions) ... ok
+test_data_substitution (__main__.ArchiveTests.test_data_substitution) ... ok
+test_file_directory_collision (__main__.ArchiveTests.test_file_directory_collision) ... ok
+test_manifest_does_not_replace_semantic_gate (__main__.ArchiveTests.test_manifest_does_not_replace_semantic_gate) ... ok
+test_missing_manifest (__main__.ArchiveTests.test_missing_manifest) ... ok
+test_never_overwrites_output (__main__.ArchiveTests.test_never_overwrites_output) ... ok
+test_non_regular_entry (__main__.ArchiveTests.test_non_regular_entry) ... ok
+test_path_complexity_is_bounded (__main__.ArchiveTests.test_path_complexity_is_bounded) ... ok
+test_portable_reserved_names (__main__.ArchiveTests.test_portable_reserved_names) ... ok
+test_roundtrip (__main__.ArchiveTests.test_roundtrip) ... ok
+test_symlink (__main__.ArchiveTests.test_symlink) ... ok
+test_traversal (__main__.ArchiveTests.test_traversal) ... ok
+test_bad_key_length (__main__.KeyTests.test_bad_key_length) ... ok
+test_key_is_secret_and_exclusive (__main__.KeyTests.test_key_is_secret_and_exclusive) ... ok
+test_linked_key_is_rejected (__main__.KeyTests.test_linked_key_is_rejected) ... ok
+test_posix_group_permissions_are_rejected (__main__.KeyTests.test_posix_group_permissions_are_rejected) ... ok
+test_backup_output_cannot_be_inside_workspace (__main__.OperationsTests.test_backup_output_cannot_be_inside_workspace) ... ok
+test_backup_refuses_live_owner (__main__.OperationsTests.test_backup_refuses_live_owner) ... ok
+test_backup_restore_preserves_journal_and_files (__main__.OperationsTests.test_backup_restore_preserves_journal_and_files) ... ok
+test_corrupt_journal_releases_lock (__main__.OperationsTests.test_corrupt_journal_releases_lock) ... ok
+test_restore_never_overwrites (__main__.OperationsTests.test_restore_never_overwrites) ... ok
+test_restore_rejects_forged_database (__main__.OperationsTests.test_restore_rejects_forged_database) ... ok
+test_workspace_is_bound_to_registered_repository (__main__.OperationsTests.test_workspace_is_bound_to_registered_repository) ... ok
+test_booleans_are_not_durations (__main__.PilotTests.test_booleans_are_not_durations) ... ok
+test_duplicate_records_are_not_more_participants (__main__.PilotTests.test_duplicate_records_are_not_more_participants) ... ok
+test_empty_report_never_invents_participants (__main__.PilotTests.test_empty_report_never_invents_participants) ... ok
+test_failed_setup_can_be_recorded_without_export (__main__.PilotTests.test_failed_setup_can_be_recorded_without_export) ... ok
+test_no_names_or_extra_personal_data (__main__.PilotTests.test_no_names_or_extra_personal_data) ... ok
+test_requires_recorded_consent (__main__.PilotTests.test_requires_recorded_consent) ... ok
+test_unknown_categories_rejected (__main__.PilotTests.test_unknown_categories_rejected) ... ok
+test_valid_self_report (__main__.PilotTests.test_valid_self_report) ... ok
+test_relative_locations_without_source_snippets_or_absolute_roots (__main__.SarifTests.test_relative_locations_without_source_snippets_or_absolute_roots) ... ok
+test_nested_credentials_are_rejected_before_copy (__main__.SourcePrivacyTests.test_nested_credentials_are_rejected_before_copy) ... ok
+test_private_key_marker_is_rejected (__main__.SourcePrivacyTests.test_private_key_marker_is_rejected) ... ok
+test_workbench_does_not_copy_detected_secret (__main__.SourcePrivacyTests.test_workbench_does_not_copy_detected_secret) ... ok
+
+----------------------------------------------------------------------
+Ran 37 tests in 0.150s
+
+OK

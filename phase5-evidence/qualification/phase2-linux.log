@@ -1,0 +1,45 @@
+test_duplicate_json_key_rejected (test_phase2.Contracts.test_duplicate_json_key_rejected) ... ok
+test_nonfinite_json_rejected (test_phase2.Contracts.test_nonfinite_json_rejected) ... ok
+test_packaged_schemas_do_not_drift (test_phase2.Contracts.test_packaged_schemas_do_not_drift) ... ok
+test_python_port_matches_javascript_reference (test_phase2.Contracts.test_python_port_matches_javascript_reference) ... ok
+test_strict_schema_types_unknown_fields (test_phase2.Contracts.test_strict_schema_types_unknown_fields) ... ok
+test_valid_project_loads (test_phase2.Contracts.test_valid_project_loads) ... ok
+test_bundle_validates_and_does_not_claim_repair (test_phase2.Integration.test_bundle_validates_and_does_not_claim_repair) ... ok
+test_export_integrity_and_tampering (test_phase2.Integration.test_export_integrity_and_tampering) ... ok
+test_offline_preparation_used_hash_locked_dependency (test_phase2.Integration.test_offline_preparation_used_hash_locked_dependency) ... ok
+test_original_and_snapshot_unchanged (test_phase2.Integration.test_original_and_snapshot_unchanged) ... ok
+test_real_old_new_regression (test_phase2.Integration.test_real_old_new_regression) ... ok
+test_second_fresh_run_has_identical_context (test_phase2.Integration.test_second_fresh_run_has_identical_context) ... ok
+test_unindexed_hidden_file_rejected (test_phase2.Integration.test_unindexed_hidden_file_rejected) ... ok
+test_cancellation_is_persisted (test_phase2.Journal.test_cancellation_is_persisted) ... ok
+test_recovery_preserves_partial_artifacts (test_phase2.Journal.test_recovery_preserves_partial_artifacts) ... ok
+test_single_worker_lease (test_phase2.Journal.test_single_worker_lease) ... ok
+test_killed_controller_recovers_partial_run_without_resuming (test_phase2.LiveRecovery.test_killed_controller_recovers_partial_run_without_resuming) ... ok
+test_live_cancellation_finishes_and_keeps_evidence (test_phase2.LiveRecovery.test_live_cancellation_finishes_and_keeps_evidence) ... ok
+test_actual_nine_isolation_probes (test_phase2.NativeSandbox.test_actual_nine_isolation_probes) ... ok
+test_cancel_kills_namespace_process_group (test_phase2.NativeSandbox.test_cancel_kills_namespace_process_group) ... ok
+test_memory_allocation_is_limited (test_phase2.NativeSandbox.test_memory_allocation_is_limited) ... ok
+test_no_unsafe_fallback_when_sandbox_missing (test_phase2.NativeSandbox.test_no_unsafe_fallback_when_sandbox_missing) ... ok
+test_output_flood_is_bounded (test_phase2.NativeSandbox.test_output_flood_is_bounded) ... ok
+test_timeout_kills_namespace_process_group (test_phase2.NativeSandbox.test_timeout_kills_namespace_process_group) ... ok
+test_behavior_is_compared_independently (test_phase2.ResultHandling.test_behavior_is_compared_independently) ... ok
+test_header_and_json_credentials_redacted (test_phase2.ResultHandling.test_header_and_json_credentials_redacted) ... ok
+test_lock_tampering_and_remote_requirement_rejected (test_phase2.ResultHandling.test_lock_tampering_and_remote_requirement_rejected) ... ok
+test_missing_fixture_readiness_rejected (test_phase2.ResultHandling.test_missing_fixture_readiness_rejected) ... ok
+test_printed_success_is_not_test_evidence (test_phase2.ResultHandling.test_printed_success_is_not_test_evidence) ... ok
+test_component_symlink_read_rejected (test_phase2.Snapshots.test_component_symlink_read_rejected) ... ok
+test_file_mutation_during_read_rejected (test_phase2.Snapshots.test_file_mutation_during_read_rejected) ... ok
+test_hardlink_rejected (test_phase2.Snapshots.test_hardlink_rejected) ... ok
+test_parent_traversal_and_absolute_paths_rejected (test_phase2.Snapshots.test_parent_traversal_and_absolute_paths_rejected) ... ok
+test_secret_and_cache_files_excluded (test_phase2.Snapshots.test_secret_and_cache_files_excluded) ... ok
+test_snapshot_destination_inside_repo_rejected (test_phase2.Snapshots.test_snapshot_destination_inside_repo_rejected) ... ok
+test_snapshot_hashes_exact_bytes_and_is_repeatable (test_phase2.Snapshots.test_snapshot_hashes_exact_bytes_and_is_repeatable) ... ok
+test_source_size_limit (test_phase2.Snapshots.test_source_size_limit) ... ok
+test_special_file_rejected_without_blocking (test_phase2.Snapshots.test_special_file_rejected_without_blocking) ... ok
+test_symlink_directory_rejected (test_phase2.Snapshots.test_symlink_directory_rejected) ... ok
+test_symlink_file_rejected (test_phase2.Snapshots.test_symlink_file_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 40 tests in 18.054s
+
+OK

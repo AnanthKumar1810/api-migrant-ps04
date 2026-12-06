@@ -1,0 +1,14 @@
+{
+  "schema_version": "0.5",
+  "strategy": "literal_request_key_v1",
+  "fixture_id": "request-rename-v1",
+  "editable_roots": [
+    "src"
+  ],
+  "protected_roots": [
+    "tests",
+    "contracts",
+    "wheelhouse",
+    "migrations"
+  ]
+}

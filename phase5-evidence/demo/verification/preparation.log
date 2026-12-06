@@ -1,0 +1,10 @@
+Looking in links: /source/wheelhouse
+Processing ./wheelhouse/anyio-4.16.0-py3-none-any.whl (from -r /source/requirements.lock (line 1))
+Processing ./wheelhouse/certifi-2026.11.20-py3-none-any.whl (from -r /source/requirements.lock (line 2))
+Processing ./wheelhouse/h11-0.16.0-py3-none-any.whl (from -r /source/requirements.lock (line 3))
+Processing ./wheelhouse/httpcore-1.0.9-py3-none-any.whl (from -r /source/requirements.lock (line 4))
+Processing ./wheelhouse/httpx-0.28.1-py3-none-any.whl (from -r /source/requirements.lock (line 5))
+Processing ./wheelhouse/idna-3.21-py3-none-any.whl (from -r /source/requirements.lock (line 6))
+Processing ./wheelhouse/typing_extensions-4.16.0-py3-none-any.whl (from -r /source/requirements.lock (line 7))
+Installing collected packages: typing_extensions, idna, httpx, httpcore, h11, certifi, anyio
+Successfully installed anyio-4.16.0 certifi-2026.11.20 h11-0.16.0 httpcore-1.0.9 httpx-0.28.1 idna-3.21 typing_extensions-4.16.0

@@ -1,0 +1,45 @@
+✔ published JSON schemas reject unsafe and malformed documents (444.953269ms)
+✔ complete internally consistent fabricated evidence satisfies reference policy (2.010595ms)
+✔ illustrative evidence cannot verify (1.265917ms)
+✔ missing behavioral check (0.418038ms)
+✔ stale candidate approval (0.305473ms)
+✔ changed environment invalidates approval (0.272494ms)
+✔ check from another run (0.239988ms)
+✔ duplicate check cannot replace missing coverage (0.314158ms)
+✔ wrong source was checked (0.313407ms)
+✔ skipped candidate cases (0.378804ms)
+✔ candidate timeout (0.316444ms)
+✔ empty test collection (0.272344ms)
+✔ partial candidate failure (0.210941ms)
+✔ failing old baseline (0.178684ms)
+✔ unresolved mapping (0.16793ms)
+✔ unresolved affected usage (0.220704ms)
+✔ unconfirmed candidate usage (0.222808ms)
+✔ unsupported input (0.183387ms)
+✔ user cancellation (0.214259ms)
+✔ provider error (0.181304ms)
+✔ empty repair (0.219129ms)
+✔ candidate identical to original (0.234331ms)
+✔ protected test mutation (0.196129ms)
+✔ new unreviewed file (0.189498ms)
+✔ missing approval (0.193174ms)
+✔ no candidate for regression (0.194013ms)
+✔ incomplete lifecycle (0.179179ms)
+✔ expected case substituted (0.182504ms)
+✔ server not ready (0.187175ms)
+✔ counts disagree (0.181522ms)
+✔ unchanged original is reported without a repair claim (0.794987ms)
+✔ model-provided success declaration is not authoritative (0.359625ms)
+✔ report explanations cannot substitute a different result reason (0.325616ms)
+✔ repair cannot silently widen editable scope (0.185282ms)
+✔ model egress requires explicit configuration consent (0.148331ms)
+✔ shell invocation is rejected even with absolute executable (0.171169ms)
+✔ behavioral evaluation cannot be omitted (0.18936ms)
+ℹ tests 37
+ℹ suites 0
+ℹ pass 37
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 521.625368

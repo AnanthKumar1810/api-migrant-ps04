@@ -1,0 +1,109 @@
+{
+  "schema_version": "0.1",
+  "project": "request-rename",
+  "deployment": {
+    "mode": "local",
+    "bind_host": "127.0.0.1"
+  },
+  "repository": {
+    "root": ".",
+    "source_roots": [
+      "src"
+    ],
+    "runtime": "python3.12",
+    "http_clients": [
+      "httpx-sync"
+    ],
+    "max_source_files": 1000,
+    "max_source_bytes": 10485760
+  },
+  "integration": {
+    "id": "request-rename-provider",
+    "old_contract": "contracts/old.json",
+    "new_contract": "contracts/new.json",
+    "openapi_profile": "oas30-json-core",
+    "migration_notes": "migrations/rename.md"
+  },
+  "analysis": {
+    "max_call_depth": 3,
+    "unresolved_policy": "report_and_block_affected_verification"
+  },
+  "repair": {
+    "enabled": false,
+    "editable_roots": [
+      "src"
+    ],
+    "protected_roots": [
+      "tests",
+      "fixtures",
+      "contracts"
+    ],
+    "approval": "candidate_and_context_hash",
+    "max_candidates": 3
+  },
+  "preparation": {
+    "profile_id": "offline-wheels-v1",
+    "dependency_lock": "requirements.lock",
+    "allow_network": false,
+    "allowed_hosts": [],
+    "credentials": "none",
+    "timeout_seconds": 300
+  },
+  "execution": {
+    "profile_id": "linux-bwrap-offline-v1",
+    "network": "fixture_only",
+    "credentials": "none",
+    "cpu_limit": 1,
+    "memory_mib": 1024,
+    "pid_limit": 128,
+    "timeout_seconds": 300,
+    "max_log_bytes": 1048576
+  },
+  "verification": {
+    "fixture_id": "request-rename-v1",
+    "baseline_required": true,
+    "checks": [
+      {
+        "id": "existing-tests",
+        "kind": "project_tests",
+        "required": true,
+        "command": [
+          "python",
+          "-m",
+          "unittest",
+          "discover",
+          "-s",
+          "tests",
+          "-v"
+        ],
+        "expected_min_cases": 1,
+        "timeout_seconds": 120
+      },
+      {
+        "id": "invoice-behavior",
+        "kind": "behavior",
+        "required": true,
+        "command": [
+          "api-migration-fixture",
+          "request-rename-v1"
+        ],
+        "expected_min_cases": 4,
+        "timeout_seconds": 120
+      }
+    ]
+  },
+  "model": {
+    "enabled": false,
+    "provider_id": "not-configured",
+    "model_id": "not-configured",
+    "credential_env": "API_MIGRATION_MODEL_KEY",
+    "source_egress": "disabled",
+    "max_calls": 12,
+    "max_tokens": 40000
+  },
+  "retention": {
+    "run_days": 30,
+    "raw_source_days": 7,
+    "log_redaction": true
+  }
+}

@@ -1,0 +1,3 @@
+{"kind": "project_observation", "fixture_ready": true, "returncode": 0, "stdout": "{\"kind\": \"unittest_results\", \"cases\": [{\"id\": \"test_client.PayloadTests.test_values\", \"status\": \"passed\"}]}\n", "stderr": ""}
+
+STDERR

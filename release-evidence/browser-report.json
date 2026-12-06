@@ -1,0 +1,20 @@
+{
+  "passed": true,
+  "browser": "159.0.8154.6",
+  "desktop": "1440x1000",
+  "mobile": "390x844",
+  "checks": [
+    "analysis",
+    "explicit mapping approval",
+    "candidate diff",
+    "explicit candidate approval",
+    "actual Linux verification",
+    "six check groups",
+    "literal untrusted text",
+    "evidence download",
+    "mobile overflow",
+    "no browser errors",
+    "no external page requests"
+  ],
+  "export_bytes": 2821800
+}

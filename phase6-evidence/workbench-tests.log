@@ -1,0 +1,31 @@
+test_analysis_build_and_export_preserve_input (__main__.HTTPTests.test_analysis_build_and_export_preserve_input) ... ok
+test_arbitrary_repository_and_unknown_fields_rejected (__main__.HTTPTests.test_arbitrary_repository_and_unknown_fields_rejected) ... ok
+test_cancelled_approval_does_not_publish_approval_file (__main__.HTTPTests.test_cancelled_approval_does_not_publish_approval_file) ... ok
+test_candidate_approval_binds_reviewed_context (__main__.HTTPTests.test_candidate_approval_binds_reviewed_context) ... ok
+test_changed_analysis_hash_rejected (__main__.HTTPTests.test_changed_analysis_hash_rejected) ... ok
+test_completed_review_survives_restart_without_reapproval (__main__.HTTPTests.test_completed_review_survives_restart_without_reapproval) ... ok
+test_corrupt_artifact_does_not_become_verified (__main__.HTTPTests.test_corrupt_artifact_does_not_become_verified) ... ok
+test_cross_origin_requests_rejected (__main__.HTTPTests.test_cross_origin_requests_rejected) ... ok
+test_export_tampering_is_rejected (__main__.HTTPTests.test_export_tampering_is_rejected) ... ok
+test_foreign_host_rejected (__main__.HTTPTests.test_foreign_host_rejected) ... ok
+test_only_registered_artifacts_are_downloadable (__main__.HTTPTests.test_only_registered_artifacts_are_downloadable) ... ok
+test_original_snapshot_change_blocks_actions (__main__.HTTPTests.test_original_snapshot_change_blocks_actions) ... ok
+test_post_requires_origin_and_json (__main__.HTTPTests.test_post_requires_origin_and_json) ... ok
+test_repository_change_blocks_actions (__main__.HTTPTests.test_repository_change_blocks_actions) ... ok
+test_review_confirmation_required (__main__.HTTPTests.test_review_confirmation_required) ... ok
+test_routes_do_not_allow_paths_or_queries (__main__.HTTPTests.test_routes_do_not_allow_paths_or_queries) ... ok
+test_stale_double_submission_is_rejected (__main__.HTTPTests.test_stale_double_submission_is_rejected) ... ok
+test_static_ui_and_security_headers (__main__.HTTPTests.test_static_ui_and_security_headers) ... ok
+test_token_required_for_api (__main__.HTTPTests.test_token_required_for_api) ... ok
+test_unsupported_repository_surfaces_actionable_failure (__main__.HTTPTests.test_unsupported_repository_surfaces_actionable_failure) ... ok
+test_windows_verification_is_disabled_without_host_fallback (__main__.HTTPTests.test_windows_verification_is_disabled_without_host_fallback) ... ok
+test_cancel_wins_over_result_commit (__main__.JournalTests.test_cancel_wins_over_result_commit) ... ok
+test_only_one_run_can_be_active (__main__.JournalTests.test_only_one_run_can_be_active) ... ok
+test_restart_interrupts_inflight_action (__main__.JournalTests.test_restart_interrupts_inflight_action) ... ok
+test_second_instance_is_rejected (__main__.JournalTests.test_second_instance_is_rejected) ... ok
+test_stale_revision_does_not_mutate_stage (__main__.JournalTests.test_stale_revision_does_not_mutate_stage) ... ok
+
+----------------------------------------------------------------------
+Ran 26 tests in 13.695s
+
+OK

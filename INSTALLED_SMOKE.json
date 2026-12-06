@@ -1,0 +1,115 @@
+{
+  "installed_import": {
+    "file": "/tmp/api-migration-installed-ktadt5uc/installed/api_migration/__init__.py",
+    "version": "0.2.0"
+  },
+  "doctor": {
+    "ready": true,
+    "profile": "linux-bwrap-offline-v1",
+    "python": "3.12.16",
+    "probe": {
+      "kind": "isolation_probe",
+      "checks": {
+        "source_write_denied": true,
+        "host_workspace_hidden": true,
+        "fork_denied": true,
+        "external_network_denied": true,
+        "clean_environment": true,
+        "read_only_root": true,
+        "private_pid_namespace": true,
+        "private_network_namespace": true,
+        "loopback_fixture_reachable": true
+      }
+    },
+    "sandbox_exit": 0,
+    "diagnostic": "",
+    "limitations": [
+      "Linux x86-64 only",
+      "No untrusted fork/exec/threads",
+      "Per-process resource limits, not cgroups",
+      "No hostile public multi-tenant qualification"
+    ]
+  },
+  "baseline": {
+    "run_id": "run-98b5195baf5a44d9b2db174384f5821d",
+    "directory": "/workspace/scratch/fb67f9998f87/api-migration-agent/release-work/installed-runs/run-98b5195baf5a44d9b2db174384f5821d",
+    "outcome": "NEEDS_REVIEW",
+    "checks": [
+      {
+        "phase": "old_baseline",
+        "id": "existing-tests",
+        "status": "passed",
+        "counts": {
+          "collected": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "phase": "old_baseline",
+        "id": "invoice-behavior",
+        "status": "passed",
+        "counts": {
+          "collected": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "phase": "new_original",
+        "id": "existing-tests",
+        "status": "passed",
+        "counts": {
+          "collected": 1,
+          "passed": 1,
+          "failed": 0,
+          "skipped": 0
+        }
+      },
+      {
+        "phase": "new_original",
+        "id": "invoice-behavior",
+        "status": "failed",
+        "counts": {
+          "collected": 3,
+          "passed": 1,
+          "failed": 2,
+          "skipped": 0
+        }
+      }
+    ]
+  },
+  "venv_doctor": {
+    "ready": true,
+    "profile": "linux-bwrap-offline-v1",
+    "python": "3.12.16",
+    "probe": {
+      "kind": "isolation_probe",
+      "checks": {
+        "source_write_denied": true,
+        "host_workspace_hidden": true,
+        "fork_denied": true,
+        "external_network_denied": true,
+        "clean_environment": true,
+        "read_only_root": true,
+        "private_pid_namespace": true,
+        "private_network_namespace": true,
+        "loopback_fixture_reachable": true
+      }
+    },
+    "sandbox_exit": 0,
+    "diagnostic": "",
+    "limitations": [
+      "Linux x86-64 only",
+      "No untrusted fork/exec/threads",
+      "Per-process resource limits, not cgroups",
+      "No hostile public multi-tenant qualification"
+    ]
+  },
+  "build_from_trusted_source": true,
+  "fresh_target_install": true,
+  "fresh_machine_test": false,
+  "controller_dependencies": "preprovisioned in this Python runtime"
+}

@@ -1,0 +1,25 @@
+Looking in links: c:\Users\Siddhu\Documents\Codex\2026-12-04\new-chat-4\work\phase4-approval-fix\api-migration-agent\wheelhouse
+Requirement already satisfied: attrs==26.1.0 in c:\users\siddhu\documents\codex\2026-12-04\new-chat-4\work\phase4-approval-fix\api-migration-agent\.venv-approvals\lib\site-packages (from -r C:\Users\Siddhu\Documents\Codex\2026-12-04\new-chat-4\work\phase4-approval-fix\api-migration-agent\approval-requirements.lock (line 2)) (26.1.0)
+Requirement already satisfied: jsonschema==4.26.0 in c:\users\siddhu\documents\codex\2026-12-04\new-chat-4\work\phase4-approval-fix\api-migration-agent\.venv-approvals\lib\site-packages (from -r C:\Users\Siddhu\Documents\Codex\2026-12-04\new-chat-4\work\phase4-approval-fix\api-migration-agent\approval-requirements.lock (line 3)) (4.26.0)
+Requirement already satisfied: jsonschema-specifications==2025.9.1 in c:\users\siddhu\documents\codex\2026-12-04\new-chat-4\work\phase4-approval-fix\api-migration-agent\.venv-approvals\lib\site-packages (from -r C:\Users\Siddhu\Documents\Codex\2026-12-04\new-chat-4\work\phase4-approval-fix\api-migration-agent\approval-requirements.lock (line 4)) (2025.9.1)
+Requirement already satisfied: referencing==0.37.0 in c:\users\siddhu\documents\codex\2026-12-04\new-chat-4\work\phase4-approval-fix\api-migration-agent\.venv-approvals\lib\site-packages (from -r C:\Users\Siddhu\Documents\Codex\2026-12-04\new-chat-4\work\phase4-approval-fix\api-migration-agent\approval-requirements.lock (line 5)) (0.37.0)
+Requirement already satisfied: rpds-py==2026.9.1 in c:\users\siddhu\documents\codex\2026-12-04\new-chat-4\work\phase4-approval-fix\api-migration-agent\.venv-approvals\lib\site-packages (from -r C:\Users\Siddhu\Documents\Codex\2026-12-04\new-chat-4\work\phase4-approval-fix\api-migration-agent\approval-requirements.lock (line 6)) (2026.9.1)
+Requirement already satisfied: typing_extensions==4.16.0 in c:\users\siddhu\documents\codex\2026-12-04\new-chat-4\work\phase4-approval-fix\api-migration-agent\.venv-approvals\lib\site-packages (from -r C:\Users\Siddhu\Documents\Codex\2026-12-04\new-chat-4\work\phase4-approval-fix\api-migration-agent\approval-requirements.lock (line 7)) (4.16.0)
+No broken requirements found.
+Approval milestone checks passed. Mapping relationships and patch creation are still future work.
+test_changed_report_is_rejected (__main__.MappingApprovalTests.test_changed_report_is_rejected) ... ok
+test_duplicate_json_keys_are_rejected (__main__.MappingApprovalTests.test_duplicate_json_keys_are_rejected) ... ok
+test_invalid_fields_are_rejected (__main__.MappingApprovalTests.test_invalid_fields_are_rejected) ... ok
+test_invalid_utf8_is_rejected (__main__.MappingApprovalTests.test_invalid_utf8_is_rejected) ... ok
+test_matching_hash_does_not_replace_schema_validation (__main__.MappingApprovalTests.test_matching_hash_does_not_replace_schema_validation) ... ok
+test_missing_validator_is_explicit_not_schema_rejection (__main__.MappingApprovalTests.test_missing_validator_is_explicit_not_schema_rejection) ... ok
+test_nonbytes_are_rejected (__main__.MappingApprovalTests.test_nonbytes_are_rejected) ... ok
+test_oversized_report_is_rejected (__main__.MappingApprovalTests.test_oversized_report_is_rejected) ... ok
+test_record_cannot_be_reassigned (__main__.MappingApprovalTests.test_record_cannot_be_reassigned) ... ok
+test_reviewed_report_is_accepted (__main__.MappingApprovalTests.test_reviewed_report_is_accepted) ... ok
+test_valid_record (__main__.MappingApprovalTests.test_valid_record) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.107s
+
+OK

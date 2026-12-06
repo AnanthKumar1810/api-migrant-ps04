@@ -1,0 +1,20 @@
+test_actual_ci_gate (__main__.LinuxRelease.test_actual_ci_gate) ... ok
+test_backup_restore_retains_actual_verified_history (__main__.LinuxRelease.test_backup_restore_retains_actual_verified_history) ... ok
+test_ci_explicit_local_mode (__main__.LinuxRelease.test_ci_explicit_local_mode) ... ok
+test_ci_refuses_implicit_unsealed_input (__main__.LinuxRelease.test_ci_refuses_implicit_unsealed_input) ... ok
+test_different_key_rejected (__main__.LinuxRelease.test_different_key_rejected) ... ok
+test_displayed_diff_cannot_disagree_with_candidate (__main__.LinuxRelease.test_displayed_diff_cannot_disagree_with_candidate) ... ok
+test_git_patch_applies_exact_candidate_without_touching_original (__main__.LinuxRelease.test_git_patch_applies_exact_candidate_without_touching_original) ... ok
+test_pilot_record_uses_real_export_but_stays_self_reported (__main__.LinuxRelease.test_pilot_record_uses_real_export_but_stays_self_reported) ... ok
+test_real_process_crash_recovers_without_replaying (__main__.LinuxRelease.test_real_process_crash_recovers_without_replaying) ... ok
+test_receipt_modification_rejected (__main__.LinuxRelease.test_receipt_modification_rejected) ... ok
+test_rehashed_manifest_cannot_hide_changed_log (__main__.LinuxRelease.test_rehashed_manifest_cannot_hide_changed_log) ... ok
+test_rehashed_report_cannot_turn_incomplete_into_verified (__main__.LinuxRelease.test_rehashed_report_cannot_turn_incomplete_into_verified) ... ok
+test_sarif_matches_official_schema (__main__.LinuxRelease.test_sarif_matches_official_schema) ... ok
+test_seal_rejects_different_archive_bytes (__main__.LinuxRelease.test_seal_rejects_different_archive_bytes) ... ok
+test_sealed_ci_gate (__main__.LinuxRelease.test_sealed_ci_gate) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 11.333s
+
+OK

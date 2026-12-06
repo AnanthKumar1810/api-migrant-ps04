@@ -1,0 +1,15 @@
+{
+  "run_id": "run-example",
+  "change_ids": [
+    "change-name"
+  ],
+  "summary": "Illustrative rename with explicit guidance; not an executed repair.",
+  "edits": [
+    {
+      "path": "src/integrations/invoices/client.py",
+      "original_sha256": "2222222222222222222222222222222222222222222222222222222222222222",
+      "old_text": "\"customer_name\": customer_name",
+      "new_text": "\"buyer_name\": customer_name"
+    }
+  ]
+}

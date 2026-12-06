@@ -1,0 +1,1 @@
+{"api_version":"new","cases":[{"id":"invoice-valid","input":{"amount":1500,"customer":"Alice"}},{"id":"invoice-other-id","input":{"amount":2700,"customer":"Bob"}},{"id":"invoice-rejected","input":{"amount":-1,"customer":"Alice"}}],"check_kind":"behavior","cpu_limit":1,"cpu_seconds":15,"max_log_bytes":1048576,"memory_mib":1024,"mode":"check","timeout_seconds":120}

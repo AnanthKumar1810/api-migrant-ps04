@@ -1,0 +1,45 @@
+âœ” published JSON schemas reject unsafe and malformed documents (1037.7042ms)
+âœ” complete internally consistent fabricated evidence satisfies reference policy (3.3517ms)
+âœ” illustrative evidence cannot verify (1.2208ms)
+âœ” missing behavioral check (1.1153ms)
+âœ” stale candidate approval (1.0816ms)
+âœ” changed environment invalidates approval (0.9294ms)
+âœ” check from another run (0.9515ms)
+âœ” duplicate check cannot replace missing coverage (0.9593ms)
+âœ” wrong source was checked (1.028ms)
+âœ” skipped candidate cases (1.137ms)
+âœ” candidate timeout (0.9255ms)
+âœ” empty test collection (0.9068ms)
+âœ” partial candidate failure (0.8963ms)
+âœ” failing old baseline (0.7918ms)
+âœ” unresolved mapping (1.7994ms)
+âœ” unresolved affected usage (0.8083ms)
+âœ” unconfirmed candidate usage (0.7767ms)
+âœ” unsupported input (0.7567ms)
+âœ” user cancellation (0.6892ms)
+âœ” provider error (0.625ms)
+âœ” empty repair (0.6633ms)
+âœ” candidate identical to original (0.8169ms)
+âœ” protected test mutation (0.7066ms)
+âœ” new unreviewed file (0.73ms)
+âœ” missing approval (0.6923ms)
+âœ” no candidate for regression (0.7243ms)
+âœ” incomplete lifecycle (0.801ms)
+âœ” expected case substituted (1.1085ms)
+âœ” server not ready (0.7138ms)
+âœ” counts disagree (0.6932ms)
+âœ” unchanged original is reported without a repair claim (0.7641ms)
+âœ” model-provided success declaration is not authoritative (0.8601ms)
+âœ” report explanations cannot substitute a different result reason (0.9181ms)
+âœ” repair cannot silently widen editable scope (0.8984ms)
+âœ” model egress requires explicit configuration consent (0.7269ms)
+âœ” shell invocation is rejected even with absolute executable (0.7019ms)
+âœ” behavioral evaluation cannot be omitted (0.8916ms)
+â„¹ tests 37
+â„¹ suites 0
+â„¹ pass 37
+â„¹ fail 0
+â„¹ cancelled 0
+â„¹ skipped 0
+â„¹ todo 0
+â„¹ duration_ms 2604.8257

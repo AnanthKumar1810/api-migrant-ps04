@@ -1,0 +1,9 @@
+{
+  "analysis_id": "analysis-b131f2779187cf031b26",
+  "review_required": true,
+  "changes": 5,
+  "usages": 4,
+  "coverage_gaps": 0,
+  "output": "C:\\Users\\Siddhu\\Documents\\Codex\\2026-12-04\\new-chat-4\\work\\phase3-source\\api-migration-agent\\phase3-evidence\\example-report",
+  "verified": false
+}

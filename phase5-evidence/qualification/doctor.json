@@ -1,0 +1,27 @@
+{
+  "ready": true,
+  "profile": "linux-bwrap-offline-v1",
+  "python": "3.12.16",
+  "probe": {
+    "kind": "isolation_probe",
+    "checks": {
+      "source_write_denied": true,
+      "host_workspace_hidden": true,
+      "fork_denied": true,
+      "external_network_denied": true,
+      "clean_environment": true,
+      "read_only_root": true,
+      "private_pid_namespace": true,
+      "private_network_namespace": true,
+      "loopback_fixture_reachable": true
+    }
+  },
+  "sandbox_exit": 0,
+  "diagnostic": "",
+  "limitations": [
+    "Linux x86-64 only",
+    "No untrusted fork/exec/threads",
+    "Per-process resource limits, not cgroups",
+    "No hostile public multi-tenant qualification"
+  ]
+}

@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "api-migration-agent"
+version = "0.8.0"
+description = "Read-only API impact analysis and isolated execution foundation"
+requires-python = ">=3.12,<3.13"
+dependencies = ["jsonschema==4.26.0"]
+
+[project.scripts]
+api-migration = "api_migration.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+api_migration = ["data/schemas/*.json", "data/invoice/*", "runner_assets/*.py", "workbench_assets/*"]

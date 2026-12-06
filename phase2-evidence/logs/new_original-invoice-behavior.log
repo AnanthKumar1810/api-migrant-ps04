@@ -1,0 +1,3 @@
+{"kind": "behavior_observation", "fixture_ready": true, "cases": [{"id": "invoice-valid", "returncode": 0, "stdout": "{\"error\": \"missing_buyer_name\"}\n", "stderr": ""}, {"id": "invoice-other-id", "returncode": 0, "stdout": "{\"error\": \"missing_buyer_name\"}\n", "stderr": ""}, {"id": "invoice-rejected", "returncode": 0, "stdout": "{\"error\": \"invalid_amount\"}\n", "stderr": ""}]}
+
+STDERR

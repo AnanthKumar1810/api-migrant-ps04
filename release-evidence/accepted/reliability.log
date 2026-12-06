@@ -1,0 +1,16 @@
+{
+  "schema_version": "0.8",
+  "origin": "automated_first_party_qualification",
+  "candidate_acceptance_precision": 1.0,
+  "supported_case_recall": 1.0,
+  "context_reproducible": true,
+  "median_elapsed_ms": 6850,
+  "p95_elapsed_ms": 7400,
+  "cancelled_outcome": "CANCELLED",
+  "passed": true,
+  "limits": [
+    "Small synthetic corpus and one registered API fixture; not representative production reliability.",
+    "Three or more repeats do not establish a production latency SLO or universal zero-error rate.",
+    "No human participation or engineer productivity improvement is inferred."
+  ]
+}

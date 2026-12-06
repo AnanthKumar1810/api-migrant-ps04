@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>API Migration · Review workbench</title>
+  <link rel="stylesheet" href="/app.css">
+  <script src="/app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark">M</span><div>API Migration<small>Engineer review workbench</small></div></div>
+    <span class="local-label">LOCAL SESSION · NO MODEL CALLS</span>
+    <label class="reviewer">Local reviewer label<input id="actor" maxlength="100" autocomplete="off" placeholder="Your name or team label"></label>
+  </header>
+  <div class="layout">
+    <aside>
+      <div class="aside-head"><h2>Review history</h2><span id="run-count">0</span></div>
+      <button id="new-run" class="primary full">+ Analyze repository</button>
+      <p class="muted small">Each analysis preserves a separate original snapshot.</p>
+      <nav id="history" aria-label="Review runs"></nav>
+      <div class="aside-note"><strong>One local workspace</strong><p>Approval is explicit. Your input repository is never patched in place.</p></div>
+    </aside>
+    <main>
+      <div id="error" class="error" role="alert" hidden></div>
+      <section class="intro">
+        <div><p class="eyebrow">CONTROLLED API MIGRATIONS</p><h1>Review the change.<br>Keep the evidence.</h1><p class="muted">Connect contract changes to source, inspect one precise candidate, and verify its declared behavior.</p></div>
+        <div class="scope-card"><span class="scope-dot"></span><strong>Supported profile</strong><p>One top-level JSON request-key rename.<br>Synchronous HTTPX / requests analysis.<br>Registered Linux verification fixture.</p></div>
+      </section>
+      <section class="environment"><div><span class="eyebrow">REGISTERED REPOSITORY</span><code id="repository">Connecting…</code></div><p id="environment-note"></p></section>
+      <section id="empty" class="empty"><span class="empty-icon">↗</span><h2>Start with an analysis</h2><p>Use “Analyze repository” to inspect the registered project. No consumer code runs during analysis.</p><p class="muted small">Select an existing run to inspect its evidence and action history.</p></section>
+      <section id="review" hidden>
+        <div class="run-header"><div><span class="eyebrow">REVIEW RUN</span><h2 id="run-title"></h2></div><div class="run-actions"><span id="stage" class="badge"></span><button id="cancel" class="danger" hidden>Cancel action</button><button id="export">Download evidence ZIP</button></div></div>
+        <div id="progress" class="progress" aria-live="polite"></div>
+        <div id="run-error" class="error" role="alert" hidden></div>
+        <div class="tabs" role="tablist" aria-label="Review sections">
+          <button role="tab" aria-selected="true" data-panel="impact">1 · Impact</button>
+          <button role="tab" aria-selected="false" data-panel="candidate">2 · Candidate</button>
+          <button role="tab" aria-selected="false" data-panel="verification">3 · Verification</button>
+          <button role="tab" aria-selected="false" data-panel="artifacts">Artifacts & history</button>
+        </div>
+        <section id="impact-panel" class="panel" role="tabpanel">
+          <div class="section-head"><div><h2>Contract changes and source impact</h2><p class="muted">Static evidence identifies supported flows. It does not prove runtime correctness.</p></div><span id="change-count" class="badge neutral"></span></div>
+          <div class="table-wrap"><table><thead><tr><th>Change</th><th>Operation</th><th>Field / area</th></tr></thead><tbody id="changes"></tbody></table></div>
+          <div id="coverage" class="notice" hidden></div>
+          <div id="mapping-review" class="mapping-grid" hidden>
+            <div class="card"><h3>Review a proposed mapping</h3><label>Field mapping<select id="mapping"></select></label><label>Affected source location<select id="usage"></select></label><p id="mapping-detail" class="muted small"></p><label class="checkbox"><input id="mapping-confirm" type="checkbox">I reviewed this mapping and intend the new key to carry the same value.</label><button id="build" class="primary">Approve mapping & build candidate</button><p id="build-help" class="muted small" aria-live="polite"></p></div>
+            <div class="card"><h3>Source evidence</h3><p id="source-location" class="mono small"></p><pre id="source-code"></pre><p id="call-context" class="muted small"></p><p class="muted small">The original snapshot and analyzed input hashes are rechecked before creating a candidate.</p></div>
+          </div>
+        </section>
+        <section id="candidate-panel" class="panel" role="tabpanel" hidden>
+          <div class="section-head"><div><h2>Inspect the exact candidate</h2><p class="muted">Only the approved literal key may change. Tests, contracts and dependencies are protected.</p></div><span id="candidate-label" class="badge neutral">Not created</span></div>
+          <p id="candidate-hash" class="mono small"></p><pre id="diff" class="diff">Build a candidate from the Impact tab to inspect its diff.</pre>
+          <div class="approval-row"><label class="checkbox"><input id="candidate-confirm" type="checkbox">I reviewed this exact diff and approve this candidate for isolated verification.</label><button id="approve" class="primary">Approve this candidate</button></div>
+        </section>
+        <section id="verification-panel" class="panel" role="tabpanel" hidden>
+          <div class="section-head"><div><h2>Verify declared behavior</h2><p id="verify-note" class="muted"></p></div><button id="verify" class="primary">Run isolated verification</button></div>
+          <div id="verdict" class="verdict"><span class="eyebrow">OUTCOME</span><h2>NOT VERIFIED</h2><p>Candidate approval is not a successful verification result.</p></div>
+          <div class="table-wrap"><table><thead><tr><th>Source / API</th><th>Check</th><th>Cases passed</th><th>Result</th></tr></thead><tbody id="checks"></tbody></table></div><div id="limits" class="notice"></div>
+        </section>
+        <section id="artifacts-panel" class="panel" role="tabpanel" hidden>
+          <div class="section-head"><div><h2>Artifacts and action history</h2><p class="muted">Committed outputs only. Artifact identifiers never grant arbitrary filesystem access.</p></div></div>
+          <div class="mapping-grid"><div class="card"><h3>Download artifacts</h3><ul id="artifacts" class="artifact-list"></ul></div><div class="card"><h3>Audit timeline</h3><ol id="events" class="timeline"></ol></div></div>
+        </section>
+      </section>
+      <footer>Local single-user workflow. Passing registered checks establishes evidence within that scope, not universal migration correctness.</footer>
+    </main>
+  </div>
+</body>
+</html>

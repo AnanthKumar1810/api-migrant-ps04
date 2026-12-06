@@ -1,0 +1,12 @@
+{
+  "name": "api-migration-agent-contracts",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Phase 1 executable specifications; not the migration runtime. Schema checks also require PowerShell 7.4+.",
+  "scripts": {
+    "check": "node tools/check-contracts.cjs",
+    "test": "node --test tests/contracts.test.cjs",
+    "verify": "npm run check && npm test"
+  },
+  "engines": { "node": ">=22" }
+}

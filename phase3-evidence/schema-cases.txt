@@ -1,0 +1,7 @@
+{
+  "schema_cases": 20,
+  "schema_cases_passed": 20,
+  "documents_checked": 13,
+  "illustrative_bundle_outcome": "VERIFICATION_INCOMPLETE",
+  "production_execution_performed": false
+}

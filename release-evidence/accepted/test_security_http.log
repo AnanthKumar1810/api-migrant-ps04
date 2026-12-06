@@ -1,0 +1,12 @@
+test_connection_budget (__main__.SecurityHTTP.test_connection_budget) ... ok
+test_duplicate_authorization_header (__main__.SecurityHTTP.test_duplicate_authorization_header) ... ok
+test_duplicate_content_length (__main__.SecurityHTTP.test_duplicate_content_length) ... ok
+test_duplicate_json_decision_fields (__main__.SecurityHTTP.test_duplicate_json_decision_fields) ... ok
+test_incomplete_body_times_out (__main__.SecurityHTTP.test_incomplete_body_times_out) ... ok
+test_oversized_body_is_rejected_before_read (__main__.SecurityHTTP.test_oversized_body_is_rejected_before_read) ... ok
+test_transfer_encoding_cannot_override_length (__main__.SecurityHTTP.test_transfer_encoding_cannot_override_length) ... ok
+
+----------------------------------------------------------------------
+Ran 7 tests in 14.096s
+
+OK

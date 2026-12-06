@@ -1,0 +1,41 @@
+test_array_root_reports_gap (__main__.ComparisonTests.test_array_root_reports_gap) ... ok
+test_change_types_and_proposals (__main__.ComparisonTests.test_change_types_and_proposals) ... ok
+test_composition_reports_gap (__main__.ComparisonTests.test_composition_reports_gap) ... ok
+test_duplicate_operation_id_rejected (__main__.ComparisonTests.test_duplicate_operation_id_rejected) ... ok
+test_escaped_reference_points_to_real_fields (__main__.ComparisonTests.test_escaped_reference_points_to_real_fields) ... ok
+test_external_and_missing_refs_rejected (__main__.ComparisonTests.test_external_and_missing_refs_rejected) ... ok
+test_identical_has_no_differences (__main__.ComparisonTests.test_identical_has_no_differences) ... ok
+test_nullable_equivalence (__main__.ComparisonTests.test_nullable_equivalence) ... ok
+test_recursive_reference_reports_gap (__main__.ComparisonTests.test_recursive_reference_reports_gap) ... ok
+test_renamed_endpoint_requires_operation_id (__main__.ComparisonTests.test_renamed_endpoint_requires_operation_id) ... ok
+test_request_body_reference_pointer (__main__.ComparisonTests.test_request_body_reference_pointer) ... ok
+test_required_added_field_is_potentially_breaking (__main__.ComparisonTests.test_required_added_field_is_potentially_breaking) ... ok
+test_reverse_mapping_ambiguity (__main__.ComparisonTests.test_reverse_mapping_ambiguity) ... ok
+test_root_body_requirement_reports_review_change (__main__.ComparisonTests.test_root_body_requirement_reports_review_change) ... ok
+test_scalar_component_reference_is_supported (__main__.ComparisonTests.test_scalar_component_reference_is_supported) ... ok
+test_duplicate_json_rejected (__main__.ReportTests.test_duplicate_json_rejected) ... ok
+test_mutating_inputs_prevent_publication (__main__.ReportTests.test_mutating_inputs_prevent_publication) ... ok
+test_policy_port_matches_29_javascript_vectors (__main__.ReportTests.test_policy_port_matches_29_javascript_vectors) ... ok
+test_report_deterministic_read_only_and_schema_validated (__main__.ReportTests.test_report_deterministic_read_only_and_schema_validated) ... ok
+test_schema_does_not_allow_verified_claim (__main__.ReportTests.test_schema_does_not_allow_verified_claim) ... ok
+test_source_file_limit_enforced (__main__.ReportTests.test_source_file_limit_enforced) ... ok
+test_traversal_rejected (__main__.ReportTests.test_traversal_rejected) ... ok
+test_alias_request_and_response (__main__.SourceTests.test_alias_request_and_response) ... ok
+test_branch_does_not_hide_following_call (__main__.SourceTests.test_branch_does_not_hide_following_call) ... ok
+test_decorated_callable_reports_gap (__main__.SourceTests.test_decorated_callable_reports_gap) ... ok
+test_depth_is_bounded (__main__.SourceTests.test_depth_is_bounded) ... ok
+test_different_origin_not_confirmed (__main__.SourceTests.test_different_origin_not_confirmed) ... ok
+test_dynamic_url_gap (__main__.SourceTests.test_dynamic_url_gap) ... ok
+test_httpx_client_and_requests_session (__main__.SourceTests.test_httpx_client_and_requests_session) ... ok
+test_local_import_alias (__main__.SourceTests.test_local_import_alias) ... ok
+test_local_wrapper_cross_module (__main__.SourceTests.test_local_wrapper_cross_module) ... ok
+test_never_executes_source (__main__.SourceTests.test_never_executes_source) ... ok
+test_parse_failure_and_unsupported_library (__main__.SourceTests.test_parse_failure_and_unsupported_library) ... ok
+test_path_parameter_matching (__main__.SourceTests.test_path_parameter_matching) ... ok
+test_unknown_payload_candidate (__main__.SourceTests.test_unknown_payload_candidate) ... ok
+test_unrelated_dictionary_not_reported (__main__.SourceTests.test_unrelated_dictionary_not_reported) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 4.619s
+
+OK

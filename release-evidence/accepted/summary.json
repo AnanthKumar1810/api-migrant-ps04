@@ -1,0 +1,44 @@
+{
+  "release": "0.8.0",
+  "checks": [
+    {
+      "name": "engine",
+      "exit_code": 0,
+      "tests": null
+    },
+    {
+      "name": "test_workbench",
+      "exit_code": 0,
+      "tests": 26
+    },
+    {
+      "name": "test_linux_workbench",
+      "exit_code": 0,
+      "tests": 1
+    },
+    {
+      "name": "test_release",
+      "exit_code": 0,
+      "tests": 37
+    },
+    {
+      "name": "test_security_http",
+      "exit_code": 0,
+      "tests": 7
+    },
+    {
+      "name": "test_linux_release",
+      "exit_code": 0,
+      "tests": 15
+    },
+    {
+      "name": "reliability",
+      "exit_code": 0,
+      "tests": null
+    }
+  ],
+  "passed": true,
+  "human_pilot": "NOT_STARTED",
+  "windows_native_ui": "PENDING",
+  "hosting": "local_single_user_only"
+}

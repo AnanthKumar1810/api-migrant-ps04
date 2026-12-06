@@ -1,0 +1,10 @@
+{
+  "fixture_id": "invoice-v1-v2",
+  "cases": [
+    {"id": "invoice-valid", "input": {"customer": "Alice", "amount": 1500}, "expected": {"invoice_id": "inv_alice", "status": "created"}},
+    {"id": "invoice-other-id", "input": {"customer": "Bob", "amount": 2700}, "expected": {"invoice_id": "inv_bob", "status": "created"}},
+    {"id": "invoice-rejected", "input": {"customer": "Alice", "amount": -1}, "expected": {"error": "invalid_amount"}}
+  ],
+  "project_case_ids": ["unit-client"],
+  "project_test_ids": {"test_client.InvoiceTests.test_payload": "unit-client"}
+}

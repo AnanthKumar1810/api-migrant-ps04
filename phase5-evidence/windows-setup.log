@@ -1,0 +1,113 @@
+Creating project-local environment...
+Looking in links: c:\Users\Siddhu\Documents\Codex\2026-12-04\new-chat-4\work\phase5-implementation\api-migration-agent\wheelhouse
+Processing c:\users\siddhu\documents\codex\2026-12-04\new-chat-4\work\phase5-implementation\api-migration-agent\wheelhouse\attrs-26.1.0-py3-none-any.whl (from -r C:\Users\Siddhu\Documents\Codex\2026-12-04\new-chat-4\work\phase5-implementation\api-migration-agent\approval-requirements.lock (line 2))
+Processing c:\users\siddhu\documents\codex\2026-12-04\new-chat-4\work\phase5-implementation\api-migration-agent\wheelhouse\jsonschema-4.26.0-py3-none-any.whl (from -r C:\Users\Siddhu\Documents\Codex\2026-12-04\new-chat-4\work\phase5-implementation\api-migration-agent\approval-requirements.lock (line 3))
+Processing c:\users\siddhu\documents\codex\2026-12-04\new-chat-4\work\phase5-implementation\api-migration-agent\wheelhouse\jsonschema_specifications-2025.9.1-py3-none-any.whl (from -r C:\Users\Siddhu\Documents\Codex\2026-12-04\new-chat-4\work\phase5-implementation\api-migration-agent\approval-requirements.lock (line 4))
+Processing c:\users\siddhu\documents\codex\2026-12-04\new-chat-4\work\phase5-implementation\api-migration-agent\wheelhouse\referencing-0.37.0-py3-none-any.whl (from -r C:\Users\Siddhu\Documents\Codex\2026-12-04\new-chat-4\work\phase5-implementation\api-migration-agent\approval-requirements.lock (line 5))
+Processing c:\users\siddhu\documents\codex\2026-12-04\new-chat-4\work\phase5-implementation\api-migration-agent\wheelhouse\rpds_py-2026.9.1-cp312-cp312-win_amd64.whl (from -r C:\Users\Siddhu\Documents\Codex\2026-12-04\new-chat-4\work\phase5-implementation\api-migration-agent\approval-requirements.lock (line 6))
+Processing c:\users\siddhu\documents\codex\2026-12-04\new-chat-4\work\phase5-implementation\api-migration-agent\wheelhouse\typing_extensions-4.16.0-py3-none-any.whl (from -r C:\Users\Siddhu\Documents\Codex\2026-12-04\new-chat-4\work\phase5-implementation\api-migration-agent\approval-requirements.lock (line 7))
+Installing collected packages: typing_extensions, rpds-py, attrs, referencing, jsonschema-specifications, jsonschema
+Successfully installed attrs-26.1.0 jsonschema-4.26.0 jsonschema-specifications-2025.9.1 referencing-0.37.0 rpds-py-2026.9.1 typing_extensions-4.16.0
+No broken requirements found.
+test_changed_report_is_rejected (__main__.MappingApprovalTests.test_changed_report_is_rejected) ... ok
+test_duplicate_json_keys_are_rejected (__main__.MappingApprovalTests.test_duplicate_json_keys_are_rejected) ... ok
+test_invalid_fields_are_rejected (__main__.MappingApprovalTests.test_invalid_fields_are_rejected) ... ok
+test_invalid_utf8_is_rejected (__main__.MappingApprovalTests.test_invalid_utf8_is_rejected) ... ok
+test_matching_hash_does_not_replace_schema_validation (__main__.MappingApprovalTests.test_matching_hash_does_not_replace_schema_validation) ... ok
+test_missing_validator_is_explicit_not_schema_rejection (__main__.MappingApprovalTests.test_missing_validator_is_explicit_not_schema_rejection) ... ok
+test_nonbytes_are_rejected (__main__.MappingApprovalTests.test_nonbytes_are_rejected) ... ok
+test_oversized_report_is_rejected (__main__.MappingApprovalTests.test_oversized_report_is_rejected) ... ok
+test_record_cannot_be_reassigned (__main__.MappingApprovalTests.test_record_cannot_be_reassigned) ... ok
+test_reviewed_report_is_accepted (__main__.MappingApprovalTests.test_reviewed_report_is_accepted) ... ok
+test_valid_record (__main__.MappingApprovalTests.test_valid_record) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 0.110s
+
+OK
+test_array_root_reports_gap (__main__.ComparisonTests.test_array_root_reports_gap) ... ok
+test_change_types_and_proposals (__main__.ComparisonTests.test_change_types_and_proposals) ... ok
+test_composition_reports_gap (__main__.ComparisonTests.test_composition_reports_gap) ... ok
+test_duplicate_operation_id_rejected (__main__.ComparisonTests.test_duplicate_operation_id_rejected) ... ok
+test_escaped_reference_points_to_real_fields (__main__.ComparisonTests.test_escaped_reference_points_to_real_fields) ... ok
+test_external_and_missing_refs_rejected (__main__.ComparisonTests.test_external_and_missing_refs_rejected) ... ok
+test_identical_has_no_differences (__main__.ComparisonTests.test_identical_has_no_differences) ... ok
+test_nullable_equivalence (__main__.ComparisonTests.test_nullable_equivalence) ... ok
+test_recursive_reference_reports_gap (__main__.ComparisonTests.test_recursive_reference_reports_gap) ... ok
+test_renamed_endpoint_requires_operation_id (__main__.ComparisonTests.test_renamed_endpoint_requires_operation_id) ... ok
+test_request_body_reference_pointer (__main__.ComparisonTests.test_request_body_reference_pointer) ... ok
+test_required_added_field_is_potentially_breaking (__main__.ComparisonTests.test_required_added_field_is_potentially_breaking) ... ok
+test_reverse_mapping_ambiguity (__main__.ComparisonTests.test_reverse_mapping_ambiguity) ... ok
+test_root_body_requirement_reports_review_change (__main__.ComparisonTests.test_root_body_requirement_reports_review_change) ... ok
+test_scalar_component_reference_is_supported (__main__.ComparisonTests.test_scalar_component_reference_is_supported) ... ok
+test_duplicate_json_rejected (__main__.ReportTests.test_duplicate_json_rejected) ... ok
+test_mutating_inputs_prevent_publication (__main__.ReportTests.test_mutating_inputs_prevent_publication) ... ok
+test_policy_port_matches_29_javascript_vectors (__main__.ReportTests.test_policy_port_matches_29_javascript_vectors) ... ok
+test_report_deterministic_read_only_and_schema_validated (__main__.ReportTests.test_report_deterministic_read_only_and_schema_validated) ... ok
+test_schema_does_not_allow_verified_claim (__main__.ReportTests.test_schema_does_not_allow_verified_claim) ... ok
+test_source_file_limit_enforced (__main__.ReportTests.test_source_file_limit_enforced) ... ok
+test_traversal_rejected (__main__.ReportTests.test_traversal_rejected) ... ok
+test_alias_request_and_response (__main__.SourceTests.test_alias_request_and_response) ... ok
+test_branch_does_not_hide_following_call (__main__.SourceTests.test_branch_does_not_hide_following_call) ... ok
+test_decorated_callable_reports_gap (__main__.SourceTests.test_decorated_callable_reports_gap) ... ok
+test_depth_is_bounded (__main__.SourceTests.test_depth_is_bounded) ... ok
+test_different_origin_not_confirmed (__main__.SourceTests.test_different_origin_not_confirmed) ... ok
+test_dynamic_url_gap (__main__.SourceTests.test_dynamic_url_gap) ... ok
+test_httpx_client_and_requests_session (__main__.SourceTests.test_httpx_client_and_requests_session) ... ok
+test_local_import_alias (__main__.SourceTests.test_local_import_alias) ... ok
+test_local_wrapper_cross_module (__main__.SourceTests.test_local_wrapper_cross_module) ... ok
+test_never_executes_source (__main__.SourceTests.test_never_executes_source) ... ok
+test_parse_failure_and_unsupported_library (__main__.SourceTests.test_parse_failure_and_unsupported_library) ... ok
+test_path_parameter_matching (__main__.SourceTests.test_path_parameter_matching) ... ok
+test_unknown_payload_candidate (__main__.SourceTests.test_unknown_payload_candidate) ... ok
+test_unrelated_dictionary_not_reported (__main__.SourceTests.test_unrelated_dictionary_not_reported) ... ok
+
+----------------------------------------------------------------------
+Ran 36 tests in 6.277s
+
+OK
+test_concatenated_literals_rejected (__main__.KeyTests.test_concatenated_literals_rejected) ... ok
+test_dict_expansion_rejected (__main__.KeyTests.test_dict_expansion_rejected) ... ok
+test_key_collision_rejected (__main__.KeyTests.test_key_collision_rejected) ... ok
+test_unicode_byte_offsets_and_crlf_preserved (__main__.KeyTests.test_unicode_byte_offsets_and_crlf_preserved) ... ok
+test_wrong_range_rejected (__main__.KeyTests.test_wrong_range_rejected) ... ok
+test_changed_amount_fails (__main__.ObservationTests.test_changed_amount_fails) ... ok
+test_duplicate_case_rejected (__main__.ObservationTests.test_duplicate_case_rejected) ... ok
+test_hardcoded_first_invoice_id_fails (__main__.ObservationTests.test_hardcoded_first_invoice_id_fails) ... ok
+test_printed_success_without_http_fails (__main__.ObservationTests.test_printed_success_without_http_fails) ... ok
+test_real_shape_of_independent_observations_passes (__main__.ObservationTests.test_real_shape_of_independent_observations_passes) ... ok
+test_registered_regression_is_distinguished (__main__.ObservationTests.test_registered_regression_is_distinguished) ... ok
+test_unit_skips_or_empty_collection_cannot_pass (__main__.ObservationTests.test_unit_skips_or_empty_collection_cannot_pass) ... ok
+test_unready_fixture_rejected (__main__.ObservationTests.test_unready_fixture_rejected) ... ok
+test_addition_only_usage_is_rejected (__main__.PlanningTests.test_addition_only_usage_is_rejected) ... ok
+test_ambiguous_mapping_is_rejected (__main__.PlanningTests.test_ambiguous_mapping_is_rejected) ... ok
+test_approval_binds_candidate (__main__.PlanningTests.test_approval_binds_candidate) ... ok
+test_candidate_extra_edit_rejected (__main__.PlanningTests.test_candidate_extra_edit_rejected) ... ok
+test_candidate_missing_file_rejected (__main__.PlanningTests.test_candidate_missing_file_rejected) ... ok
+test_displayed_diff_tampering_rejected (__main__.PlanningTests.test_displayed_diff_tampering_rejected) ... ok
+test_duplicate_mapping_is_rejected (__main__.PlanningTests.test_duplicate_mapping_is_rejected) ... ok
+test_existing_output_rejected (__main__.PlanningTests.test_existing_output_rejected) ... ok
+test_missing_usage_is_rejected (__main__.PlanningTests.test_missing_usage_is_rejected) ... ok
+test_modified_plan_rejected (__main__.PlanningTests.test_modified_plan_rejected) ... ok
+test_new_source_is_rejected (__main__.PlanningTests.test_new_source_is_rejected) ... ok
+test_only_approved_key_changes_original_preserved (__main__.PlanningTests.test_only_approved_key_changes_original_preserved) ... ok
+test_other_change_remains_unresolved (__main__.PlanningTests.test_other_change_remains_unresolved) ... ok
+test_output_inside_repo_rejected (__main__.PlanningTests.test_output_inside_repo_rejected) ... ok
+test_plan_is_deterministic (__main__.PlanningTests.test_plan_is_deterministic) ... ok
+test_protected_editable_root_cannot_be_enabled (__main__.PlanningTests.test_protected_editable_root_cannot_be_enabled) ... ok
+test_stale_source_is_rejected (__main__.PlanningTests.test_stale_source_is_rejected) ... ok
+test_windows_refuses_consumer_execution (__main__.PlanningTests.test_windows_refuses_consumer_execution) ... ok
+test_cancellation_cannot_verify (__main__.VerdictTests.test_cancellation_cannot_verify) ... ok
+test_complete_fabricated_policy_vector (__main__.VerdictTests.test_complete_fabricated_policy_vector) ... ok
+test_failed_candidate_is_patch_failed (__main__.VerdictTests.test_failed_candidate_is_patch_failed) ... ok
+test_incomplete_or_fabricated_origin_cannot_verify (__main__.VerdictTests.test_incomplete_or_fabricated_origin_cannot_verify) ... ok
+test_missing_or_duplicate_check_cannot_verify (__main__.VerdictTests.test_missing_or_duplicate_check_cannot_verify) ... ok
+test_skipped_candidate_case_cannot_verify (__main__.VerdictTests.test_skipped_candidate_case_cannot_verify) ... ok
+test_stale_source_context_cannot_verify (__main__.VerdictTests.test_stale_source_context_cannot_verify) ... ok
+test_unexplained_new_failure_needs_review (__main__.VerdictTests.test_unexplained_new_failure_needs_review) ... ok
+
+----------------------------------------------------------------------
+Ran 39 tests in 17.560s
+
+OK
+Portable tests passed. Use tools/qualify_linux.py for actual isolation tests.
