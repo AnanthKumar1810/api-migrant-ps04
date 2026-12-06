@@ -1,0 +1,108 @@
+# API Migration Agent - local release 0.8.0
+
+Start with [RELEASE_START_HERE.md](RELEASE_START_HERE.md). The local review workflow now includes a semantic CI gate, trusted shared-key export receipts, SARIF and Git handoff, backup/restore, security qualification and a measured reliability harness. Read [the implementation walkthrough](docs/PHASE_7_8_WALKTHROUGH.md) and [operations guide](docs/RELEASE_OPERATIONS.md).
+
+The remaining **human pilot is NOT_STARTED**, and native Windows UI qualification is pending. This is a local single-user deterministic request-key rename tool, not a universal or public multi-tenant repair service. Actual consumer execution requires qualified Linux. Full current results are in `release-evidence/`. The release sections below are historical.
+
+# API Migration Agent - Phase 6
+
+Start with [PHASE_6_START_HERE.md](PHASE_6_START_HERE.md). The local review workbench connects analysis, two explicit approvals, isolated verification, durable history and checked evidence export. Read [the Phase 6 walkthrough](docs/PHASE_6_WALKTHROUGH.md) for the code and decisions. Runtime version: 0.6.0.
+
+The supported profile remains one reviewed top-level request-key rename. This is a local single-user tool; actual consumer execution requires qualified Linux x86-64. Windows supports analysis and candidate review; native Windows UI qualification is pending. Current evidence is in `phase6-evidence/`; the older releases below are historical.
+
+# API Migration Agent — Phase 5
+
+The registered request-key rename workflow is implemented and Linux-qualified. Start with [PHASE_5_START_HERE.md](PHASE_5_START_HERE.md), then read [the walkthrough](docs/PHASE_4_5_WALKTHROUGH.md). Actual qualification and demonstration evidence is in `phase5-evidence/`.
+
+Passed: 129 Python tests, 37 Node regressions, 20 schema cases and all nine isolation probes. The actual demonstration returned VERIFIED_PATCH for its declared registered cases. This is deterministic local tooling, not a model-driven or public multi-tenant product.
+
+The sections below are historical Phase 2/3 release notes; current qualification supersedes their old Windows-only limitations.
+
+> **Approval fixes:** Start with [START_HERE.md](START_HERE.md). Run `py -3.12 setup_and_test.py` for offline Windows setup and approval tests. This is the first Phase 4 milestone; Phase 4 is not complete.
+
+# API Migration Agent — Phase 3 source release
+
+Version 0.3.0 adds read-only OpenAPI comparison and Python consumer impact analysis. It identifies structural API changes, traces request/response field use through bounded local wrappers, and emits source evidence, proposed mappings and unresolved coverage. It does not generate or verify a patch.
+
+## Run Phase 3
+
+Python 3.12; `jsonschema==4.26.0` or, for a Windows source-only setup, PowerShell 7.4+.
+
+```powershell
+$env:PYTHONPATH = "$PWD\src"
+python -B -m api_migration analyze --repo examples/analysis-invoice-repo --output ../invoice-analysis
+python -B tests_py/test_phase3.py
+```
+
+Output: `analysis.json`, `analysis.md` and `manifest.json`. Exit 2 is the expected review-required result. The supplied example has 5 changes, 4 source evidence entries and 2 proposed mappings. No consumer code is executed. Read [the implementation and its limits](docs/PHASE_3.md) and [the decisions](docs/PHASE_3_DECISIONS.md).
+
+This is a source release. The current validation includes 36 Phase 3 tests, 37 existing Node regressions and 20 schema cases. `phase3-evidence/` contains the actual outputs and example report. The Linux-only Phase 2 suite was not rerun on this Windows host. The sections below describe the existing Phase 2 execution profile and its historical validation.
+
+## Run the actual Phase 2 example
+
+Requirements: Linux x86-64, Python 3.12 with pip and `jsonschema==4.26.0`, bubblewrap and util-linux unshare, and enabled unprivileged user/network/mount/PID namespaces. The installed OS security policy must permit the doctor probe. No model account or Docker daemon is needed. On unsupported machines the CLI refuses execution; it never falls back to host execution.
+
+From this source directory:
+
+```bash
+export PYTHONPATH="$PWD/src"
+python3 -m api_migration doctor
+python3 -m api_migration baseline --repo examples/invoice-repo --store .runs
+```
+
+The intended example outcome is `NEEDS_REVIEW` (exit 2): old behavior passes 3/3, new behavior passes 1/3 and fails 2/3, while the unit check passes in both versions. This is the successfully reproduced regression, not a CLI crash or completed repair. The JSON result gives the run ID and artifact directory. Use `status RUN_ID --store .runs`, `cancel RUN_ID --store .runs`, `recover --store .runs`, `verify-export DIRECTORY`, or `export RUN_ID --store .runs --output /absolute/path/run.zip` after `python3 -m api_migration`.
+
+The store must be outside the input repository. Treat repository configuration as reviewed code. Only the registered invoice/unittest adapters and offline preparation profile are implemented. The fixture uses standard-library HTTP as an execution bootstrap; requests/httpx source-analysis support still belongs to Phase 3. See [Phase 2 implementation and limits](docs/PHASE_2.md).
+
+The historical Phase 2 release supplied an installable Python wheel; this Phase 3 ZIP supplies source only. For source development the commands above require no package build. A wheel installation requires its declared controller dependency; no network fallback occurs inside repository preparation. Use a preapproved wheelhouse or a separately provisioned controller environment.
+
+## Test Phase 2
+
+```bash
+PYTHONPATH=src python3 -m unittest discover -s tests_py -v
+node --test tests/contracts.test.cjs
+node tools/check-contracts.cjs
+```
+
+The Python suite includes actual namespace execution, failure reproduction, memory/output limits, live cancellation and killed-controller recovery. A missing sandbox fails the suite rather than skipping it. Node tests preserve Phase 1 behavior; the Python port is checked against 29 reference vectors. Linux schema checks use Python jsonschema; Windows retains the original PowerShell checker. See PHASE_2_VALIDATION.txt for the recorded release run.
+
+## Read in this order
+
+| Read | Purpose |
+| --- | --- |
+| [Learning guide](docs/LEARNING_GUIDE.md) | The story of the design: problem, alternatives and reasons. |
+| [Product contract](docs/PRODUCT.md) | User workflow, product requirements and guarantees. |
+| [Support matrix](docs/SUPPORT.md) | Target compatibility and current implementation status. |
+| [Architecture](docs/ARCHITECTURE.md) | Component boundaries and responsibilities. |
+| [Configuration](docs/CONFIGURATION.md) | Settings, validation and safe initial values. |
+| [Data contracts](docs/DATA_CONTRACTS.md) | Identity, lifecycle, evidence and outcome rules. |
+| [Security](docs/SECURITY.md) | Trust boundaries, threats and planned controls. |
+| [Decisions](docs/DECISIONS.md) | Alternatives considered and when to revisit. |
+| [Acceptance](docs/ACCEPTANCE.md) | Traceable Phase 1 checks and later release gates. |
+| [Phase 2 handoff](docs/PHASE_2_HANDOFF.md) | The exact next implementation work. |
+| [Phase 1 review](docs/PHASE_1_REVIEW.md) | Delivered evidence and remaining limits. |
+
+## Historical Phase 1 checks
+
+Prerequisites: Node.js 22 or newer and PowerShell 7.4 or newer (`pwsh` on PATH). No npm dependency installation is required. The Node tools use PowerShell's installed JSON Schema validator. This is development tooling, not a decision to implement the product in JavaScript or PowerShell.
+
+```text
+node tools/check-contracts.cjs
+node --test tests/contracts.test.cjs
+```
+
+If PowerShell is installed outside PATH, set `PHASE1_PWSH` to its executable path. Run checks from this package directory. A missing validator is a failed check, not a skip. JSON Schemas can also be consumed by other Draft 2020-12 validators; that interoperability is not yet tested here.
+
+The generator `node tools/build-contracts.cjs` regenerates published schemas and examples. Its output is deterministic. Schemas are the external contract; the generator is the authoring source. Changes must regenerate committed/distributed JSON and pass conformance tests. Runtime Pydantic models will later conform to these schemas and the reference policy vectors; they must not define a divergent contract.
+
+## What the examples mean
+
+[project.json](examples/project.json) is structurally valid but deliberately has repair and model access disabled. It is not runnable: the target source, contracts, lockfile and fixture do not exist yet. [evidence-bundle.json](examples/evidence-bundle.json) is illustrative, uses placeholder hashes and correctly reports `VERIFICATION_INCOMPLETE`. No example claims a live migration result.
+
+The original reference policy performs consistency checks over declared records. Phase 2 now performs real Python execution separately and protects artifact custody within its local profile. Neither reference-policy unit tests nor project test output alone proves arbitrary application correctness. Unit vectors remain labelled fabricated; actual baseline evidence lives in its own export.
+
+## Repository organization
+
+`schemas/` contains the published contracts; `examples/` contains non-executable examples; `tools/` contains schema checks and reference semantics; `tests/` contains conformance cases; `docs/` explains the product and handoff. Do not run tests or commands from an unreviewed repository configuration on the host.
+
+This package has no configured GitHub connection, model account, customer repository or public deployment. The supplied local CLI implements the execution foundation only.
