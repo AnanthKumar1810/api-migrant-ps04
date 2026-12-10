@@ -1,5 +1,11 @@
 # API Migration Agent - local release 0.8.0
 
+Review a supported request-key rename, then follow the approvals and verification evidence.
+
+**Try it.** Start with the release entry point. The current version supports a local single-user request-key rename workflow. Execution uses qualified Linux. Review the release evidence and listed qualification gaps.
+
+For a browser-only walkthrough, clone or download the repository and open [`review/index.html`](review/index.html). The example cases require no account or API key.
+
 Start with [RELEASE_START_HERE.md](RELEASE_START_HERE.md). The local review workflow now includes a semantic CI gate, trusted shared-key export receipts, SARIF and Git handoff, backup/restore, security qualification and a measured reliability harness. Read [the implementation walkthrough](docs/PHASE_7_8_WALKTHROUGH.md) and [operations guide](docs/RELEASE_OPERATIONS.md).
 
 The remaining **human pilot is NOT_STARTED**, and native Windows UI qualification is pending. This is a local single-user deterministic request-key rename tool, not a universal or public multi-tenant repair service. Actual consumer execution requires qualified Linux. Full current results are in `release-evidence/`. The release sections below are historical.
