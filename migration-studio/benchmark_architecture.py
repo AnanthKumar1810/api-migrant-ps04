@@ -130,7 +130,7 @@ def compare(baseline, output):
                   "baseline_engine_sha256": hashlib.sha256((old_root / "engine.py").read_bytes()).hexdigest(),
                   "improved_engine_sha256": current_engine_hash,
                   "improved_components_sha256": {name: hashlib.sha256((ROOT / name).read_bytes()).hexdigest() for name in
-                      ('engine.py', 'alias_analysis.py', 'candidate_validation.py', 'transport_migration.py', 'response_mappings.py', 'response_verification.py')},
+                      ('engine.py', 'alias_analysis.py', 'shared_payloads.py', 'candidate_validation.py', 'transport_migration.py', 'response_mappings.py', 'response_verification.py')},
                   "fixture_sha256": hashlib.sha256(json.dumps(suite, sort_keys=True).encode()).hexdigest(),
                   "python": sys.version.split()[0], "source_execution": False,
                   "method": "Identical labeled synthetic inputs; each engine imported in a separate subprocess. The naive comparator receives per-case known literal replacement pairs, including the simple transport move. No credentials or model calls are used.",

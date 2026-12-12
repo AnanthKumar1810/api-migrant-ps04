@@ -1,0 +1,18 @@
+[
+  {
+    "archive": "API_Migration_Agent_1_5_Windows.zip",
+    "bytes": 12708351,
+    "sha256": "9e08fb023a992e010b6260c3e694d5de9142213cf8682d85632a0fd33ab65f98",
+    "files": 306,
+    "zip_integrity": "passed",
+    "credential_scan": "passed"
+  },
+  {
+    "archive": "API_Migration_Agent_1_5_Source.zip",
+    "bytes": 1571097,
+    "sha256": "feff63bb85ace97a6ce717623d855a1602d60de69f46dedeb204c9df96284738",
+    "files": 271,
+    "zip_integrity": "passed",
+    "credential_scan": "passed"
+  }
+]

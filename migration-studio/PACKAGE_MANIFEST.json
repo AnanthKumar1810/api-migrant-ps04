@@ -1,5 +1,5 @@
 {
-  "package": "API Migration Agent / Migration Studio 1.4.0",
+  "package": "API Migration Agent / Migration Studio 1.5.0",
   "distribution": "Source",
   "runtime_included": false,
   "requirements": "Python 3.12 or newer; vendor dependencies included",
@@ -16,9 +16,14 @@
       "sha256": "9c3f4bf9c3e7baf24a68aa41cb64c50429e0e5f0662397b055e4bbafe6784ecf"
     },
     {
+      "path": "ARCHITECTURE.md",
+      "bytes": 8103,
+      "sha256": "54f5cdd954d312d7917ecb9d2dea040dd59a01e893edb6e1763dd2ac8c32173d"
+    },
+    {
       "path": "benchmark_architecture.py",
-      "bytes": 9401,
-      "sha256": "2ac8bd9741a963f3f03570840cb98ba4db794bd39a7dc6f753caa9a25a1f6aca"
+      "bytes": 9423,
+      "sha256": "9fee3f85b826cd77917929049a76a1ae2cff868c0d05e422e46b780004b130f1"
     },
     {
       "path": "benchmarks/__init__.py",
@@ -47,98 +52,98 @@
     },
     {
       "path": "engine.py",
-      "bytes": 48749,
-      "sha256": "769dbd62e4303d1d6ae83f0dea3a327966a1d1fe0988059d3ef81db636b91033"
+      "bytes": 50215,
+      "sha256": "5dbb081ded4a30d9188292524a225f991767d41295549ab8f3c7a2128c705e80"
     },
     {
       "path": "evidence/architecture-benchmark.json",
-      "bytes": 39316,
-      "sha256": "0fa5eefeb84874b0cff1c9fc59b504ee62d43a73e88122ac971d54f75d1c4a33"
+      "bytes": 39411,
+      "sha256": "7f880808f08954fb8c909de5778034df267c9187ff47463b9abda76b955188c2"
     },
     {
-      "path": "evidence/v1-4-browser-checks.json",
-      "bytes": 1089,
-      "sha256": "517c5618a29872198d90cc8b4a4c882f987f871b67a5ed1c357e74f441faac29"
+      "path": "evidence/v1-5-custom-review.json",
+      "bytes": 53273,
+      "sha256": "05189b94909db55f633ab1e87f59f1ad4808f576b0ccd8480294e9cf12dc954d"
     },
     {
-      "path": "evidence/v1-4-browser-export.json",
-      "bytes": 46222,
-      "sha256": "81faf1b7725414ad2591961cf679078b8417cab10346bb9ce9f5f0d17e7f3718"
+      "path": "evidence/v1-5-live-checks.json",
+      "bytes": 958,
+      "sha256": "b336b2d4ac7a738a51e00c64e5231048d96b4a9b4c773eea23de64cf4abf6c37"
     },
     {
-      "path": "evidence/v1-4-browser-patch.patch",
-      "bytes": 277,
-      "sha256": "864fc4cca960ec9e9c931688bff47fc00768d8d17006cb19feffe70033500a90"
+      "path": "evidence/v1-5-live-export.json",
+      "bytes": 46997,
+      "sha256": "294db3ace602fbe7c3e98852f30bcfc3762f11de0b60a213e20902e0141c1a68"
     },
     {
-      "path": "evidence/v1-4-browser-trace.jsonl",
-      "bytes": 18242,
-      "sha256": "4ba9db2310217299f2ee63d671d8ccd0e45cb2950c72a21aebc077761f1f885d"
+      "path": "evidence/v1-5-live-patch.patch",
+      "bytes": 395,
+      "sha256": "fae561976b4b081b3221652a432398f2eac2db6016ee71ec9bce7188d8656992"
     },
     {
-      "path": "evidence/v1-4-custom-handoff.jpg",
-      "bytes": 53826,
-      "sha256": "c68f61eec20b96eea3cac6fd54bae0c4296eb14b5b194e40526c687f2aa2a1b8"
+      "path": "evidence/v1-5-live-trace.jsonl",
+      "bytes": 14673,
+      "sha256": "1d0e01e5ef32476fbf50108edaecd49a4f4de4df6e75c4a51ccef1f6c75185c1"
     },
     {
-      "path": "evidence/v1-4-custom-review.json",
-      "bytes": 53167,
-      "sha256": "5a79d7d5448618ef9fe68a1cd857c4ae5fc0a7c67ec377d7d95e07abf2b2fefd"
+      "path": "evidence/v1-5-shared-helper-review.json",
+      "bytes": 59351,
+      "sha256": "1ce8e077882ee0d0e3d5a6015405137435bfc562204debd87bdc0090bdf9982d"
     },
     {
-      "path": "evidence/v1-4-isolation-qualification.json",
-      "bytes": 1118,
-      "sha256": "afe21a56e08cb8bc40f7eac1a96e94505509b6a19bd199ade601ac357ec81f70"
-    },
-    {
-      "path": "evidence/v1-4-test_workflow.txt",
+      "path": "evidence/v1-5-test_workflow.txt",
       "bytes": 3288,
-      "sha256": "dbb74dfa116cc43b4a08daa0d80d1dd8eb0bf598b3ec19d236214b81e97123e8"
+      "sha256": "c3e6ed2a16d3265f159f2924196aed67971ae3788586901c4e0d543e02707d9c"
     },
     {
-      "path": "evidence/v1-4-tests-summary.json",
-      "bytes": 1687,
-      "sha256": "8208852c42a2eb2050ba830947a0a8e998f55cae751beab25592712f48bbcb7d"
+      "path": "evidence/v1-5-tests-summary.json",
+      "bytes": 1665,
+      "sha256": "4ad3dcca887d27d813fa5c9115601faa248a3e3ac7fb38ed79ad0a536996bf7b"
     },
     {
-      "path": "evidence/v1-4-tests_benchmark.txt",
+      "path": "evidence/v1-5-tests_benchmark.txt",
       "bytes": 897,
-      "sha256": "7d65f06c6b7bc4c3e83492a9a52f0d41146071287689539d4cd8d4a06978d123"
+      "sha256": "fffbbe35cb9157b6aa65a46e871bf3f7ed4efedc6ee3a9bb874c1adf2448de3e"
     },
     {
-      "path": "evidence/v1-4-tests_engine.txt",
+      "path": "evidence/v1-5-tests_engine.txt",
       "bytes": 2369,
-      "sha256": "05fccc25c1327bf1103451370d371a3d7e06bf1865cc47343d7c9c32e36b9594"
+      "sha256": "548f0418887350864279b31a5a0f843c38b45ee5abf2a680a6e430f6a61f29fb"
     },
     {
-      "path": "evidence/v1-4-tests_feedback.txt",
+      "path": "evidence/v1-5-tests_feedback.txt",
       "bytes": 2004,
-      "sha256": "f9520541f63a22cbf504a930228f49eac1dacd7001a551e02fb33079122842fc"
+      "sha256": "22cc830ce6f72aeea6592a9de3109fdd66253475010bf86f2d80d6c054644424"
     },
     {
-      "path": "evidence/v1-4-tests_guards.txt",
+      "path": "evidence/v1-5-tests_guards.txt",
       "bytes": 2624,
-      "sha256": "7529d3bb3dd5f852e69189cc3554fac792bef6f864d5413cd283afea8bfd08a1"
+      "sha256": "505c2cbf867b2d206c14dcb8d7aa872c91433e6046028a60d5cdceb4ceedcb22"
     },
     {
-      "path": "evidence/v1-4-tests_isolation.txt",
+      "path": "evidence/v1-5-tests_isolation.txt",
       "bytes": 2227,
-      "sha256": "0d46b50331de687af21f427a728cdc8f0886c3a5d83eae174e66c15644a4cb77"
+      "sha256": "eb9c59ef21b30d2a20390eb5182808bbdd7a7cedbecfdf0d4c8c93df4eb92bdd"
     },
     {
-      "path": "evidence/v1-4-tests_model.txt",
+      "path": "evidence/v1-5-tests_model.txt",
       "bytes": 1163,
-      "sha256": "4b99e2fecccb8b4c5fe99dc37f6117c35ef056a913962fcac8e506d14c3eb09d"
+      "sha256": "66848cea613c22c4caaa86b8af3839129bf962713c2850c7eca3592504b8a413"
     },
     {
-      "path": "evidence/v1-4-tests_response_workflow.txt",
+      "path": "evidence/v1-5-tests_response_workflow.txt",
       "bytes": 2232,
-      "sha256": "f0cba9e23c0928570cb53e47346a7ab33e10ff435b688daf2227e319287229a8"
+      "sha256": "620900861ba33bd5f3b144065b68601b5b71740c3f9f727a225a128b02337d1d"
     },
     {
-      "path": "evidence/v1-4-tests_semantics.txt",
+      "path": "evidence/v1-5-tests_semantics.txt",
       "bytes": 3069,
-      "sha256": "eed9aabebd2d4618a73d52fb49bbc9df44d2119debb26cc8c5ce989427097927"
+      "sha256": "1b780c48b9026a494d746a203868f9e5b68625bd47405a9ec750239ebabdf326"
+    },
+    {
+      "path": "evidence/v1-5-tests_shared_payloads.txt",
+      "bytes": 1504,
+      "sha256": "3f7e2172a5145b945b3ce3d634f88060a6ca2f35ce732440c9a225edde8d141f"
     },
     {
       "path": "examples/client.py",
@@ -336,9 +341,14 @@
       "sha256": "6c540d6ecd98bc111757e2c159b9b3e80902e7c63d24a9a9272e5c13967f6603"
     },
     {
+      "path": "fixtures/shared-helper-project.json",
+      "bytes": 5895,
+      "sha256": "d90d9a3d04e58ce50f609969b917fcd9c0a4082fb2a7c909a52697e0705c6ea6"
+    },
+    {
       "path": "ISOLATED_VERIFICATION.html",
-      "bytes": 12009,
-      "sha256": "e997f351e57f8654ed6992a037c8f3e759518ed505a939bae72a3ced90e060ba"
+      "bytes": 6764,
+      "sha256": "3b7d99eba0a287b808650a1100ac5c9092bda6761f0d617e567432400d0737e2"
     },
     {
       "path": "isolated_verification.py",
@@ -362,23 +372,23 @@
     },
     {
       "path": "model.py",
-      "bytes": 8854,
-      "sha256": "b01362e6ba0ed1bcaae4430d3801d752144b427594e914c02c6c30bf4008eb4f"
+      "bytes": 9024,
+      "sha256": "855959a4df75a54ff04e1477c7ddc13299d15ac19d3a90db2f1aded0f3209ce5"
     },
     {
       "path": "QA_RESULTS.txt",
-      "bytes": 210,
-      "sha256": "93ad143adffbafa88c43009c90c4cb662e936222b7f40be11aa03a5191fe3e7b"
+      "bytes": 235,
+      "sha256": "b1344f47b0b55cf97d979ca7f71be8bce7b81a57318214a273ef1ea82615e2ab"
     },
     {
       "path": "QUALIFICATION.html",
-      "bytes": 12009,
-      "sha256": "e997f351e57f8654ed6992a037c8f3e759518ed505a939bae72a3ced90e060ba"
+      "bytes": 6764,
+      "sha256": "3b7d99eba0a287b808650a1100ac5c9092bda6761f0d617e567432400d0737e2"
     },
     {
       "path": "README.md",
-      "bytes": 4910,
-      "sha256": "794a988aff566187524d924bcdaeb304c53bf1e05eee32ac00fe6f832ba88926"
+      "bytes": 5986,
+      "sha256": "bc0cef2aef88469fb07f716b6cd707c89d278bce415ef289b093d85ee9475ff3"
     },
     {
       "path": "response_mappings.py",
@@ -391,29 +401,44 @@
       "sha256": "f94ff1053c925c9927ac42fa6b39014eb8cd153f875a870355d13a408af9d3c1"
     },
     {
+      "path": "SECURITY.md",
+      "bytes": 2687,
+      "sha256": "33221da45ae25338fec0b5b75937309b868477267f9038f7a3d2f3d01394cccc"
+    },
+    {
       "path": "server.py",
-      "bytes": 34329,
-      "sha256": "0cd92263a46aa9780206ba0e30f7c20248f8043d95dc9c655a94189ba1c44ecd"
+      "bytes": 34517,
+      "sha256": "caa1113bdf381a2651009a078ae6405d1b4aaa8c47eb9cd5076f6fcfb432da5b"
+    },
+    {
+      "path": "shared_payloads.py",
+      "bytes": 10531,
+      "sha256": "1b9535fafe74e01a0c8244529833252aae00416f5d84f096c15aa55a072ddc63"
     },
     {
       "path": "Start.cmd",
-      "bytes": 527,
-      "sha256": "88b73fe4dce17a70f36986364a627fe484b98ccf32224522c322e0a70121f659"
+      "bytes": 511,
+      "sha256": "89f30041eada7909aca3cf42d5f663775707824e858077a3130cb42f06d58ef7"
     },
     {
       "path": "static/app.js",
-      "bytes": 63488,
-      "sha256": "71d06aa18b348cf82ea03b1d670943fd69c70c73a0cb539a9d690dde5cef7f33"
+      "bytes": 64389,
+      "sha256": "93ddae049eb4345ce0aa1716c6c347878506e4e25be9c24ae659194c4e33817d"
     },
     {
       "path": "static/index.html",
-      "bytes": 5699,
-      "sha256": "e863da15df3723a1cc82e15a8d858f3dd555362306a0f763a3f04df5abd7e3e2"
+      "bytes": 5848,
+      "sha256": "6622cddb43fd5b0b175d0af4aa7ae8b6dc5236c4c341a3c112fcb1320e2bbbce"
     },
     {
       "path": "static/styles.css",
       "bytes": 13821,
       "sha256": "413ca56af8dbd0302c096dc46d41136ea744669e2f44c755b7580117dc781918"
+    },
+    {
+      "path": "SUPPORT.md",
+      "bytes": 1371,
+      "sha256": "5bfe0043efa02920914e179f7e50c23c4d28ff4c377aba700c85d26bc907234f"
     },
     {
       "path": "test_workflow.py",
@@ -443,7 +468,7 @@
     {
       "path": "tests_isolation.py",
       "bytes": 10437,
-      "sha256": "8cf3636493e1e771e97403d07b21d7f5130931c9746e9243e7fffabc1178a62f"
+      "sha256": "e9245e1184d53f47b9ce3c85006e30e810cd610b1e49ffcfdcb97a7bdca20dad"
     },
     {
       "path": "tests_model.py",
@@ -459,6 +484,11 @@
       "path": "tests_semantics.py",
       "bytes": 11077,
       "sha256": "313f022ddeefecf9877e58419f7421304acba1a87d7e5a1bd06a051e029ba03a"
+    },
+    {
+      "path": "tests_shared_payloads.py",
+      "bytes": 8801,
+      "sha256": "979858fc4b5f7c17baf1542708da3f66688f360eb2366bdc7b6c908ed2e1047a"
     },
     {
       "path": "transport_migration.py",

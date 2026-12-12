@@ -1,1 +1,1 @@
-Migration Studio 1.4: 139/139 tests passed. Real Linux qualification: 22/22 checks passed. Custom migration: original 0/3, candidate 3/3. See QUALIFICATION.html and evidence/v1-4-* for exact scope and limits.
+Migration Studio 1.5: 149/149 tests passed; 22/22 isolation checks. Shared helper: original 1/4, candidate 4/4; shared definition unchanged. Browser automation unavailable; end-to-end HTTP + real WSL verified. See QUALIFICATION.html.

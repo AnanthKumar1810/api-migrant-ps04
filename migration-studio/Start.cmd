@@ -1,7 +1,7 @@
 @echo off
 setlocal
 cd /d "%~dp0"
-echo Migration Studio 1.3 - keep this window open while using the app.
+echo Migration Studio 1.5 - keep this window open while using the app.
 echo Close the server with Ctrl+C. Your local history is saved in .state.
 if exist "runtime\python.exe" (
   "runtime\python.exe" server.py --open --port 0

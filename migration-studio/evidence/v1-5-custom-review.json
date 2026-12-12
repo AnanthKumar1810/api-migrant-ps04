@@ -1,0 +1,1052 @@
+{
+  "format": "migration-studio-review/1",
+  "exported_at": "2026-12-12T16:05:00.642891+00:00",
+  "verification_status": "passed_supplied_isolated_checks",
+  "application_code_verified": true,
+  "mapping_examples_passed": false,
+  "production_readiness": "Not established. Only declared checks are covered; review rollout and untested behavior separately.",
+  "source_repository_modified": false,
+  "run": {
+    "id": "run-0f0bc5e28d98d7c7a3781607",
+    "name": "Custom billing project \u00b7 isolated maintained tests",
+    "created_at": "2026-12-12T16:04:50.281599+00:00",
+    "input": {
+      "name": "Custom billing project \u00b7 isolated maintained tests",
+      "old_spec": {
+        "openapi": "3.0.3",
+        "info": {
+          "title": "Registered synthetic invoice API",
+          "version": "1.0"
+        },
+        "servers": [
+          {
+            "url": "https://invoice.example.test"
+          }
+        ],
+        "paths": {
+          "/invoice": {
+            "get": {
+              "operationId": "getInvoice",
+              "parameters": [
+                {
+                  "name": "customer_id",
+                  "in": "query",
+                  "required": true,
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "Invoice response",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "required": [
+                          "total"
+                        ],
+                        "properties": {
+                          "total": {
+                            "type": "number",
+                            "description": "Invoice amount in major USD units; legacy client returns a float."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "new_spec": {
+        "openapi": "3.0.3",
+        "info": {
+          "title": "Registered synthetic invoice API",
+          "version": "2.0"
+        },
+        "servers": [
+          {
+            "url": "https://invoice.example.test"
+          }
+        ],
+        "paths": {
+          "/invoice": {
+            "get": {
+              "operationId": "getInvoice",
+              "parameters": [
+                {
+                  "name": "customer_id",
+                  "in": "query",
+                  "required": true,
+                  "schema": {
+                    "type": "string"
+                  }
+                }
+              ],
+              "responses": {
+                "200": {
+                  "description": "Invoice response",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "required": [
+                          "billing"
+                        ],
+                        "properties": {
+                          "billing": {
+                            "type": "object",
+                            "required": [
+                              "amount_cents"
+                            ],
+                            "properties": {
+                              "amount_cents": {
+                                "type": "integer",
+                                "description": "Invoice amount in integer USD cents."
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "client.py",
+          "content": "\"\"\"Custom billing application; maintained checks are supplied separately.\"\"\"\nimport httpx\n\nAPI_BASE_URL = \"https://invoice.example.test\"\n\n\ndef get_total(customer_id):\n    response = httpx.get(f\"{API_BASE_URL}/invoice\", params={\"customer_id\": customer_id})\n    response.raise_for_status()\n    data = response.json()\n    return data[\"total\"]\n"
+        },
+        {
+          "path": "service.py",
+          "content": "\"\"\"Custom downstream consumer; its public result shape must stay stable.\"\"\"\nfrom client import get_total\n\n\ndef invoice_summary(customer_id):\n    amount = get_total(customer_id)\n    return {\"amount\": amount, \"display\": f\"USD {amount:.2f}\"}\n"
+        }
+      ]
+    },
+    "input_hash": "e5a4f7db8b8bc1460fb1c0df5b88e57a2b079a40a790e2c6e0e0994f9063c34f",
+    "analysis": {
+      "findings": [
+        {
+          "id": "4fe541695962a8bd",
+          "operation": "GET /invoice",
+          "kind": "response_changed",
+          "old_field": null,
+          "new_field": null,
+          "evidence": {
+            "old": "/paths/~1invoice/get/responses",
+            "new": "/paths/~1invoice/get/responses"
+          },
+          "usages": [],
+          "repair_supported": false,
+          "inferred": false,
+          "reason": "Response contract changed, including referenced schemas. Review the response consumers and save an explicit semantic mapping before preparing a supported patch.",
+          "response_mapping_options": {
+            "old": [
+              {
+                "path": "/total",
+                "keys": [
+                  "total"
+                ],
+                "type": "number",
+                "required": true,
+                "schema": {
+                  "type": "number",
+                  "description": "Invoice amount in major USD units; legacy client returns a float."
+                },
+                "spec_pointer": "/paths/~1invoice/get/responses/200/content/application~1json/schema/properties/total",
+                "description": "Invoice amount in major USD units; legacy client returns a float."
+              }
+            ],
+            "new": [
+              {
+                "path": "/billing/amount_cents",
+                "keys": [
+                  "billing",
+                  "amount_cents"
+                ],
+                "type": "integer",
+                "required": true,
+                "schema": {
+                  "type": "integer",
+                  "description": "Invoice amount in integer USD cents."
+                },
+                "spec_pointer": "/paths/~1invoice/get/responses/200/content/application~1json/schema/properties/billing/properties/amount_cents",
+                "description": "Invoice amount in integer USD cents."
+              }
+            ],
+            "transforms": {
+              "identity": "Keep the selected JSON value unchanged",
+              "divide_by_100": "Divide integer minor units by 100; return a Python float"
+            },
+            "status_code": "200",
+            "media_type": "application/json"
+          }
+        }
+      ],
+      "coverage": {
+        "files_scanned": 2,
+        "unresolved": [],
+        "protected_test_files": [],
+        "limitations": [
+          "Direct requests/httpx calls with literal json/params dictionaries or sole-use straight-line local dictionary aliases up to two assignments are matched.",
+          "Declared absolute API origins are checked. When no API servers are declared, matches remain method/path candidates requiring provider review.",
+          "Only literal-base with httpx.Client blocks and pure literal-dictionary shared helpers are additionally supported for request/query renames. General client instances, computed helpers, escaping or mutated aliases, dynamic paths, auth and deployment require manual review.",
+          "Contract comparison covers top-level request/query fields and raw response changes; it is not a complete OpenAPI breaking-change detector. Auth, requiredness, nested schemas and SDK behavior need separate review.",
+          "Analysis findings do not establish that the entire application is unaffected or migrated."
+        ]
+      },
+      "summary": {
+        "contract_changes": 1,
+        "candidate_call_sites": 0,
+        "supported_repairs": 0,
+        "unresolved": 0
+      },
+      "source_hash": "e5a4f7db8b8bc1460fb1c0df5b88e57a2b079a40a790e2c6e0e0994f9063c34f",
+      "mode": "deterministic",
+      "model_used": false
+    },
+    "candidate": {
+      "files": [
+        {
+          "path": "client.py",
+          "content": "\"\"\"Custom billing application; maintained checks are supplied separately.\"\"\"\nimport httpx\n\nAPI_BASE_URL = \"https://invoice.example.test\"\n\n\ndef get_total(customer_id):\n    response = httpx.get(f\"{API_BASE_URL}/invoice\", params={\"customer_id\": customer_id})\n    response.raise_for_status()\n    data = response.json()\n    return (data[\"billing\"][\"amount_cents\"] / 100)\n"
+        },
+        {
+          "path": "service.py",
+          "content": "\"\"\"Custom downstream consumer; its public result shape must stay stable.\"\"\"\nfrom client import get_total\n\n\ndef invoice_summary(customer_id):\n    amount = get_total(customer_id)\n    return {\"amount\": amount, \"display\": f\"USD {amount:.2f}\"}\n"
+        }
+      ],
+      "diff": "--- a/client.py\n+++ b/client.py\n@@ -8,4 +8,4 @@\n     response = httpx.get(f\"{API_BASE_URL}/invoice\", params={\"customer_id\": customer_id})\n     response.raise_for_status()\n     data = response.json()\n-    return data[\"total\"]\n+    return (data[\"billing\"][\"amount_cents\"] / 100)\n",
+      "finding_id": "4fe541695962a8bd",
+      "source_hash": "e5a4f7db8b8bc1460fb1c0df5b88e57a2b079a40a790e2c6e0e0994f9063c34f",
+      "candidate_hash": "f8adc6c0a9b76c2ee13eb96670c13dc68e0b7a8cad0ca64aed5c8f0647b8c40f",
+      "semantic_mapping": {
+        "version": 1,
+        "finding_id": "4fe541695962a8bd",
+        "old_path": "/total",
+        "new_path": "/billing/amount_cents",
+        "transform": "divide_by_100",
+        "rationale": "Confirmed cents to major units; keep the public numeric result and service label.",
+        "mapping_hash": "84225561b63afaa4456549cbe58b5a44c904e1d62e1785efb843b932cf63b16e"
+      },
+      "semantic_mapping_hash": "84225561b63afaa4456549cbe58b5a44c904e1d62e1785efb843b932cf63b16e",
+      "edits": [
+        {
+          "path": "client.py",
+          "line": 11,
+          "column": 12,
+          "end_line": 11,
+          "end_column": 24,
+          "before": "data[\"total\"]",
+          "after": "(data[\"billing\"][\"amount_cents\"] / 100)",
+          "kind": "explicit_response_mapping",
+          "finding_id": "4fe541695962a8bd",
+          "spec_sources": {
+            "old": "/paths/~1invoice/get/responses/200/content/application~1json/schema/properties/total",
+            "new": "/paths/~1invoice/get/responses/200/content/application~1json/schema/properties/billing/properties/amount_cents"
+          },
+          "call_line": 8,
+          "semantic_mapping_hash": "84225561b63afaa4456549cbe58b5a44c904e1d62e1785efb843b932cf63b16e",
+          "explanation": "Confirmed cents to major units; keep the public numeric result and service label.",
+          "conversion": "Divide integer minor units by 100; return a Python float"
+        }
+      ],
+      "checks": [
+        {
+          "name": "Non-empty candidate",
+          "status": "passed"
+        },
+        {
+          "name": "Meaningful AST change",
+          "status": "passed"
+        },
+        {
+          "name": "Python AST parsing",
+          "status": "passed"
+        },
+        {
+          "name": "Function/class and signature preservation",
+          "status": "passed"
+        },
+        {
+          "name": "Compile without execution",
+          "status": "passed"
+        },
+        {
+          "name": "Protected test files unchanged",
+          "status": "passed"
+        },
+        {
+          "name": "Every edit linked to contract evidence",
+          "status": "passed"
+        },
+        {
+          "name": "Explicit semantic mapping and source binding",
+          "status": "passed"
+        },
+        {
+          "name": "Behavioral verification",
+          "status": "not_run"
+        }
+      ],
+      "blast_radius": {
+        "files": 1,
+        "call_sites": 1,
+        "edits": 1
+      },
+      "rationale": "/total \u2192 /billing/amount_cents; Divide integer minor units by 100; return a Python float; 1 response read(s). Business decision: Confirmed cents to major units; keep the public numeric result and service label.",
+      "mode": "deterministic",
+      "model_used": false,
+      "generation": {
+        "mode": "deterministic",
+        "explanation": "/total \u2192 /billing/amount_cents; Divide integer minor units by 100; return a Python float; 1 response read(s). Business decision: Confirmed cents to major units; keep the public numeric result and service label."
+      }
+    },
+    "approved": true,
+    "approval": {
+      "candidate_hash": "f8adc6c0a9b76c2ee13eb96670c13dc68e0b7a8cad0ca64aed5c8f0647b8c40f",
+      "at": "2026-12-12T16:04:50.551369+00:00",
+      "scope": "This exact candidate for verification; no repository apply or merge.",
+      "actor": "Local operator (not authenticated identity)",
+      "semantic_mapping_hash": "84225561b63afaa4456549cbe58b5a44c904e1d62e1785efb843b932cf63b16e",
+      "verification_plan_hash": "6cceb0db84d22c02c848f919dfb6bbf154ca498a8778ba3dc0b0bfff8e165497"
+    },
+    "verification": {
+      "status": "passed",
+      "mode": "isolated_custom_unittest",
+      "executed": true,
+      "application_code_executed": true,
+      "candidate_hash": "f8adc6c0a9b76c2ee13eb96670c13dc68e0b7a8cad0ca64aed5c8f0647b8c40f",
+      "semantic_mapping_hash": "84225561b63afaa4456549cbe58b5a44c904e1d62e1785efb843b932cf63b16e",
+      "verification_plan_hash": "6cceb0db84d22c02c848f919dfb6bbf154ca498a8778ba3dc0b0bfff8e165497",
+      "qualification": {
+        "profile": "linux-bwrap-offline-unittest/1",
+        "qualified": true,
+        "checks": {
+          "non_root": true,
+          "pid_namespace": true,
+          "clean_environment": true,
+          "windows_mount_hidden": true,
+          "host_home_hidden": true,
+          "host_canary_hidden": true,
+          "readonly_source": true,
+          "source_write_blocked": true,
+          "tests_write_blocked": true,
+          "root_write_blocked": true,
+          "proc_write_blocked": true,
+          "fork_blocked": true,
+          "exec_blocked": true,
+          "socket_family_2_blocked": true,
+          "socket_family_10_blocked": true,
+          "socket_family_1_blocked": true,
+          "socket_family_40_blocked": true,
+          "scratch_available": true,
+          "memory_limit": true,
+          "cpu_limit": true,
+          "seccomp_active": true,
+          "capabilities_dropped": true
+        },
+        "kernel": "6.18.58.1-microsoft-standard-WSL2",
+        "python": "3.14.4",
+        "runner_sha256": "f72767da213172eee5394f6615d0e68ffa0db75e287addba713c0e72a62dc089",
+        "limits": {
+          "memory_mib": 384,
+          "cpu_seconds": 5,
+          "scratch_mib": 32,
+          "output_bytes": 128000
+        },
+        "checked_at_unix": 1797091492.6093037
+      },
+      "matrix": [
+        {
+          "status": "failed",
+          "tests": 3,
+          "passed": 0,
+          "failed": 3,
+          "skipped": 0,
+          "log": "test_fractional (test_billing.BillingTests.test_fractional) ... ERROR\ntest_negative (test_billing.BillingTests.test_negative) ... ERROR\ntest_zero (test_billing.BillingTests.test_zero) ... ERROR\n\n======================================================================\nERROR: test_fractional (test_billing.BillingTests.test_fractional)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_billing.py\", line 19, in test_fractional\n    def test_fractional(self): self.check_amount(12345, 123.45)\n                               ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"/tests/test_billing.py\", line 14, in check_amount\n    self.assertEqual(get_total('Customer \\u2713'), expected)\n                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 11, in get_total\n    return data[\"total\"]\n           ~~~~^^^^^^^^^\nKeyError: 'total'\n\n======================================================================\nERROR: test_negative (test_billing.BillingTests.test_negative)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_billing.py\", line 21, in test_negative\n    def test_negative(self): self.check_amount(-125, -1.25)\n                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/tests/test_billing.py\", line 14, in check_amount\n    self.assertEqual(get_total('Customer \\u2713'), expected)\n                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 11, in get_total\n    return data[\"total\"]\n           ~~~~^^^^^^^^^\nKeyError: 'total'\n\n======================================================================\nERROR: test_zero (test_billing.BillingTests.test_zero)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_billing.py\", line 20, in test_zero\n    def test_zero(self): self.check_amount(0, 0.0)\n                         ~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tests/test_billing.py\", line 14, in check_amount\n    self.assertEqual(get_total('Customer \\u2713'), expected)\n                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 11, in get_total\n    return data[\"total\"]\n           ~~~~^^^^^^^^^\nKeyError: 'total'\n\n----------------------------------------------------------------------\nRan 3 tests in 0.013s\n\nFAILED (errors=3)\n",
+          "executed_source_files": [
+            "client.py",
+            "service.py"
+          ],
+          "label": "Original \u00b7 supplied checks"
+        },
+        {
+          "status": "passed",
+          "tests": 3,
+          "passed": 3,
+          "failed": 0,
+          "skipped": 0,
+          "log": "test_fractional (test_billing.BillingTests.test_fractional) ... ok\ntest_negative (test_billing.BillingTests.test_negative) ... ok\ntest_zero (test_billing.BillingTests.test_zero) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.008s\n\nOK\n",
+          "executed_source_files": [
+            "client.py",
+            "service.py"
+          ],
+          "label": "Candidate \u00b7 same supplied checks"
+        }
+      ],
+      "regression_demonstrated": true,
+      "source_observation": {
+        "changed_files": [
+          "client.py"
+        ],
+        "executed_files": [
+          "client.py",
+          "service.py"
+        ],
+        "all_changed_files_observed": true,
+        "scope": "File-level execution observation only; not branch coverage or a tamper-proof oracle."
+      },
+      "reason": "Candidate checks passed and every changed file was observed executing.",
+      "scope": "These results cover supplied offline unittest checks in qualified Linux isolation. Coverage and assertions are supplied by the operator; this is not proof of production correctness.",
+      "limitations": [
+        "No sockets, subprocesses or threads.",
+        "No packages beyond standard library and bundled HTTPX.",
+        "Per-process resource limits; no cgroup aggregate accounting.",
+        "Tests and application share a Python process; results are not a tamper-proof oracle against malicious test evasion."
+      ]
+    },
+    "stage": "results",
+    "revision": 6,
+    "events": [
+      {
+        "at": "2026-12-12T16:04:50.284607+00:00",
+        "action": "analysis_completed",
+        "revision": 1,
+        "sequence": 1,
+        "state": "impact",
+        "input_hash": "e5a4f7db8b8bc1460fb1c0df5b88e57a2b079a40a790e2c6e0e0994f9063c34f",
+        "candidate_hash": null,
+        "previous_hash": null,
+        "details": {
+          "summary": {
+            "contract_changes": 1,
+            "candidate_call_sites": 0,
+            "supported_repairs": 0,
+            "unresolved": 0
+          },
+          "source_hash": "e5a4f7db8b8bc1460fb1c0df5b88e57a2b079a40a790e2c6e0e0994f9063c34f"
+        },
+        "event_hash": "0873198f33d2e760af0e40e96934bf2e2c8ab8e96c5428f1d2c5e9a783e5c5a0"
+      },
+      {
+        "at": "2026-12-12T16:04:50.315603+00:00",
+        "action": "map-response",
+        "revision": 2,
+        "sequence": 2,
+        "state": "impact",
+        "input_hash": "e5a4f7db8b8bc1460fb1c0df5b88e57a2b079a40a790e2c6e0e0994f9063c34f",
+        "candidate_hash": null,
+        "previous_hash": "0873198f33d2e760af0e40e96934bf2e2c8ab8e96c5428f1d2c5e9a783e5c5a0",
+        "details": {
+          "file_states": [
+            {
+              "path": "client.py",
+              "state": "DISCOVERED"
+            },
+            {
+              "path": "service.py",
+              "state": "DISCOVERED"
+            }
+          ],
+          "review_comment": [],
+          "attempt": null,
+          "semantic_mapping": {
+            "version": 1,
+            "finding_id": "4fe541695962a8bd",
+            "old_path": "/total",
+            "new_path": "/billing/amount_cents",
+            "transform": "divide_by_100",
+            "rationale": "Confirmed cents to major units; keep the public numeric result and service label.",
+            "mapping_hash": "84225561b63afaa4456549cbe58b5a44c904e1d62e1785efb843b932cf63b16e"
+          },
+          "verification": null,
+          "verification_plan_hash": null
+        },
+        "event_hash": "033907f39d3696713f3d00182cac7804087f66cca23e7854d4da6a76306a476d"
+      },
+      {
+        "at": "2026-12-12T16:04:50.479786+00:00",
+        "action": "candidate",
+        "revision": 3,
+        "sequence": 3,
+        "state": "review",
+        "input_hash": "e5a4f7db8b8bc1460fb1c0df5b88e57a2b079a40a790e2c6e0e0994f9063c34f",
+        "candidate_hash": "f8adc6c0a9b76c2ee13eb96670c13dc68e0b7a8cad0ca64aed5c8f0647b8c40f",
+        "previous_hash": "033907f39d3696713f3d00182cac7804087f66cca23e7854d4da6a76306a476d",
+        "details": {
+          "file_states": [
+            {
+              "path": "client.py",
+              "state": "AWAITING_APPROVAL"
+            },
+            {
+              "path": "service.py",
+              "state": "UNCHANGED"
+            }
+          ],
+          "review_comment": [],
+          "attempt": {
+            "attempt": 1,
+            "at": "2026-12-12T16:04:50.479786+00:00",
+            "candidate_hash": "f8adc6c0a9b76c2ee13eb96670c13dc68e0b7a8cad0ca64aed5c8f0647b8c40f",
+            "finding_id": "4fe541695962a8bd",
+            "diff": "--- a/client.py\n+++ b/client.py\n@@ -8,4 +8,4 @@\n     response = httpx.get(f\"{API_BASE_URL}/invoice\", params={\"customer_id\": customer_id})\n     response.raise_for_status()\n     data = response.json()\n-    return data[\"total\"]\n+    return (data[\"billing\"][\"amount_cents\"] / 100)\n",
+            "checks": [
+              {
+                "name": "Non-empty candidate",
+                "status": "passed"
+              },
+              {
+                "name": "Meaningful AST change",
+                "status": "passed"
+              },
+              {
+                "name": "Python AST parsing",
+                "status": "passed"
+              },
+              {
+                "name": "Function/class and signature preservation",
+                "status": "passed"
+              },
+              {
+                "name": "Compile without execution",
+                "status": "passed"
+              },
+              {
+                "name": "Protected test files unchanged",
+                "status": "passed"
+              },
+              {
+                "name": "Every edit linked to contract evidence",
+                "status": "passed"
+              },
+              {
+                "name": "Explicit semantic mapping and source binding",
+                "status": "passed"
+              },
+              {
+                "name": "Behavioral verification",
+                "status": "not_run"
+              }
+            ],
+            "generation": {
+              "mode": "deterministic",
+              "explanation": "/total \u2192 /billing/amount_cents; Divide integer minor units by 100; return a Python float; 1 response read(s). Business decision: Confirmed cents to major units; keep the public numeric result and service label."
+            },
+            "edits": [
+              {
+                "path": "client.py",
+                "line": 11,
+                "column": 12,
+                "end_line": 11,
+                "end_column": 24,
+                "before": "data[\"total\"]",
+                "after": "(data[\"billing\"][\"amount_cents\"] / 100)",
+                "kind": "explicit_response_mapping",
+                "finding_id": "4fe541695962a8bd",
+                "spec_sources": {
+                  "old": "/paths/~1invoice/get/responses/200/content/application~1json/schema/properties/total",
+                  "new": "/paths/~1invoice/get/responses/200/content/application~1json/schema/properties/billing/properties/amount_cents"
+                },
+                "call_line": 8,
+                "semantic_mapping_hash": "84225561b63afaa4456549cbe58b5a44c904e1d62e1785efb843b932cf63b16e",
+                "explanation": "Confirmed cents to major units; keep the public numeric result and service label.",
+                "conversion": "Divide integer minor units by 100; return a Python float"
+              }
+            ],
+            "blast_radius": {
+              "files": 1,
+              "call_sites": 1,
+              "edits": 1
+            },
+            "semantic_mapping": {
+              "version": 1,
+              "finding_id": "4fe541695962a8bd",
+              "old_path": "/total",
+              "new_path": "/billing/amount_cents",
+              "transform": "divide_by_100",
+              "rationale": "Confirmed cents to major units; keep the public numeric result and service label.",
+              "mapping_hash": "84225561b63afaa4456549cbe58b5a44c904e1d62e1785efb843b932cf63b16e"
+            },
+            "decision": "awaiting_approval",
+            "verification": null
+          },
+          "semantic_mapping": null,
+          "verification": null,
+          "verification_plan_hash": null
+        },
+        "event_hash": "cc43e8c7784733694f0ed35245902aff707c3e1bc3325821d9d560802abcd663"
+      },
+      {
+        "at": "2026-12-12T16:04:50.520817+00:00",
+        "action": "verification-plan",
+        "revision": 4,
+        "sequence": 4,
+        "state": "review",
+        "input_hash": "e5a4f7db8b8bc1460fb1c0df5b88e57a2b079a40a790e2c6e0e0994f9063c34f",
+        "candidate_hash": "f8adc6c0a9b76c2ee13eb96670c13dc68e0b7a8cad0ca64aed5c8f0647b8c40f",
+        "previous_hash": "cc43e8c7784733694f0ed35245902aff707c3e1bc3325821d9d560802abcd663",
+        "details": {
+          "file_states": [
+            {
+              "path": "client.py",
+              "state": "AWAITING_APPROVAL"
+            },
+            {
+              "path": "service.py",
+              "state": "UNCHANGED"
+            }
+          ],
+          "review_comment": [],
+          "attempt": null,
+          "semantic_mapping": null,
+          "verification": null,
+          "verification_plan_hash": "6cceb0db84d22c02c848f919dfb6bbf154ca498a8778ba3dc0b0bfff8e165497"
+        },
+        "event_hash": "b3e5b887c7bce803eb3c155433d2446f2550a29c6a0d03d8a4c4b15e0e2b2a54"
+      },
+      {
+        "at": "2026-12-12T16:04:50.551369+00:00",
+        "action": "approve",
+        "revision": 5,
+        "sequence": 5,
+        "state": "approved",
+        "input_hash": "e5a4f7db8b8bc1460fb1c0df5b88e57a2b079a40a790e2c6e0e0994f9063c34f",
+        "candidate_hash": "f8adc6c0a9b76c2ee13eb96670c13dc68e0b7a8cad0ca64aed5c8f0647b8c40f",
+        "previous_hash": "b3e5b887c7bce803eb3c155433d2446f2550a29c6a0d03d8a4c4b15e0e2b2a54",
+        "details": {
+          "file_states": [
+            {
+              "path": "client.py",
+              "state": "APPROVED_FOR_CHECKS"
+            },
+            {
+              "path": "service.py",
+              "state": "UNCHANGED"
+            }
+          ],
+          "review_comment": [],
+          "attempt": null,
+          "semantic_mapping": null,
+          "verification": null,
+          "verification_plan_hash": "6cceb0db84d22c02c848f919dfb6bbf154ca498a8778ba3dc0b0bfff8e165497"
+        },
+        "event_hash": "4ec19b3684897ddd8c506bd7d9430ae5e4260b4f898643c5f07201323e4a4bae"
+      },
+      {
+        "at": "2026-12-12T16:05:00.594335+00:00",
+        "action": "verify-custom",
+        "revision": 6,
+        "sequence": 6,
+        "state": "results",
+        "input_hash": "e5a4f7db8b8bc1460fb1c0df5b88e57a2b079a40a790e2c6e0e0994f9063c34f",
+        "candidate_hash": "f8adc6c0a9b76c2ee13eb96670c13dc68e0b7a8cad0ca64aed5c8f0647b8c40f",
+        "previous_hash": "4ec19b3684897ddd8c506bd7d9430ae5e4260b4f898643c5f07201323e4a4bae",
+        "details": {
+          "file_states": [
+            {
+              "path": "client.py",
+              "state": "TESTS_PASSED_SUPPLIED_ISOLATED_CHECKS"
+            },
+            {
+              "path": "service.py",
+              "state": "UNCHANGED"
+            }
+          ],
+          "review_comment": [],
+          "attempt": null,
+          "semantic_mapping": null,
+          "verification": {
+            "status": "passed",
+            "mode": "isolated_custom_unittest",
+            "executed": true,
+            "application_code_executed": true,
+            "candidate_hash": "f8adc6c0a9b76c2ee13eb96670c13dc68e0b7a8cad0ca64aed5c8f0647b8c40f",
+            "semantic_mapping_hash": "84225561b63afaa4456549cbe58b5a44c904e1d62e1785efb843b932cf63b16e",
+            "verification_plan_hash": "6cceb0db84d22c02c848f919dfb6bbf154ca498a8778ba3dc0b0bfff8e165497",
+            "qualification": {
+              "profile": "linux-bwrap-offline-unittest/1",
+              "qualified": true,
+              "checks": {
+                "non_root": true,
+                "pid_namespace": true,
+                "clean_environment": true,
+                "windows_mount_hidden": true,
+                "host_home_hidden": true,
+                "host_canary_hidden": true,
+                "readonly_source": true,
+                "source_write_blocked": true,
+                "tests_write_blocked": true,
+                "root_write_blocked": true,
+                "proc_write_blocked": true,
+                "fork_blocked": true,
+                "exec_blocked": true,
+                "socket_family_2_blocked": true,
+                "socket_family_10_blocked": true,
+                "socket_family_1_blocked": true,
+                "socket_family_40_blocked": true,
+                "scratch_available": true,
+                "memory_limit": true,
+                "cpu_limit": true,
+                "seccomp_active": true,
+                "capabilities_dropped": true
+              },
+              "kernel": "6.18.58.1-microsoft-standard-WSL2",
+              "python": "3.14.4",
+              "runner_sha256": "f72767da213172eee5394f6615d0e68ffa0db75e287addba713c0e72a62dc089",
+              "limits": {
+                "memory_mib": 384,
+                "cpu_seconds": 5,
+                "scratch_mib": 32,
+                "output_bytes": 128000
+              },
+              "checked_at_unix": 1797091492.6093037
+            },
+            "matrix": [
+              {
+                "status": "failed",
+                "tests": 3,
+                "passed": 0,
+                "failed": 3,
+                "skipped": 0,
+                "log": "test_fractional (test_billing.BillingTests.test_fractional) ... ERROR\ntest_negative (test_billing.BillingTests.test_negative) ... ERROR\ntest_zero (test_billing.BillingTests.test_zero) ... ERROR\n\n======================================================================\nERROR: test_fractional (test_billing.BillingTests.test_fractional)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_billing.py\", line 19, in test_fractional\n    def test_fractional(self): self.check_amount(12345, 123.45)\n                               ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"/tests/test_billing.py\", line 14, in check_amount\n    self.assertEqual(get_total('Customer \\u2713'), expected)\n                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 11, in get_total\n    return data[\"total\"]\n           ~~~~^^^^^^^^^\nKeyError: 'total'\n\n======================================================================\nERROR: test_negative (test_billing.BillingTests.test_negative)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_billing.py\", line 21, in test_negative\n    def test_negative(self): self.check_amount(-125, -1.25)\n                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/tests/test_billing.py\", line 14, in check_amount\n    self.assertEqual(get_total('Customer \\u2713'), expected)\n                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 11, in get_total\n    return data[\"total\"]\n           ~~~~^^^^^^^^^\nKeyError: 'total'\n\n======================================================================\nERROR: test_zero (test_billing.BillingTests.test_zero)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_billing.py\", line 20, in test_zero\n    def test_zero(self): self.check_amount(0, 0.0)\n                         ~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tests/test_billing.py\", line 14, in check_amount\n    self.assertEqual(get_total('Customer \\u2713'), expected)\n                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 11, in get_total\n    return data[\"total\"]\n           ~~~~^^^^^^^^^\nKeyError: 'total'\n\n----------------------------------------------------------------------\nRan 3 tests in 0.013s\n\nFAILED (errors=3)\n",
+                "executed_source_files": [
+                  "client.py",
+                  "service.py"
+                ],
+                "label": "Original \u00b7 supplied checks"
+              },
+              {
+                "status": "passed",
+                "tests": 3,
+                "passed": 3,
+                "failed": 0,
+                "skipped": 0,
+                "log": "test_fractional (test_billing.BillingTests.test_fractional) ... ok\ntest_negative (test_billing.BillingTests.test_negative) ... ok\ntest_zero (test_billing.BillingTests.test_zero) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.008s\n\nOK\n",
+                "executed_source_files": [
+                  "client.py",
+                  "service.py"
+                ],
+                "label": "Candidate \u00b7 same supplied checks"
+              }
+            ],
+            "regression_demonstrated": true,
+            "source_observation": {
+              "changed_files": [
+                "client.py"
+              ],
+              "executed_files": [
+                "client.py",
+                "service.py"
+              ],
+              "all_changed_files_observed": true,
+              "scope": "File-level execution observation only; not branch coverage or a tamper-proof oracle."
+            },
+            "reason": "Candidate checks passed and every changed file was observed executing.",
+            "scope": "These results cover supplied offline unittest checks in qualified Linux isolation. Coverage and assertions are supplied by the operator; this is not proof of production correctness.",
+            "limitations": [
+              "No sockets, subprocesses or threads.",
+              "No packages beyond standard library and bundled HTTPX.",
+              "Per-process resource limits; no cgroup aggregate accounting.",
+              "Tests and application share a Python process; results are not a tamper-proof oracle against malicious test evasion."
+            ]
+          },
+          "verification_plan_hash": "6cceb0db84d22c02c848f919dfb6bbf154ca498a8778ba3dc0b0bfff8e165497"
+        },
+        "event_hash": "d018063f404f568d9baf350af56dd7238ab071bf0e0c4ce1a81c562dbeeb441f"
+      }
+    ],
+    "verification_supported": false,
+    "verification_profile": null,
+    "verification_reason": "Custom source requires a reviewed offline unittest plan and qualified Linux isolation. JSON-only mapping checks are also available.",
+    "trace_version": 1,
+    "candidate_history": [
+      {
+        "attempt": 1,
+        "at": "2026-12-12T16:04:50.479786+00:00",
+        "candidate_hash": "f8adc6c0a9b76c2ee13eb96670c13dc68e0b7a8cad0ca64aed5c8f0647b8c40f",
+        "finding_id": "4fe541695962a8bd",
+        "diff": "--- a/client.py\n+++ b/client.py\n@@ -8,4 +8,4 @@\n     response = httpx.get(f\"{API_BASE_URL}/invoice\", params={\"customer_id\": customer_id})\n     response.raise_for_status()\n     data = response.json()\n-    return data[\"total\"]\n+    return (data[\"billing\"][\"amount_cents\"] / 100)\n",
+        "checks": [
+          {
+            "name": "Non-empty candidate",
+            "status": "passed"
+          },
+          {
+            "name": "Meaningful AST change",
+            "status": "passed"
+          },
+          {
+            "name": "Python AST parsing",
+            "status": "passed"
+          },
+          {
+            "name": "Function/class and signature preservation",
+            "status": "passed"
+          },
+          {
+            "name": "Compile without execution",
+            "status": "passed"
+          },
+          {
+            "name": "Protected test files unchanged",
+            "status": "passed"
+          },
+          {
+            "name": "Every edit linked to contract evidence",
+            "status": "passed"
+          },
+          {
+            "name": "Explicit semantic mapping and source binding",
+            "status": "passed"
+          },
+          {
+            "name": "Behavioral verification",
+            "status": "not_run"
+          }
+        ],
+        "generation": {
+          "mode": "deterministic",
+          "explanation": "/total \u2192 /billing/amount_cents; Divide integer minor units by 100; return a Python float; 1 response read(s). Business decision: Confirmed cents to major units; keep the public numeric result and service label."
+        },
+        "edits": [
+          {
+            "path": "client.py",
+            "line": 11,
+            "column": 12,
+            "end_line": 11,
+            "end_column": 24,
+            "before": "data[\"total\"]",
+            "after": "(data[\"billing\"][\"amount_cents\"] / 100)",
+            "kind": "explicit_response_mapping",
+            "finding_id": "4fe541695962a8bd",
+            "spec_sources": {
+              "old": "/paths/~1invoice/get/responses/200/content/application~1json/schema/properties/total",
+              "new": "/paths/~1invoice/get/responses/200/content/application~1json/schema/properties/billing/properties/amount_cents"
+            },
+            "call_line": 8,
+            "semantic_mapping_hash": "84225561b63afaa4456549cbe58b5a44c904e1d62e1785efb843b932cf63b16e",
+            "explanation": "Confirmed cents to major units; keep the public numeric result and service label.",
+            "conversion": "Divide integer minor units by 100; return a Python float"
+          }
+        ],
+        "blast_radius": {
+          "files": 1,
+          "call_sites": 1,
+          "edits": 1
+        },
+        "semantic_mapping": {
+          "version": 1,
+          "finding_id": "4fe541695962a8bd",
+          "old_path": "/total",
+          "new_path": "/billing/amount_cents",
+          "transform": "divide_by_100",
+          "rationale": "Confirmed cents to major units; keep the public numeric result and service label.",
+          "mapping_hash": "84225561b63afaa4456549cbe58b5a44c904e1d62e1785efb843b932cf63b16e"
+        },
+        "decision": "approved",
+        "verification": {
+          "status": "passed",
+          "mode": "isolated_custom_unittest",
+          "executed": true,
+          "application_code_executed": true,
+          "candidate_hash": "f8adc6c0a9b76c2ee13eb96670c13dc68e0b7a8cad0ca64aed5c8f0647b8c40f",
+          "semantic_mapping_hash": "84225561b63afaa4456549cbe58b5a44c904e1d62e1785efb843b932cf63b16e",
+          "verification_plan_hash": "6cceb0db84d22c02c848f919dfb6bbf154ca498a8778ba3dc0b0bfff8e165497",
+          "qualification": {
+            "profile": "linux-bwrap-offline-unittest/1",
+            "qualified": true,
+            "checks": {
+              "non_root": true,
+              "pid_namespace": true,
+              "clean_environment": true,
+              "windows_mount_hidden": true,
+              "host_home_hidden": true,
+              "host_canary_hidden": true,
+              "readonly_source": true,
+              "source_write_blocked": true,
+              "tests_write_blocked": true,
+              "root_write_blocked": true,
+              "proc_write_blocked": true,
+              "fork_blocked": true,
+              "exec_blocked": true,
+              "socket_family_2_blocked": true,
+              "socket_family_10_blocked": true,
+              "socket_family_1_blocked": true,
+              "socket_family_40_blocked": true,
+              "scratch_available": true,
+              "memory_limit": true,
+              "cpu_limit": true,
+              "seccomp_active": true,
+              "capabilities_dropped": true
+            },
+            "kernel": "6.18.58.1-microsoft-standard-WSL2",
+            "python": "3.14.4",
+            "runner_sha256": "f72767da213172eee5394f6615d0e68ffa0db75e287addba713c0e72a62dc089",
+            "limits": {
+              "memory_mib": 384,
+              "cpu_seconds": 5,
+              "scratch_mib": 32,
+              "output_bytes": 128000
+            },
+            "checked_at_unix": 1797091492.6093037
+          },
+          "matrix": [
+            {
+              "status": "failed",
+              "tests": 3,
+              "passed": 0,
+              "failed": 3,
+              "skipped": 0,
+              "log": "test_fractional (test_billing.BillingTests.test_fractional) ... ERROR\ntest_negative (test_billing.BillingTests.test_negative) ... ERROR\ntest_zero (test_billing.BillingTests.test_zero) ... ERROR\n\n======================================================================\nERROR: test_fractional (test_billing.BillingTests.test_fractional)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_billing.py\", line 19, in test_fractional\n    def test_fractional(self): self.check_amount(12345, 123.45)\n                               ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^\n  File \"/tests/test_billing.py\", line 14, in check_amount\n    self.assertEqual(get_total('Customer \\u2713'), expected)\n                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 11, in get_total\n    return data[\"total\"]\n           ~~~~^^^^^^^^^\nKeyError: 'total'\n\n======================================================================\nERROR: test_negative (test_billing.BillingTests.test_negative)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_billing.py\", line 21, in test_negative\n    def test_negative(self): self.check_amount(-125, -1.25)\n                             ~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^\n  File \"/tests/test_billing.py\", line 14, in check_amount\n    self.assertEqual(get_total('Customer \\u2713'), expected)\n                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 11, in get_total\n    return data[\"total\"]\n           ~~~~^^^^^^^^^\nKeyError: 'total'\n\n======================================================================\nERROR: test_zero (test_billing.BillingTests.test_zero)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_billing.py\", line 20, in test_zero\n    def test_zero(self): self.check_amount(0, 0.0)\n                         ~~~~~~~~~~~~~~~~~^^^^^^^^\n  File \"/tests/test_billing.py\", line 14, in check_amount\n    self.assertEqual(get_total('Customer \\u2713'), expected)\n                     ~~~~~~~~~^^^^^^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 11, in get_total\n    return data[\"total\"]\n           ~~~~^^^^^^^^^\nKeyError: 'total'\n\n----------------------------------------------------------------------\nRan 3 tests in 0.013s\n\nFAILED (errors=3)\n",
+              "executed_source_files": [
+                "client.py",
+                "service.py"
+              ],
+              "label": "Original \u00b7 supplied checks"
+            },
+            {
+              "status": "passed",
+              "tests": 3,
+              "passed": 3,
+              "failed": 0,
+              "skipped": 0,
+              "log": "test_fractional (test_billing.BillingTests.test_fractional) ... ok\ntest_negative (test_billing.BillingTests.test_negative) ... ok\ntest_zero (test_billing.BillingTests.test_zero) ... ok\n\n----------------------------------------------------------------------\nRan 3 tests in 0.008s\n\nOK\n",
+              "executed_source_files": [
+                "client.py",
+                "service.py"
+              ],
+              "label": "Candidate \u00b7 same supplied checks"
+            }
+          ],
+          "regression_demonstrated": true,
+          "source_observation": {
+            "changed_files": [
+              "client.py"
+            ],
+            "executed_files": [
+              "client.py",
+              "service.py"
+            ],
+            "all_changed_files_observed": true,
+            "scope": "File-level execution observation only; not branch coverage or a tamper-proof oracle."
+          },
+          "reason": "Candidate checks passed and every changed file was observed executing.",
+          "scope": "These results cover supplied offline unittest checks in qualified Linux isolation. Coverage and assertions are supplied by the operator; this is not proof of production correctness.",
+          "limitations": [
+            "No sockets, subprocesses or threads.",
+            "No packages beyond standard library and bundled HTTPX.",
+            "Per-process resource limits; no cgroup aggregate accounting.",
+            "Tests and application share a Python process; results are not a tamper-proof oracle against malicious test evasion."
+          ]
+        },
+        "approval": {
+          "candidate_hash": "f8adc6c0a9b76c2ee13eb96670c13dc68e0b7a8cad0ca64aed5c8f0647b8c40f",
+          "at": "2026-12-12T16:04:50.551369+00:00",
+          "scope": "This exact candidate for verification; no repository apply or merge.",
+          "actor": "Local operator (not authenticated identity)",
+          "semantic_mapping_hash": "84225561b63afaa4456549cbe58b5a44c904e1d62e1785efb843b932cf63b16e",
+          "verification_plan_hash": "6cceb0db84d22c02c848f919dfb6bbf154ca498a8778ba3dc0b0bfff8e165497"
+        }
+      }
+    ],
+    "review_feedback": [],
+    "generation_failures": [],
+    "state_binding_version": 2,
+    "semantic_mapping": {
+      "version": 1,
+      "finding_id": "4fe541695962a8bd",
+      "old_path": "/total",
+      "new_path": "/billing/amount_cents",
+      "transform": "divide_by_100",
+      "rationale": "Confirmed cents to major units; keep the public numeric result and service label.",
+      "mapping_hash": "84225561b63afaa4456549cbe58b5a44c904e1d62e1785efb843b932cf63b16e"
+    },
+    "semantic_mapping_history": [
+      {
+        "at": "2026-12-12T16:04:50.315603+00:00",
+        "mapping": {
+          "version": 1,
+          "finding_id": "4fe541695962a8bd",
+          "old_path": "/total",
+          "new_path": "/billing/amount_cents",
+          "transform": "divide_by_100",
+          "rationale": "Confirmed cents to major units; keep the public numeric result and service label.",
+          "mapping_hash": "84225561b63afaa4456549cbe58b5a44c904e1d62e1785efb843b932cf63b16e"
+        }
+      }
+    ],
+    "semantic_mapping_preview": {
+      "summary": "/total \u2192 /billing/amount_cents; Divide integer minor units by 100; return a Python float; 1 response read(s).",
+      "edits": [
+        {
+          "path": "client.py",
+          "line": 11,
+          "column": 12,
+          "end_line": 11,
+          "end_column": 24,
+          "before": "data[\"total\"]",
+          "after": "(data[\"billing\"][\"amount_cents\"] / 100)",
+          "kind": "explicit_response_mapping",
+          "finding_id": "4fe541695962a8bd",
+          "spec_sources": {
+            "old": "/paths/~1invoice/get/responses/200/content/application~1json/schema/properties/total",
+            "new": "/paths/~1invoice/get/responses/200/content/application~1json/schema/properties/billing/properties/amount_cents"
+          },
+          "call_line": 8,
+          "semantic_mapping_hash": "84225561b63afaa4456549cbe58b5a44c904e1d62e1785efb843b932cf63b16e",
+          "explanation": "Confirmed cents to major units; keep the public numeric result and service label.",
+          "conversion": "Divide integer minor units by 100; return a Python float"
+        }
+      ],
+      "old_type": "number",
+      "new_type": "integer"
+    },
+    "file_states": [
+      {
+        "path": "client.py",
+        "state": "TESTS_PASSED_SUPPLIED_ISOLATED_CHECKS"
+      },
+      {
+        "path": "service.py",
+        "state": "UNCHANGED"
+      }
+    ],
+    "trace_head": "d018063f404f568d9baf350af56dd7238ab071bf0e0c4ce1a81c562dbeeb441f",
+    "review_state_hash": "5b6a2a19c1d466143ff09ff77154594fb4c20a1dc2a14fc72d61b7fb85826635",
+    "updated_at": "2026-12-12T16:05:00.595334+00:00",
+    "verification_hash": "721e2fef57b5b1fe75de89f9688c82cd0060b58b4b0ebc18b555c9443bb881a7",
+    "verification_plan": {
+      "profile": "linux-bwrap-offline-unittest/1",
+      "framework": "unittest",
+      "files": [
+        {
+          "path": "test_billing.py",
+          "content": "import unittest\nfrom unittest.mock import patch\nimport httpx\nfrom client import get_total\nfrom service import invoice_summary\n\nclass BillingTests(unittest.TestCase):\n    def check_amount(self, cents, expected):\n        def new_api(url, params):\n            self.assertEqual(params['customer_id'], 'Customer \\u2713')\n            return httpx.Response(200, json={'billing': {'amount_cents': cents}},\n                                  request=httpx.Request('GET', url, params=params))\n        with patch('httpx.get', side_effect=new_api):\n            self.assertEqual(get_total('Customer \\u2713'), expected)\n            self.assertIsInstance(get_total('Customer \\u2713'), float)\n            self.assertEqual(invoice_summary('Customer \\u2713'),\n                             {'amount': expected, 'display': f'USD {expected:.2f}'})\n\n    def test_fractional(self): self.check_amount(12345, 123.45)\n    def test_zero(self): self.check_amount(0, 0.0)\n    def test_negative(self): self.check_amount(-125, -1.25)\n"
+        }
+      ],
+      "timeout_seconds": 10,
+      "network": "No sockets; use unittest.mock / HTTPX MockTransport.",
+      "dependencies": "Python standard library and bundled HTTPX only; no installation.",
+      "scope": "Original and candidate against the same maintained tests. Test expectations define coverage."
+    },
+    "verification_plan_hash": "6cceb0db84d22c02c848f919dfb6bbf154ca498a8778ba3dc0b0bfff8e165497",
+    "verification_plan_history": [
+      {
+        "at": "2026-12-12T16:04:50.520817+00:00",
+        "plan_hash": "6cceb0db84d22c02c848f919dfb6bbf154ca498a8778ba3dc0b0bfff8e165497"
+      }
+    ]
+  },
+  "integrity_sha256": "c4badf4f3e51ef050b7a22cfd074ef1260b635c8f09ae4347b4fd153f091250d",
+  "integrity_scope": "Corruption detection only; this is not an authenticated signature."
+}

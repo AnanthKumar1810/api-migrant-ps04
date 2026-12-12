@@ -1,4 +1,4 @@
-# API Migration Agent / Migration Studio 1.4
+# API Migration Agent / Migration Studio 1.5
 
 Review supported API migrations, approve an exact patch, and verify custom Python projects using supplied offline unittest files in qualified Linux isolation.
 
@@ -29,8 +29,14 @@ Analysis, patch review, JSON-only examples and registered demos do not require L
 
 ## Verification evidence
 
-`python tests_isolation.py` requires real qualified Linux isolation. The eight existing suites and this new suite are exercised by release qualification (139 tests). See [QUALIFICATION.html](QUALIFICATION.html), [ISOLATED_VERIFICATION.html](ISOLATED_VERIFICATION.html), and `evidence/v1-4-*`. Live optional model providers are not part of these deterministic checks.
+`python tests_isolation.py` requires real qualified Linux isolation. The eight existing suites and this new suite are exercised by release qualification (see current qualification for test totals). See [QUALIFICATION.html](QUALIFICATION.html), [ISOLATED_VERIFICATION.html](ISOLATED_VERIFICATION.html), and `evidence/v1-5-*`. Live optional model providers are not part of these deterministic checks.
 
 The earlier registered HTTP fixture demos and data-only response mapping checks remain available and keep distinct verdicts. Older 1.3 semantic-mapping and architecture documents describe historical scope; the current custom execution path is documented here.
 
 Custom checks must observe execution in every changed application file. This is file-level observation, not branch coverage. Unrelated passing tests cannot verify the candidate.
+
+## Shared payload helper walkthrough (1.5)
+
+Choose **Load shared helper migration + tests**, analyze, select and confirm the customer_name → customer_display_name mapping, then prepare the patch. Inspect the call-site expansion in client.py: payloads.py and its unrelated callers are unchanged. Save the separately loaded test plan (the existing test plus three new behavior assertions), check Linux isolation, approve the exact patch/plan and separately run custom isolated checks. Expected comparison: original 1/4, candidate 4/4. The preserved original helper test passes in both; new tests assert the new API key, preserved values/response, and unchanged shared helper/metadata behavior.
+
+This fixture comes from existing examples/request-rename-repo and is synthetic. No customer-repository coverage is claimed. See [authoritative architecture](ARCHITECTURE.md), [security](SECURITY.md) and [support matrix](SUPPORT.md). Historical phase docs describe the separate CLI or earlier app releases.

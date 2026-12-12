@@ -91,7 +91,7 @@ class RealIsolationWorkflowTests(unittest.TestCase):
         exported = self.ok(self.route(run, 'export'))
         self.assertEqual(exported['verification_status'], 'passed_supplied_isolated_checks')
         self.assertTrue(exported['application_code_verified'])
-        (ROOT / 'evidence/v1-4-custom-review.json').write_text(json.dumps(exported, indent=2), encoding='utf-8')
+        (ROOT / 'evidence/v1-5-custom-review.json').write_text(json.dumps(exported, indent=2), encoding='utf-8')
         self.stop_server(); self.start_server()
         self.assertEqual(self.ok('/api/runs/' + run['id'])['verification'], v)
 
@@ -112,7 +112,7 @@ class RealIsolationWorkflowTests(unittest.TestCase):
             run = self.execute(self.approve(self.prepared(plan)))
             self.assertEqual(run['verification']['status'], 'failed')
             self.assertEqual(run['verification']['matrix'][1]['tests'], 0)
-            self.assertEqual(self.ok('/api/status')['version'], '1.4.0')
+            self.assertEqual(self.ok('/api/status')['version'], '1.5.0')
 
     def test_06_custom_code_cannot_access_host_write_inputs_spawn_or_network(self):
         source = '''import unittest, os, socket, subprocess, client

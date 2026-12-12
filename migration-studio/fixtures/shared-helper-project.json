@@ -1,0 +1,149 @@
+{
+  "input": {
+    "name": "Shared invoice payload helper / isolated migration",
+    "old_spec": {
+      "openapi": "3.0.3",
+      "info": {
+        "title": "Invoices",
+        "version": "1"
+      },
+      "servers": [
+        {
+          "url": "http://127.0.0.1:8765"
+        }
+      ],
+      "paths": {
+        "/invoices": {
+          "post": {
+            "operationId": "createInvoice",
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "customer_name"
+                    ],
+                    "properties": {
+                      "customer_name": {
+                        "type": "string"
+                      },
+                      "amount": {
+                        "type": "integer"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "responses": {
+              "201": {
+                "description": "Created",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "new_spec": {
+      "openapi": "3.0.3",
+      "info": {
+        "title": "Invoices",
+        "version": "1"
+      },
+      "servers": [
+        {
+          "url": "http://127.0.0.1:8765"
+        }
+      ],
+      "paths": {
+        "/invoices": {
+          "post": {
+            "operationId": "createInvoice",
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "customer_display_name"
+                    ],
+                    "properties": {
+                      "amount": {
+                        "type": "integer"
+                      },
+                      "customer_display_name": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "responses": {
+              "201": {
+                "description": "Created",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "id"
+                      ],
+                      "properties": {
+                        "id": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "files": [
+      {
+        "path": "client.py",
+        "content": "import httpx\nfrom payloads import build_payload\n\ndef create_invoice(name, amount):\n    with httpx.Client(base_url=\"http://127.0.0.1:8765\", trust_env=False, timeout=2.0) as client:\n        response = client.post(\"/invoices\", json=build_payload(name, amount))\n        return response.json()\n"
+      },
+      {
+        "path": "payloads.py",
+        "content": "def build_payload(name, amount):\n    return {\"customer_name\": name, \"amount\": amount}\n\ndef unrelated_metadata():\n    return {\"customer_name\": \"internal label\"}\n"
+      }
+    ]
+  },
+  "plan": {
+    "files": [
+      {
+        "path": "test_existing_client.py",
+        "content": "import unittest\nfrom payloads import build_payload\n\nclass PayloadTests(unittest.TestCase):\n    def test_values(self):\n        payload = build_payload(\"Ada\", 42)\n        self.assertEqual(payload[\"amount\"], 42)\n        self.assertIn(\"Ada\", payload.values())\n        self.assertEqual(len(payload), 2)\n"
+      },
+      {
+        "path": "test_shared_migration.py",
+        "content": "import unittest\nfrom unittest.mock import patch\nimport httpx\nfrom client import create_invoice\nfrom payloads import build_payload, unrelated_metadata\n\nclass SharedHelperMigrationTests(unittest.TestCase):\n    def check_invoice(self, name, amount):\n        def new_api(client, url, *, json):\n            self.assertEqual(str(client.base_url), 'http://127.0.0.1:8765')\n            self.assertEqual(url, '/invoices')\n            self.assertEqual(json, {'customer_display_name': name, 'amount': amount})\n            return httpx.Response(201, json={'id': 'inv-42'}, request=httpx.Request('POST', str(client.base_url) + url))\n        with patch.object(httpx.Client, 'post', autospec=True, side_effect=new_api) as request:\n            self.assertEqual(create_invoice(name, amount), {'id': 'inv-42'})\n        request.assert_called_once()\n        self.assertEqual(build_payload(name, amount), {'customer_name': name, 'amount': amount})\n        self.assertEqual(unrelated_metadata(), {'customer_name': 'internal label'})\n    def test_standard(self): self.check_invoice('Ada', 42)\n    def test_unicode(self): self.check_invoice('Customer \\u2713', 1250)\n    def test_zero(self): self.check_invoice('Zero amount', 0)\n"
+      }
+    ],
+    "timeout_seconds": 15
+  },
+  "provenance": "Synthetic existing examples/request-rename-repo. Existing test preserved; three independent new-contract behavior tests added."
+}

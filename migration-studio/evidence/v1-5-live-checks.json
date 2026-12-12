@@ -1,0 +1,35 @@
+{
+  "version": "1.5.0",
+  "url": "http://127.0.0.1:54074",
+  "run_id": "run-6543a6e0554b085f1bd5eb1e",
+  "matrix_passed": [
+    1,
+    4
+  ],
+  "qualification_checks": {
+    "non_root": true,
+    "pid_namespace": true,
+    "clean_environment": true,
+    "windows_mount_hidden": true,
+    "host_home_hidden": true,
+    "host_canary_hidden": true,
+    "readonly_source": true,
+    "source_write_blocked": true,
+    "tests_write_blocked": true,
+    "root_write_blocked": true,
+    "proc_write_blocked": true,
+    "fork_blocked": true,
+    "exec_blocked": true,
+    "socket_family_2_blocked": true,
+    "socket_family_10_blocked": true,
+    "socket_family_1_blocked": true,
+    "socket_family_40_blocked": true,
+    "scratch_available": true,
+    "memory_limit": true,
+    "cpu_limit": true,
+    "seccomp_active": true,
+    "capabilities_dropped": true
+  },
+  "browser_automation": "unavailable",
+  "download_routes": "passed"
+}

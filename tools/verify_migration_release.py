@@ -1,4 +1,4 @@
-"""Extract and exercise a Migration Studio 1.4 release without provider keys.
+"""Extract and exercise a Migration Studio 1.5 release without provider keys.
 
 Run with Python 3.12+: python tools/verify_migration_release.py --archives DIR --workdir NEW_DIRECTORY
 The work directory is kept for inspection; an existing directory is never overwritten.
@@ -23,7 +23,7 @@ def main():
     args.workdir.mkdir(parents=True, exist_ok=False)
     results = []
     for kind in ('Windows', 'Source'):
-        archive_path = args.archives / ('API_Migration_Agent_1_4_' + kind + '.zip')
+        archive_path = args.archives / ('API_Migration_Agent_1_5_' + kind + '.zip')
         target = (args.workdir / kind.lower()).resolve()
         target.mkdir()
         with zipfile.ZipFile(archive_path) as archive:
@@ -52,7 +52,7 @@ def main():
                 with urlopen(url + route, timeout=120) as response:
                     return json.load(response)
             status = get('/api/status')
-            assert status['version'] == '1.4.0'
+            assert status['version'] == '1.5.0'
             token = status['csrf_token']
             def post(route, payload):
                 request = Request(url + route, data=json.dumps(payload).encode(),
@@ -69,7 +69,7 @@ def main():
             run = post('/api/runs/' + run['id'] + '/verify', {'revision': run['revision'], 'execute_confirmed': True})
             assert run['verification']['status'] == 'passed'
             assert [r['passed'] for r in run['verification']['matrix']] == [4, 0, 4]
-            result['request_workflow'] = '4/4 → 0/4 → 4/4'
+            result['request_workflow'] = '4/4 -> 0/4 -> 4/4'
             def response_candidate(inputs):
                 run = post('/api/analyze', {'input': inputs})
                 finding = next(f['id'] for f in run['analysis']['findings'] if f['kind'] == 'response_changed')
@@ -83,7 +83,7 @@ def main():
             assert [r['passed'] for r in run['verification']['matrix']] == [6, 0, 6]
             with urlopen(url + '/api/runs/' + run['id'] + '/junit', timeout=10) as response:
                 assert len(ET.fromstring(response.read()).findall('.//testcase')) == 18
-            result['response_workflow'] = '6/6 → 0/6 → 6/6'
+            result['response_workflow'] = '6/6 -> 0/6 -> 6/6'
             result['registered_junit'] = 'passed'
             inputs = get('/api/response-sample')
             inputs['files'][0]['content'] += '\nraise RuntimeError("UPLOADED_CODE_MUST_NOT_RUN")\n'
@@ -109,13 +109,22 @@ def main():
             assert [r['passed'] for r in custom['verification']['matrix']] == [0, 3]
             assert get('/api/runs/' + custom['id'] + '/export')['verification_status'] == 'passed_supplied_isolated_checks'
             result['custom_isolated_workflow'] = 'original 0/3; candidate 3/3; real boundary qualified'
+            shared = get('/api/shared-helper-example')
+            run = post('/api/analyze', {'input': shared['input']})
+            run = candidate(run, next(f['id'] for f in run['analysis']['findings'] if f['repair_supported']))
+            run = post('/api/runs/' + run['id'] + '/verification-plan', {'revision': run['revision'], 'plan': shared['plan'], 'tests_reviewed': True})
+            run = approve(run)
+            run = post('/api/runs/' + run['id'] + '/verify-custom', {'revision': run['revision'], 'execute_confirmed': True, 'verification_plan_hash': run['verification_plan_hash']})
+            assert run['verification']['status'] == 'passed', run['verification']
+            assert [r['passed'] for r in run['verification']['matrix']] == [1, 4]
+            result['shared_helper_workflow'] = 'original 1/4; candidate 4/4; shared definition unchanged'
             result.update(custom_source_execution_without_plan='refused', custom_response_examples='passed_without_code_execution',
                           bundled_runtime_startup='passed', provider_credentials_required=False)
         finally:
             process.terminate()
             process.wait(timeout=10)
         results.append(result)
-    (args.archives / 'API_Migration_Agent_1_4_Package_Check.json').write_text(json.dumps(results, indent=2), encoding='utf-8')
+    (args.archives / 'API_Migration_Agent_1_5_Package_Check.json').write_text(json.dumps(results, indent=2), encoding='utf-8')
     print(json.dumps(results, indent=2))
 
 

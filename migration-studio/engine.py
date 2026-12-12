@@ -1,7 +1,7 @@
 """Bounded OpenAPI/Python migration engine. Python 3.12+, standard library only.
 
-Analysis never executes supplied source. Execution is restricted to the exact
-first-party profiles and their independently reconstructed, declared edits.
+Analysis never executes supplied source. Custom verification is delegated to the qualified Linux worker; this module
+executes only exact first-party profiles and their reconstructed declared edits.
 """
 from __future__ import annotations
 
@@ -23,6 +23,7 @@ from candidate_validation import protected_path, validate_candidate, ValidationE
 from transport_migration import transport_finding
 import response_mappings
 import response_verification
+import shared_payloads
 
 ROOT = Path(__file__).resolve().parent
 MAX_SOURCE_BYTES = 256_000
@@ -565,11 +566,18 @@ def _locate(files, method, path, old_field, keyword, origin_policy=None):
                 name = node.func.id
             resolved = bindings.resolved(node, name) if name else None
             direct = bool(resolved and ((attribute and resolved[0] == "module") or (not attribute and resolved[:2] == ("function", method))))
+            instance_url = shared_payloads.client_url(tree, bindings, node, method) if not direct else None
+            direct = direct or instance_url is not None
             if not direct:
                 if name in bindings.imported_names:
                     unresolved.append({"path": file["path"], "line": node.lineno, "reason": "HTTP import binding is shadowed, reassigned or ambiguous; review this call manually."})
                 continue
             url = node.args[0] if node.args else next((k.value for k in node.keywords if k.arg == "url"), None)
+            if instance_url is not None:
+                url = instance_url
+                if not origin_policy or not origin_policy['declared']:
+                    unresolved.append({'path': file['path'], 'line': node.lineno, 'reason': 'HTTPX Client instance support requires an explicit declared API origin.'})
+                    continue
             detected_path = _literal_url(url)
             if detected_path != path:
                 if detected_path is None:
@@ -579,8 +587,14 @@ def _locate(files, method, path, old_field, keyword, origin_policy=None):
             if origin_error:
                 unresolved.append({"path": file["path"], "line": node.lineno, "reason": origin_error})
                 continue
-            payload = next((k.value for k in node.keywords if k.arg == keyword), None)
+            original_payload = next((k.value for k in node.keywords if k.arg == keyword), None)
+            payload = original_payload
             payload, provenance, alias_error = resolve_payload(tree, node, payload)
+            helper_expression = None
+            if alias_error and isinstance(original_payload, ast.Call):
+                payload, provenance, alias_error = shared_payloads.expand(files, file['path'], tree, original_payload)
+                if not alias_error:
+                    helper_expression = ast.unparse(payload)
             if alias_error:
                 unresolved.append({"path": file["path"], "line": node.lineno, "reason": alias_error})
                 continue
@@ -591,13 +605,15 @@ def _locate(files, method, path, old_field, keyword, origin_policy=None):
             if old_field not in keys:
                 continue
             key = payload.keys[keys.index(old_field)]
+            if helper_expression:
+                key = original_payload
             if key.lineno != key.end_lineno:
                 unresolved.append({"path": file["path"], "line": key.lineno, "reason": "Multiline dictionary key literals require manual review."})
                 continue
             usages.append({"path": file["path"], "line": key.lineno, "column": key.col_offset + 1,
                            "end_line": key.end_lineno, "end_column": key.end_col_offset,
                            "keys": keys, "context": source.splitlines()[key.lineno - 1].strip(),
-                           "provenance": provenance, "call_line": node.lineno,
+                           "provenance": provenance, "call_line": node.lineno, "helper_expression": helper_expression,
                            "match_basis": "HTTP method/path and declared origin matched." if origin_policy and origin_policy["declared"] else "HTTP method and path only; API host/origin binding is not established. Review the complete call context."})
     return usages, unresolved
 
@@ -703,7 +719,7 @@ def analyze(value):
             "protected_test_files": [f["path"] for f in value["files"] if protected_path(f["path"])],
             "limitations": ["Direct requests/httpx calls with literal json/params dictionaries or sole-use straight-line local dictionary aliases up to two assignments are matched.",
                             "Declared absolute API origins are checked. When no API servers are declared, matches remain method/path candidates requiring provider review.",
-                            "Client instances, cross-function wrappers, escaping or mutated aliases, dynamic paths, response data flow, auth and deployment behavior are not analyzed completely.",
+                            "Only literal-base with httpx.Client blocks and pure literal-dictionary shared helpers are additionally supported for request/query renames. General client instances, computed helpers, escaping or mutated aliases, dynamic paths, auth and deployment require manual review.",
                             "Contract comparison covers top-level request/query fields and raw response changes; it is not a complete OpenAPI breaking-change detector. Auth, requiredness, nested schemas and SDK behavior need separate review.",
                             "Analysis findings do not establish that the entire application is unaffected or migrated."]},
             "summary": {"contract_changes": len(findings), "candidate_call_sites": sum(len(f["usages"]) for f in findings),
@@ -761,6 +777,8 @@ def build_candidate(value, finding_id, semantic_mapping=None):
             # The changed token's length can differ; derive it from the same
             # quote-preserving rule, not from the old endpoint column.
             after = "'" + finding["new_field"] + "'" if before.startswith("'") and all(c not in finding["new_field"] for c in "'\\\r\n\t") else json.dumps(finding["new_field"], ensure_ascii=False)
+            if usage.get('helper_expression'):
+                after = shared_payloads.renamed(usage['helper_expression'], finding['old_field'], finding['new_field'])
             edits.append({"path": file["path"], "line": usage["line"], "column": usage["column"],
                           "end_line": usage["end_line"], "end_column": usage["end_column"],
                           "before": before, "after": after, "kind": "request_key_rename",
@@ -788,7 +806,7 @@ def build_candidate(value, finding_id, semantic_mapping=None):
             "edits": sorted(edits, key=lambda edit: (edit["path"], edit["line"], edit["column"])),
             "blast_radius": {"files": len({e["path"] for e in edits}),
                              "call_sites": len({(e["path"], e["call_line"]) for e in edits}), "edits": len(edits)},
-            "rationale": finding["reason"] if finding["kind"] == "operation_transport_mapping" else f"Replace the {finding['keyword']} key {finding['old_field']} with {finding['new_field']} at {len(finding['usages'])} located call site(s), preserving each value. Mapping meaning requires developer confirmation.",
+            "rationale": finding["reason"] if finding["kind"] == "operation_transport_mapping" else f"Replace the {finding['keyword']} key {finding['old_field']} with {finding['new_field']} at {len(finding['usages'])} located call site(s), preserving each value. Mapping meaning requires developer confirmation. Pure shared helpers, when used, are expanded only at the selected HTTP call site; their definitions and other callers are preserved.",
             "mode": "deterministic", "model_used": False}
 
 

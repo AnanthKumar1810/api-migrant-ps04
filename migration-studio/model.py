@@ -70,7 +70,7 @@ def propose(inputs, finding, expected, *, feedback=None, max_attempts=1):
                'review_feedback': (feedback or [])[-5:]}
     prefix = ('Return a JSON object with explanation (short string, explain the spec-linked change first) and files '
               '(object mapping each provided path to its entire updated content). Apply only the confirmed finding. '
-              'For a key rename change only the matched dictionary key, preserving its value. For an explicitly supported '
+              'For a key rename change only the declared span, preserving its value. If shared-helper provenance is supplied, expand only that call-site payload to the proven literal dictionary and rename its key; preserve the shared definition and other callers. For an explicitly supported '
               'operation move change only its allowed method, URL and params/json keyword spans. Preserve every other byte, '
               'For an explicit response mapping use only its saved nested key path and declared fixed conversion; infer no semantics. '
               'whitespace, quote, comment, function, class, signature and newline. Do not refactor, invent API fields, '
