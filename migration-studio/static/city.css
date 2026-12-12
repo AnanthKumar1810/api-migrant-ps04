@@ -116,29 +116,264 @@
 #city footer {
   font-size: 12px;
 }
-@media (max-width: 750px) {
-  #city .body {
-    display: block;
-    height: auto;
+#city[open] {
+  display: grid;
+  grid-template-rows: auto auto minmax(335px, 1fr) auto;
+  overflow: auto;
+}
+#city header {
+  padding: 14px 20px;
+  gap: 10px;
+}
+#city header div {
+  margin-right: auto;
+}
+#city header strong {
+  font-size: 18px;
+  letter-spacing: -0.4px;
+}
+#city .counts {
+  display: block;
+  color: #b9cddd;
+  font-size: 12px;
+  margin-top: 3px;
+}
+#city :is(button, select, input) {
+  padding: 8px 11px;
+  min-width: 0;
+  line-height: 1.35;
+}
+#city header button {
+  color: white;
+  background: #1b3951;
+  border-color: #416077;
+}
+#city :is(button, input, select):focus-visible {
+  outline: 3px solid #17bcb3;
+  outline-offset: 2px;
+}
+#city :is(#compare, #ask) {
+  background: #087b80;
+  color: white;
+  border-color: #087b80;
+}
+#city .toolbar {
+  gap: 12px;
+  align-items: end;
+  background: white;
+  padding: 12px 18px;
+  border-bottom: 1px solid #dae4ea;
+}
+#city .toolbar label {
+  display: grid;
+  gap: 4px;
+  color: #53697a;
+  font-size: 12px;
+  flex: 1;
+  min-width: 105px;
+}
+#city .toolbar select {
+  width: 100%;
+  text-overflow: ellipsis;
+}
+#city .body {
+  height: auto;
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr) clamp(340px, 30vw, 440px);
+}
+#city .viewport {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: #0e2334;
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+#city canvas {
+  min-height: 0;
+  min-width: 0;
+  background: radial-gradient(ellipse at center, #204158, #0c2032);
+}
+#city .camera {
+  position: absolute;
+  left: 14px;
+  top: 14px;
+  display: flex;
+  gap: 4px;
+}
+#city .camera button {
+  background: #1b384f;
+  color: white;
+  border-color: #496579;
+}
+#city .camera button:hover {
+  background: #087b80;
+}
+#city footer {
+  background: #0b2032;
+  color: #d6e7f1;
+  gap: 14px;
+  padding: 12px 16px;
+}
+#city footer i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  margin-right: 6px;
+}
+#city .inspector {
+  min-height: 0;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  border-left: 1px solid #dce5eb;
+}
+#city .lookup {
+  display: flex;
+  gap: 6px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #dce5eb;
+}
+#city #query {
+  flex: 1;
+  cursor: text;
+}
+#city aside {
+  padding: 16px 18px;
+  line-height: 1.55;
+}
+#city aside h3:first-child {
+  margin-top: 0;
+}
+#city aside button[data-tab] {
+  font-size: 12px;
+  padding: 9px 5px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: white;
+  color: #476072;
+  border-radius: 0;
+  margin: 6px 0 12px;
+}
+#city aside button[data-tab]:is(.on, :hover) {
+  color: #00686a;
+  border-bottom-color: #087b80;
+  background: #edf9f7;
+}
+#city aside small {
+  font-size: 12px;
+}
+#city aside button[data-n],
+#city aside button[data-f] {
+  display: block;
+  width: 100%;
+  margin: 6px 0;
+  padding: 10px;
+  background: #f3f8fb;
+  color: #1b4765;
+  border: 1px solid #d9e6ed;
+}
+#city aside button[data-n]:hover,
+#city aside button[data-f]:hover {
+  border-color: #087b80;
+  color: #00696a;
+}
+#city .links {
+  padding: 12px 18px;
+  gap: 9px;
+  border-top: 1px solid #dee6ed;
+}
+#city .links strong {
+  margin-right: 10px;
+}
+@media (max-width: 900px) {
+  #city .toolbar {
+    gap: 8px;
+    padding: 10px;
   }
-  #city canvas {
-    height: 45vh;
+  #city .links strong {
+    display: none;
   }
-  #city aside {
-    max-height: 55vh;
+  #city .links select {
+    flex: 1;
   }
 }
-@media (min-width: 751px) {
+@media (max-width: 760px) {
   #city[open] {
+    width: 100vw;
+    height: 100dvh;
+    border-radius: 0;
+    display: block;
+  }
+  #city header {
+    position: sticky;
+    top: 0;
+    z-index: 4;
+    gap: 5px;
+    padding: 10px;
+  }
+  #city header strong {
+    font-size: 16px;
+  }
+  #city header div {
+    flex-basis: 100%;
+  }
+  #city header #close {
+    position: absolute;
+    top: 12px;
+    right: 10px;
+  }
+  #city .toolbar {
     display: grid;
-    grid-template-rows: auto auto minmax(300px, 1fr) auto auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   #city .body {
-    height: auto;
-    min-height: 0;
+    display: block;
   }
-  #city canvas {
-    min-width: 0;
-    min-height: 0;
+  #city .viewport {
+    height: 44dvh;
+    min-height: 310px;
   }
+  #city footer {
+    padding: 8px;
+    gap: 6px 12px;
+    font-size: 11px;
+  }
+  #city .camera {
+    top: 6px;
+    left: 6px;
+  }
+  #city .camera button {
+    padding: 6px 8px;
+  }
+  #city .inspector {
+    display: block;
+  }
+  #city aside {
+    max-height: none;
+    overflow: visible;
+  }
+  #city .links {
+    padding: 10px;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  #city .links select {
+    width: 100%;
+  }
+  #city #kind {
+    grid-column: 1/-1;
+  }
+}
+#city footer{flex-direction:row;justify-content:flex-start}
+#city footer span{white-space:nowrap}
+#city .toolbar label[hidden]{display:none}
+#city .toolbar label select{min-width:0}
+#city button:disabled{opacity:.55;cursor:default}
+@media(max-width:760px){
+#city footer{display:grid;grid-template-columns:repeat(3,1fr);font-size:10px}
+#city footer:not(:has(span)){display:block}
+#city .viewport{min-height:326px}
+#city .toolbar label{min-width:0}
+#city .tip{display:none}
 }

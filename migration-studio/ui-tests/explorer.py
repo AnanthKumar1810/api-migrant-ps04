@@ -22,7 +22,9 @@ with sync_playwright() as pw:
     page.click("#city #close")
     page.click("#analyze")
     page.wait_for_selector("#steps [data-step=impact][aria-current]")
-    page.click("#city-open")
+    page.click("[data-map-id]")
+    page.wait_for_selector("#city [data-tab='2'].on")
+    assert page.input_value("#pick") == "1"
     page.select_option("#pick", "1")
     page.click('[data-tab="2"]')
     assert "customer_display_name" in page.inner_text("#city aside")

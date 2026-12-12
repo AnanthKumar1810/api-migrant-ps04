@@ -9,3 +9,39 @@
 /* File names are presented in the retained snapshot/list, rather than the reset native picker. */
 .field input[type=file]{font-size:0;color:transparent}.field input[type=file]::file-selector-button{font-size:11px;color:#354e66}
 .field [aria-invalid=true]{border-color:#b84b5c;background:#fffafb}
+
+/* Keep navigation, evidence and the next action visible at normal laptop widths. */
+html {scroll-behavior:auto}
+.page-head {align-items:center;margin-bottom:18px}
+.page-meta {display:grid;gap:6px;justify-items:end}
+.page-meta .version {display:none}
+.page-meta #city-open {display:flex;align-items:center;color:#066b70;border:1px solid #95c8ca;background:#f3fbfa}
+.page-meta #city-open:hover,.map-link:hover {background:#d9f3f1}
+.map-link {display:inline-flex;align-items:center;gap:7px;color:#006c70;background:#edf8f7;border:1px solid #c6e8e6;border-radius:7px;padding:9px 12px;margin:12px 0 4px;font-size:13px;font-weight:600}
+.map-link svg {width:16px;height:16px}
+.actionbar {position:static;box-shadow:none;background:white}
+.diff .line {white-space:pre-wrap;overflow-wrap:anywhere;tab-size:4}
+.card .field input[type=file]{max-width:100%}
+.finding-head .tiny{overflow-wrap:anywhere}
+#view :is(.card,.finding,.columns>div,.rail){min-width:0}
+@media(max-width:760px){
+.page-head {display:block}
+.page-head .page-meta{display:flex;flex-direction:row-reverse;align-items:center;justify-content:space-between;margin-top:12px}
+.page-meta .step-progress{display:none}
+.page-meta #step-label{font-size:12px}
+.page-head h1{font-size:25px}
+}
+#ready-progress{width:100%;height:6px;accent-color:#087b80;border:0;margin:10px 0 12px}
+.ready-list{display:grid;margin-bottom:12px}
+.ready-list button{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:white;border:0;border-bottom:1px solid #e4ebf0;color:#20384b;padding:13px 0;font:inherit;font-size:13px}
+.ready-list b{color:#496580;font-size:11px}
+.ready-list .supplied b{color:#087266}
+.ready-list button:hover{background:#f1f9f8}
+.source-pickers{align-items:start}
+.source-pickers label{display:block;min-width:0}
+.source-pickers input{width:100%}
+.page-head .page-meta #city-open[hidden]{display:none}
+@media(min-width:1100px){.columns>.rail:has(#ready-progress){position:sticky;top:20px}}
+#ready-progress::-webkit-progress-bar{background:#e2ebef;border-radius:5px}
+#ready-progress::-webkit-progress-value{background:#087b80;border-radius:5px}
+#ready-progress::-moz-progress-bar{background:#087b80;border-radius:5px}

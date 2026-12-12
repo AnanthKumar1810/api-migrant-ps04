@@ -450,7 +450,7 @@ class Handler(BaseHTTPRequestHandler):
                 if route not in files:
                     raise LookupError('Page was not found.')
                 filename = files[route]
-                return self.reply((ROOT / 'static' / filename).read_text(encoding='utf-8'), content_type=mimetypes.guess_type(filename)[0] or 'text/plain')
+                return self.reply((ROOT / 'static' / filename).read_text(encoding='utf-8'), content_type='text/javascript' if filename.endswith('.js') else mimetypes.guess_type(filename)[0] or 'text/plain')
         except Exception as error:
             self.handle_error(error)
 

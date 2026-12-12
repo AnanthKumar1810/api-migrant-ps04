@@ -109,5 +109,38 @@ class ModelTests(unittest.TestCase):
                 model.propose(self.inputs, self.finding, self.expected)
 
 
+
+    def test_compact_replacements_both_providers(self):
+        after = [edit['after'] for edit in self.expected['edits']]
+        for provider in ['openai','gemini']:
+            reply = self.response(provider, dict(explanation='Confirmed',replacements=after))
+            with self.subTest(provider=provider), patch.dict(os.environ,self.environment(provider),clear=True), patch('urllib.request.urlopen',return_value=reply):
+                result = model.propose(self.inputs,self.finding,self.expected)
+                self.assertEqual(result['attempts'][0]['format'],'ordered_replacements')
+
+    def test_compact_rejects_extra_or_wrong_edits(self):
+        for reply in [dict(replacements=[]),dict(replacements=['unrelated']),dict(replacements=[e['after'] for e in self.expected['edits']],files=self.changed)]:
+            reply['explanation']='Attempt'
+            with patch.dict(os.environ,self.environment('openai'),clear=True), patch('urllib.request.urlopen',return_value=self.response('openai',reply)):
+                with self.assertRaises(model.ProposalError):
+                    model.propose(self.inputs,self.finding,self.expected)
+
+    def test_compact_skips_distant_source(self):
+        for f in self.inputs['files']:
+            if f['path'] in self.changed:
+                f['content']+='\n'+('# irrelevant source line for size comparison\n'*2000)
+        expected=engine.build_candidate(self.inputs,self.finding['id'])
+        after=[e['after'] for e in expected['edits']]
+        with patch.dict(os.environ,self.environment('openai'),clear=True), patch('urllib.request.urlopen',return_value=self.response('openai',dict(explanation='Review',replacements=after))) as call:
+            model.propose(self.inputs,self.finding,expected)
+            self.assertNotIn(b'irrelevant source line',call.call_args.args[0].data)
+            self.assertLess(len(call.call_args.args[0].data),3000)
+
+    def test_non_object_provider_response(self):
+        for raw in (b'[]',b'null',b'\xff'):
+            with patch.dict(os.environ,self.environment('gemini'),clear=True), patch('urllib.request.urlopen',return_value=io.BytesIO(raw)):
+                with self.assertRaises(model.ProposalError):
+                    model.propose(self.inputs,self.finding,self.expected)
+
 if __name__ == "__main__":
     unittest.main(verbosity=2)

@@ -1,5 +1,5 @@
 // The graph is advisory. No action in this module changes an approval or starts a test.
-export async function openCity(files, run, api, esc, tests = []) {
+export async function openCity(files, run, api, esc, tests = [], findingId) {
   let { nodes, edges, local_model } = await api("/api/explorer", {
     files,
     tests,
@@ -41,21 +41,27 @@ export async function openCity(files, run, api, esc, tests = []) {
     inherit: "#ffbd60",
     test: "#5edba1",
   };
-  d.innerHTML = `<header><strong>Codebase Explorer · ${nodes.length} files / ${districts.length} districts / ${edges.length} references</strong>
- <button id="reset">Reset</button><button id="close">Return to migration ×</button></header>
- <nav><select id="mode" aria-label="Colour by">${opts(["Repository", "Migration", "Dependencies", "Complexity", "Shared use", "Test observation"])}</select>
- <select id="op" aria-label="Finding">${opts(["All findings", ...findings.map((f) => f.operation + " · " + (f.old_field || f.kind))])}</select>
- <select id="district" aria-label="Folder">${opts(["All folders", ...districts])}</select>
- <select id="pick" aria-label="File">${opts(["Select file", ...nodes.map((n) => n.path)])}</select>
- <button id="compare">Preview patch</button><button id="groups">Districts</button><button id="flat">2D graph</button><button id="plus">+</button><button id="minus">−</button><button id="rotate">Rotate</button></nav>
- <div class="body"><canvas aria-label="Drag to orbit. Wheel to zoom. Use file menu for keyboard navigation."></canvas><aside></aside></div>
+  d.innerHTML = `<header><div><strong>Codebase Explorer</strong><span class="counts">${nodes.length} file${nodes.length === 1 ? "" : "s"} / ${districts.length} district${districts.length === 1 ? "" : "s"} / ${edges.length} references</span></div>
+ <button id="compare" ${run?.candidate ? "" : "hidden"}>Preview patch</button><button id="replay" ${events.length ? "" : "hidden"}>Replay events</button><button id="close" aria-label="Return to migration">Close ×</button></header>
+ <nav class="toolbar" aria-label="Map settings">
+ <label>Colour by<select id="mode">${opts(["Repository", "Migration", "Dependencies", "Complexity", "Shared use", "Test observation"])}</select></label>
+ <label ${findings.length ? "" : "hidden"}>API change<select id="op">${opts(["All findings", ...findings.map((f) => f.operation + " · " + (f.old_field || f.kind))])}</select></label>
+ <label>Folder<select id="district">${opts(["All folders", ...districts])}</select></label>
+ <label>File<select id="pick">${opts(["Select file", ...nodes.map((n) => n.path)])}</select></label>
+ <button id="groups">Districts</button><button id="flat">2D graph</button>
+ </nav>
+ <div class="body"><div class="viewport">
+ <canvas aria-label="Drag to orbit. Wheel to zoom. Use file menu for keyboard navigation."></canvas>
+ <div class="camera"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="rotate">Rotate</button><button id="reset">Reset</button></div>
+ <footer></footer></div>
+ <div class="inspector"><div class="lookup"><input id="query" type="search" placeholder="Search files, symbols or impact" aria-label="Search snapshot"><button id="ask">Find</button></div><aside></aside></div></div>
  <div class="tip" hidden></div>
- <nav><select id="depth" aria-label="Depth">${opts(["Selected only", "1 hop", "2 hops", "3 hops", "All reachable"])}</select>
+ <nav class="links" aria-label="Connection filters"><strong>Connections</strong>
+ <select id="depth" aria-label="Depth">${opts(["Selected only", "1 hop", "2 hops", "3 hops", "All reachable"])}</select>
  <select id="direction" aria-label="Direction">${opts(["Both directions", "Uses", "Used by"])}</select>
  <select id="kind" aria-label="Relationship">${opts(["All relationships", ...Object.keys(links)])}</select>
- <button id="focus">Focus</button><button id="all">All links</button>
- <input id="query" placeholder="Search or ask about impact" aria-label="Search snapshot"><button id="ask">Find</button>
- <button id="replay">Replay events</button></nav><footer></footer>`;
+ <button id="focus">Focus</button><button id="all">All links</button></nav>`;
+  if (!run) for (const i of [1, 5]) $("#mode").options[i].disabled = true;
   document.body.append(d);
   d.showModal();
   const cv = $("canvas"),
@@ -146,6 +152,13 @@ export async function openCity(files, run, api, esc, tests = []) {
         n.inc = edges.filter((e) => e.dst === n.path);
         n.out = edges.filter((e) => e.src === n.path);
       }
+      $(".counts").textContent =
+        nodes.length +
+        " files / " +
+        districts.length +
+        " folder groups / " +
+        edges.length +
+        " references";
       $("#compare").textContent = preview
         ? "Restore original"
         : "Preview patch";
@@ -421,17 +434,18 @@ export async function openCity(files, run, api, esc, tests = []) {
     }
     if (root && visible.includes(root) && root.uses.length) {
       const names = [...new Set(root.uses.map((u) => u.f.operation))];
-      const x = Math.max(100, Math.min(w - 100, root.cx + 80));
+      const x = Math.max(100, Math.min(w - 100, root.cx + 80)),
+        offset = w < 560 ? 44 : 0;
       ctx.strokeStyle = "#fda4af";
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(root.cx, root.cy - scale * root.height);
-      ctx.lineTo(x, 32);
+      ctx.lineTo(x, 32 + offset);
       ctx.stroke();
       ctx.fillStyle = "#51273d";
-      ctx.fillRect(x - 100, 6, 200, 26);
+      ctx.fillRect(x - 100, 6 + offset, 200, 26);
       ctx.fillStyle = "#ffe4e6";
-      ctx.fillText(names.join(" · "), x, 23, 192);
+      ctx.fillText(names.join(" · "), x, 23 + offset, 192);
     }
     const bundles = new Map();
     for (const e of all ? edges : chosen) {
@@ -471,12 +485,16 @@ export async function openCity(files, run, api, esc, tests = []) {
         ],
         links[e.kind],
       );
-      ctx.fillStyle = "white";
-      ctx.fillText(
-        e.kind + (list.length > 1 ? " ×" + list.length : ""),
-        (x + 2 * mx + X) / 4,
-        (y + 2 * my + Y) / 4 - 6,
-      );
+      if (bundles.size <= 4 || root === a || root === b) {
+        const label = list.length > 1 ? list.length + " refs" : e.kind;
+        const lx = (x + 2 * mx + X) / 4,
+          ly = (y + 2 * my + Y) / 4 - 8;
+        const width = ctx.measureText(label).width + 10;
+        ctx.fillStyle = "#0a1f34";
+        ctx.fillRect(lx - width / 2, ly - 12, width, 17);
+        ctx.fillStyle = "#fff";
+        ctx.fillText(label, lx, ly);
+      }
       hit.push({ list, path });
     }
     for (const name of districts) {
@@ -491,24 +509,37 @@ export async function openCity(files, run, api, esc, tests = []) {
         scale * 1.5,
       );
     }
-    $("footer").textContent =
-      [
-        "Colour by folder · Height = lines · Width = symbols",
-        "Red direct usage · Orange possible caller · Gold helper · Lilac unknown · Blue test · Grey unmatched",
-        "Lighter blue = more incoming references",
-        "Green to red = more branch expressions",
-        "Gold = multiple importing files",
-        "Mint = file observed only · Purple = proposed change · No proof of behavior",
-      ][val("mode")] +
-      "  /  Static estimates · Drag to orbit · Shift-drag to pan · Scroll to zoom";
+    if (val("mode") === 1) {
+      $("footer").innerHTML = Object.entries(colors)
+        .slice(0, 6)
+        .map(
+          ([name, color]) =>
+            '<span><i style="background:' +
+            color +
+            '"></i>' +
+            (name === "Caller" ? "Possible caller" : name) +
+            "</span>",
+        )
+        .join("");
+    } else
+      $("footer").textContent =
+        [
+          "Colour by folder · Height = lines · Width = symbols",
+          "Red direct usage · Orange possible caller · Gold helper · Lilac unknown · Blue test · Grey unmatched",
+          "Lighter blue = more incoming references",
+          "Green to red = more branch expressions",
+          "Gold = multiple importing files",
+          "Mint = file observed only · Purple = proposed change · No proof of behavior",
+        ][val("mode")] + " · Static analysis";
   }
   const jump = (n, l, label) =>
     `<button data-n="${n.index}" data-l="${l}">${esc(label)}</button>`;
   function panel() {
     const n = selected;
+    side.classList.toggle("directory", !n);
     if (!n) {
       side.innerHTML =
-        "<h3>Explore the snapshot</h3>Choose a building to inspect its source and relationships. Arrows point from user to dependency. Static links do not prove runtime impact.<h3>Files</h3>" +
+        "<h3>Files in this snapshot</h3><small>Select a building or file. Arrows point to dependencies. Static links are estimates.</small>" +
         nodes
           .map((x) =>
             jump(
@@ -518,7 +549,7 @@ export async function openCity(files, run, api, esc, tests = []) {
             ),
           )
           .join("") +
-        "<h3>Findings</h3>" +
+        (findings.length ? "<h3>Findings</h3>" : "") +
         findings
           .map(
             (f, i) =>
@@ -811,23 +842,17 @@ export async function openCity(files, run, api, esc, tests = []) {
       const callers = new Set(
         target.inc.filter((e) => e.kind !== "import").map((e) => e.src),
       );
+      const changes = nodes.filter((x) => x.changed);
       $("#sim").innerHTML =
-        "<h3>Shared definition</h3>" +
-        [...callers].map((p) => jump(by.get(p), 0, p)).join("") +
+        "<h3>Callers of " +
+        esc(target.path) +
+        "</h3>" +
+        ([...callers].map((p) => jump(by.get(p), 0, p)).join("") ||
+          "No direct callers resolved.") +
         "<h3>Proposed files</h3>" +
-        nodes
-          .filter((x) => x.changed)
-          .map((x) => jump(x, 0, x.path))
-          .join("");
-      $("#sim").append(
-        "Editing " +
-          target.path +
-          " could affect " +
-          callers.size +
-          " direct caller files: " +
-          [...callers].join(", ") +
-          ". A local adaptation may preserve the shared definition. This estimate does not execute either strategy.",
-      );
+        (changes.map((x) => jump(x, 0, x.path)).join("") ||
+          "Prepare a patch to compare the affected files.") +
+        "<small>Editing a shared definition can affect all its callers. This estimate uses static references only.</small>";
     }
   };
   function stop() {
@@ -883,6 +908,8 @@ export async function openCity(files, run, api, esc, tests = []) {
     zoom = 1;
     d.querySelectorAll("select").forEach((s) => (s.selectedIndex = 0));
     $("#depth").value = 1;
+    $("#mode").value = run ? 1 : 0;
+    $("#query").value = "";
     $("#flat").textContent = "2D graph";
     $("#focus").classList.remove("on");
     $("#all").classList.remove("on");
@@ -938,7 +965,14 @@ export async function openCity(files, run, api, esc, tests = []) {
     tip.hidden = !n;
     if (n) {
       tip.textContent = n.path + " · " + n.summary.slice(0, 140);
-      tip.style.left = Math.min(e.clientX, d.clientWidth - 275) + "px";
+      tip.style.left =
+        Math.max(
+          4,
+          Math.min(
+            e.clientX - d.getBoundingClientRect().left + 10,
+            d.clientWidth - 275,
+          ),
+        ) + "px";
       tip.style.top = Math.max(0, e.clientY - 110) + "px";
     }
     if (n !== hover) {
@@ -995,7 +1029,12 @@ export async function openCity(files, run, api, esc, tests = []) {
   };
   cv.ondblclick = () => scale(1.6);
   $("#ask").onclick = () => {
-    const q = $("#query").value.toLowerCase(),
+    stop();
+    if (!$("#query").value.trim()) {
+      panel();
+      return;
+    }
+    const q = $("#query").value.trim().toLowerCase(),
       terms = q
         .split(/[^a-z0-9_]+/)
         .filter(
@@ -1119,5 +1158,9 @@ export async function openCity(files, run, api, esc, tests = []) {
   const observer = new ResizeObserver(draw);
   observer.observe(cv);
   classify();
-  choose(null);
+  const initial = findings.findIndex((f) => f.id === findingId);
+  if (initial >= 0) {
+    $("#op").value = initial + 1;
+    $("#op").onchange();
+  } else choose(null);
 }

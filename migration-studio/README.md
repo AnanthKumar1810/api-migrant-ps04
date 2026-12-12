@@ -1,4 +1,5 @@
 # API Migration Agent / Migration Studio 1.6
+[Start here • updated workflow, AI request changes and current test results](REVIEW-NOTES.md)
 
 **Development branch** · [Optional Codebase Explorer and testing guide](EXPLORER.md). The linked 1.6 release downloads predate the explorer.
 
