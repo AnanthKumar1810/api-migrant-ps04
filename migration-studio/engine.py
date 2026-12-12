@@ -1,7 +1,7 @@
 """Bounded OpenAPI/Python migration engine. Python 3.12+, standard library only.
 
 Analysis never executes supplied source. Execution is restricted to the exact
-first-party fixture and its independently reconstructed, single-key patch.
+first-party profiles and their independently reconstructed, declared edits.
 """
 from __future__ import annotations
 
@@ -21,6 +21,8 @@ from urllib.parse import urlsplit
 from alias_analysis import resolve_payload
 from candidate_validation import protected_path, validate_candidate, ValidationError
 from transport_migration import transport_finding
+import response_mappings
+import response_verification
 
 ROOT = Path(__file__).resolve().parent
 MAX_SOURCE_BYTES = 256_000
@@ -43,6 +45,15 @@ def digest(value):
 
 def sample_input():
     return json.loads((ROOT / "fixtures" / "sample.json").read_text(encoding="utf-8"))
+
+
+def verification_profile(value):
+    if response_verification.registered(value):
+        return 'registered-invoice-response-v1'
+    sample = sample_input()
+    if all(value.get(k) == sample[k] for k in ('old_spec', 'new_spec', 'files')):
+        return 'registered-customer-request-v1'
+    return None
 
 
 def validate_input(value):
@@ -684,7 +695,10 @@ def analyze(value):
                              "kind": "response_changed", "old_field": None, "new_field": None,
                              "evidence": {"old": pointer + "/responses", "new": pointer + "/responses"}, "usages": [],
                              "repair_supported": False, "inferred": False,
-                             "reason": (response_note or "Response contract changed, including referenced schemas; inspect downstream parsing manually.") + " This release does not repair responses."})
+                             "reason": (response_note or "Response contract changed, including referenced schemas. Review the response consumers and save an explicit semantic mapping before preparing a supported patch.")})
+    for finding in findings:
+        if finding['kind'] == 'response_changed':
+            finding['response_mapping_options'] = response_mappings.options(value, finding)
     return {"findings": findings, "coverage": {"files_scanned": sum(not protected_path(f["path"]) for f in value["files"]), "unresolved": unresolved,
             "protected_test_files": [f["path"] for f in value["files"] if protected_path(f["path"])],
             "limitations": ["Direct requests/httpx calls with literal json/params dictionaries or sole-use straight-line local dictionary aliases up to two assignments are matched.",
@@ -729,9 +743,13 @@ def _apply_edit(source, edit):
     return "".join(lines)
 
 
-def build_candidate(value, finding_id):
+def build_candidate(value, finding_id, semantic_mapping=None):
     report = analyze(value)
     finding = next((f for f in report["findings"] if f["id"] == finding_id), None)
+    if finding and finding['kind'] == 'response_changed' and semantic_mapping is not None:
+        return response_mappings.build_candidate(value, finding, semantic_mapping)
+    if semantic_mapping is not None:
+        raise EngineError('Explicit response mappings must reference a response-change finding.')
     if not finding or not finding["repair_supported"]:
         raise EngineError("This finding has no supported automatic patch. Review its evidence manually.")
     files = copy.deepcopy(value["files"])
@@ -780,6 +798,8 @@ def verify(value, candidate):
     Arbitrary user inputs and arbitrary proposed code never enter this runner.
     This is a controlled first-party demonstration, not a general code sandbox.
     """
+    if candidate.get('semantic_mapping'):
+        return response_verification.verify(value, candidate)
     registered = sample_input()
     expected = build_candidate(registered, analyze(registered)["findings"][0]["id"])
     relevant = lambda obj: {k: obj.get(k) for k in ("old_spec", "new_spec", "files")}

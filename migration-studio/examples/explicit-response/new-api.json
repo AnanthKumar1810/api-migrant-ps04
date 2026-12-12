@@ -1,0 +1,58 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Registered synthetic invoice API",
+    "version": "2.0"
+  },
+  "servers": [
+    {
+      "url": "https://invoice.example.test"
+    }
+  ],
+  "paths": {
+    "/invoice": {
+      "get": {
+        "operationId": "getInvoice",
+        "parameters": [
+          {
+            "name": "customer_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Invoice response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "billing"
+                  ],
+                  "properties": {
+                    "billing": {
+                      "type": "object",
+                      "required": [
+                        "amount_cents"
+                      ],
+                      "properties": {
+                        "amount_cents": {
+                          "type": "integer",
+                          "description": "Invoice amount in integer USD cents."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

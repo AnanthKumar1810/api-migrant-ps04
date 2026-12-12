@@ -1,3 +1,35 @@
+# Migration Studio 1.3.0 — explicit response semantics
+
+The latest application adds reviewed nested response mappings and two clearly
+separated verification paths. [Portable Windows download](downloads/API_Migration_Agent_1_3_Windows.zip)
+→ extract → run `migration-studio/Start.cmd`. The launcher picks a free local
+port and opens the correct app. [Source ZIP](downloads/API_Migration_Agent_1_3_Source.zip).
+
+From Git with Python 3.12+: `cd migration-studio`, then `python server.py --open --port 0`.
+
+- Explicit old/new response paths, fixed conversion rule, business rationale and
+  confirmation; source/contract/mapping/candidate hash binding.
+- Example: `data["total"]` → `(data["billing"]["amount_cents"] / 100)`.
+- Real two-file first-party verification: **6/6 → 0/6 → 6/6**. A deliberately
+  wrong conversion fails **6/6 → 0/6 → 0/6** and remains unverified.
+- Custom source can check paired JSON examples without executing uploaded
+  Python. Passing examples explicitly does not claim code verification.
+- Mapping changes clear patch, approval and current checks; review history,
+  HTTP logs, JSON evidence, JSONL trace and registered JUnit comparisons remain reviewable.
+- **125 automated tests passed**, plus the actual browser success/failure paths.
+
+[Phase report and complete guide](migration-studio/SEMANTIC_MAPPINGS.html) ·
+[App README](migration-studio/README.md) ·
+[Test summary](migration-studio/evidence/v1-3-tests-summary.json).
+
+Only required primitive fields in 200 JSON object responses are mapped; identity
+or the declared integer-minor-units divide-by-100 rule are supported. Arrays,
+optional defaults, arbitrary conversions and customer-code execution remain
+manual/separately qualified. Earlier app versions and the separate 0.8 CLI below
+are historical, with their own capabilities and qualification boundaries.
+
+---
+
 # Migration Studio 1.2.0 — architecture improvements
 
 The current application is in [migration-studio/](migration-studio/).

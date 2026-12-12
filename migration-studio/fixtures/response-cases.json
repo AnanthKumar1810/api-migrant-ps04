@@ -1,0 +1,44 @@
+[
+  {
+    "name": "zero",
+    "customer_id": "customer-zero",
+    "cents": 0,
+    "expected": 0.0,
+    "display": "USD 0.00"
+  },
+  {
+    "name": "fractional-major-units",
+    "customer_id": "customer-fraction",
+    "cents": 12345,
+    "expected": 123.45,
+    "display": "USD 123.45"
+  },
+  {
+    "name": "negative-credit",
+    "customer_id": "customer-credit",
+    "cents": -125,
+    "expected": -1.25,
+    "display": "USD -1.25"
+  },
+  {
+    "name": "large-amount",
+    "customer_id": "customer-large",
+    "cents": 123456789,
+    "expected": 1234567.89,
+    "display": "USD 1234567.89"
+  },
+  {
+    "name": "unicode-customer",
+    "customer_id": "customer-λ",
+    "cents": 199,
+    "expected": 1.99,
+    "display": "USD 1.99"
+  },
+  {
+    "name": "space-in-customer",
+    "customer_id": "customer space",
+    "cents": 2500,
+    "expected": 25.0,
+    "display": "USD 25.00"
+  }
+]

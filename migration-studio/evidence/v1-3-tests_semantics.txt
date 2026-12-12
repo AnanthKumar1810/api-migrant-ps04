@@ -1,0 +1,27 @@
+test_changed_mapping_hash_is_rejected (__main__.SemanticTests.test_changed_mapping_hash_is_rejected) ... ok
+test_contract_field_names_are_inert_strings (__main__.SemanticTests.test_contract_field_names_are_inert_strings) ... ok
+test_control_flow_response_reads_require_review (__main__.SemanticTests.test_control_flow_response_reads_require_review) ... ok
+test_conversion_does_not_infer_rounding_or_constraints (__main__.SemanticTests.test_conversion_does_not_infer_rounding_or_constraints) ... ok
+test_custom_source_never_enters_registered_runner (__main__.SemanticTests.test_custom_source_never_enters_registered_runner) ... ok
+test_data_checks_detect_wrong_units (__main__.SemanticTests.test_data_checks_detect_wrong_units) ... ok
+test_data_checks_pass_without_running_supplied_python (__main__.SemanticTests.test_data_checks_pass_without_running_supplied_python) ... ok
+test_data_checks_reject_bool_as_number_and_missing_path (__main__.SemanticTests.test_data_checks_reject_bool_as_number_and_missing_path) ... ok
+test_example_count_names_size_and_nonfinite_values_are_bounded (__main__.SemanticTests.test_example_count_names_size_and_nonfinite_values_are_bounded) ... ok
+test_explicit_mapping_changes_only_connected_read (__main__.SemanticTests.test_explicit_mapping_changes_only_connected_read) ... ok
+test_forged_candidate_is_rejected_before_execution (__main__.SemanticTests.test_forged_candidate_is_rejected_before_execution) ... ok
+test_formulas_and_extra_executable_fields_are_rejected (__main__.SemanticTests.test_formulas_and_extra_executable_fields_are_rejected) ... ok
+test_identity_mapping_preserves_a_string_without_numeric_conversion (__main__.SemanticTests.test_identity_mapping_preserves_a_string_without_numeric_conversion) ... ok
+test_mapping_version_and_rationale_are_bounded (__main__.SemanticTests.test_mapping_version_and_rationale_are_bounded) ... ok
+test_missing_and_invented_paths_are_rejected (__main__.SemanticTests.test_missing_and_invented_paths_are_rejected) ... ok
+test_optional_fields_need_an_explicit_missing_value_policy (__main__.SemanticTests.test_optional_fields_need_an_explicit_missing_value_policy) ... ok
+test_registered_two_file_behavior_and_junit_are_real (__main__.SemanticTests.test_registered_two_file_behavior_and_junit_are_real) ... ok
+test_response_change_does_not_auto_select_semantics (__main__.SemanticTests.test_response_change_does_not_auto_select_semantics) ... ok
+test_response_reassignment_escape_and_mutation_require_review (__main__.SemanticTests.test_response_reassignment_escape_and_mutation_require_review) ... ok
+test_unchanged_identity_path_is_rejected_as_noop (__main__.SemanticTests.test_unchanged_identity_path_is_rejected_as_noop) ... ok
+test_unrelated_dictionary_is_preserved (__main__.SemanticTests.test_unrelated_dictionary_is_preserved) ... ok
+test_wrong_provider_is_not_a_response_target (__main__.SemanticTests.test_wrong_provider_is_not_a_response_target) ... ok
+
+----------------------------------------------------------------------
+Ran 22 tests in 14.522s
+
+OK

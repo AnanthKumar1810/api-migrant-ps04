@@ -64,13 +64,19 @@ class Workflow:
     def save(self, run):
         if run.get('trace_version') == 1:
             run['trace_head'] = run['events'][-1]['event_hash'] if run['events'] else None
-            run['review_state_hash'] = digest({k: run.get(k) for k in
-                ('candidate_history', 'review_feedback', 'generation_failures', 'file_states')})
+            run['review_state_hash'] = digest(self.review_payload(run))
         run['updated_at'] = now()
         temporary = self.directory / (run['id'] + '.tmp')
         temporary.write_text(json.dumps(run, ensure_ascii=False, indent=2), encoding='utf-8')
         os.replace(temporary, self.directory / (run['id'] + '.json'))
         self.runs[run['id']] = run
+
+    @staticmethod
+    def review_payload(run):
+        fields = ('candidate_history', 'review_feedback', 'generation_failures', 'file_states')
+        if run.get('state_binding_version') == 2:
+            fields += ('semantic_mapping', 'semantic_mapping_history', 'semantic_mapping_preview')
+        return {k: run.get(k) for k in fields}
 
     def event(self, run, action, details=None):
         event = {'at': now(), 'action': action, 'revision': run['revision']}
@@ -95,8 +101,7 @@ class Workflow:
                     or event.get('event_hash') != digest(payload)):
                 raise RuntimeError('Stored activity trace changed. Keep it unverified and start a fresh analysis.')
             previous = event['event_hash']
-        if previous != run.get('trace_head') or run.get('review_state_hash') != digest({k: run.get(k) for k in
-                ('candidate_history', 'review_feedback', 'generation_failures', 'file_states')}):
+        if previous != run.get('trace_head') or run.get('review_state_hash') != digest(Workflow.review_payload(run)):
             raise RuntimeError('Stored review history or activity head changed. Start a fresh analysis.')
 
     @staticmethod
@@ -129,13 +134,17 @@ class Workflow:
             raise RuntimeError('Stored inputs changed. Start a fresh analysis.')
         self.check_trace(run)
         if run.get('candidate'):
-            expected = engine.build_candidate(run['input'], run['candidate']['finding_id'])
-            if any(run['candidate'].get(k) != expected[k] for k in ('files', 'diff', 'source_hash', 'candidate_hash')):
+            expected = engine.build_candidate(run['input'], run['candidate']['finding_id'], run.get('semantic_mapping') if run['candidate'].get('semantic_mapping') else None)
+            if any(run['candidate'].get(k) != expected.get(k) for k in ('files', 'diff', 'source_hash', 'candidate_hash', 'semantic_mapping_hash', 'semantic_mapping')):
                 raise RuntimeError('Stored candidate differs from the reviewed supported edit. Start a fresh analysis.')
         if run.get('approved') and (not run.get('candidate') or not run.get('approval') or run['approval'].get('candidate_hash') != run['candidate']['candidate_hash']):
             raise RuntimeError('Stored approval no longer matches the candidate. Review again.')
+        if run.get('approved') and run['approval'].get('semantic_mapping_hash') != run['candidate'].get('semantic_mapping_hash'):
+            raise RuntimeError('Stored approval no longer matches the semantic mapping. Review again.')
         if run.get('verification') and (digest(run['verification']) != run.get('verification_hash') or run['verification'].get('candidate_hash') != run['candidate']['candidate_hash']):
             raise RuntimeError('Stored verification changed or no longer matches this candidate. Run verification again.')
+        if run.get('verification') and run['verification'].get('semantic_mapping_hash') != run['candidate'].get('semantic_mapping_hash'):
+            raise RuntimeError('Stored checks no longer match this semantic mapping. Verify again.')
         return run
 
     def analyze(self, inputs):
@@ -146,9 +155,11 @@ class Workflow:
                'created_at': now(), 'input': copy.deepcopy(inputs), 'input_hash': digest(inputs),
                'analysis': result, 'candidate': None, 'approved': False, 'approval': None,
                'verification': None, 'stage': 'impact', 'revision': 1, 'events': [],
-               'verification_supported': all(inputs[k] == engine.sample_input()[k] for k in ('old_spec', 'new_spec', 'files')),
-               'verification_reason': 'Only the unchanged registered sample and its constrained candidate may execute. Custom source is analyzed without execution.',
-               'trace_version': 1, 'candidate_history': [], 'review_feedback': [], 'generation_failures': []}
+               'verification_supported': engine.verification_profile(inputs) is not None,
+               'verification_profile': engine.verification_profile(inputs),
+               'verification_reason': 'Only exact registered first-party profiles execute. Custom response mappings can check paired JSON examples without executing uploaded code.',
+               'trace_version': 1, 'candidate_history': [], 'review_feedback': [], 'generation_failures': [],
+               'state_binding_version': 2, 'semantic_mapping': None, 'semantic_mapping_history': [], 'semantic_mapping_preview': None}
         self.file_states(run, 'DISCOVERED')
         self.event(run, 'analysis_completed', {'summary': result.get('summary'), 'source_hash': result.get('source_hash')})
         self.save(run)
@@ -161,15 +172,32 @@ class Workflow:
         run = copy.deepcopy(current)
         if digest(run['input']) != run['input_hash']:
             raise RuntimeError('The stored source changed; start a new analysis before continuing.')
-        if action == 'candidate':
+        if action == 'map-response':
+            if body.get('semantics_confirmed') is not True:
+                raise ValueError('Confirm the field meaning and conversion rule before saving the semantic mapping.')
+            if len(run.get('semantic_mapping_history', [])) >= 20:
+                raise ValueError('This run reached 20 semantic mapping decisions. Start a new analysis.')
+            finding = next((f for f in run['analysis']['findings'] if f['id'] == body.get('finding_id')), None)
+            prepared = engine.response_mappings.plan(run['input'], finding, body.get('mapping'))
+            previous = self.active_attempt(run)
+            if previous:
+                previous.update(decision='superseded_by_mapping_change', superseded_at=now())
+            run.update(state_binding_version=2, semantic_mapping=prepared['mapping'],
+                       semantic_mapping_preview={'summary': prepared['summary'], 'edits': prepared['edits'],
+                           'old_type': prepared['old_field']['type'], 'new_type': prepared['new_field']['type']},
+                       candidate=None, approved=False, approval=None, verification=None, verification_hash=None, stage='impact')
+            run.setdefault('semantic_mapping_history', []).append({'at': now(), 'mapping': prepared['mapping']})
+            self.file_states(run, 'DISCOVERED')
+        elif action == 'candidate':
             if len(run.get('candidate_history', [])) + len(run.get('generation_failures', [])) >= 20:
                 raise ValueError('This migration reached 20 proposal actions. Start a new analysis before generating again.')
             if body.get('mapping_confirmed') is not True:
                 raise ValueError('Confirm the mapping before preparing a candidate.')
             finding = next((f for f in run['analysis']['findings'] if f['id'] == body.get('finding_id')), None)
-            if not finding or not finding.get('repair_supported'):
+            response_mapping = run.get('semantic_mapping') if finding and finding['kind'] == 'response_changed' else None
+            if not finding or not (finding.get('repair_supported') or response_mapping and response_mapping['finding_id'] == finding['id']):
                 raise ValueError('Select a supported finding with a confirmed mapping.')
-            candidate = engine.build_candidate(run['input'], finding['id'])
+            candidate = engine.build_candidate(run['input'], finding['id'], response_mapping)
             if body.get('use_model') is True:
                 if body.get('model_consent') is not True:
                     raise ValueError('Confirm sending the selected code and contract finding to the displayed provider before generation.')
@@ -197,6 +225,7 @@ class Workflow:
                 'at': now(), 'candidate_hash': candidate['candidate_hash'], 'finding_id': finding['id'],
                 'diff': candidate['diff'], 'checks': candidate['checks'], 'generation': candidate['generation'],
                 'edits': candidate.get('edits', []), 'blast_radius': candidate.get('blast_radius'),
+                'semantic_mapping': candidate.get('semantic_mapping'),
                 'decision': 'awaiting_approval', 'verification': None})
             self.file_states(run, 'AWAITING_APPROVAL')
         elif action == 'approve':
@@ -205,8 +234,11 @@ class Workflow:
                 raise ValueError('Prepare a candidate before approval.')
             if body.get('reviewed') is not True or body.get('candidate_hash') != candidate['candidate_hash']:
                 raise ValueError('Review and approve the exact candidate displayed.')
+            if candidate.get('semantic_mapping_hash') != body.get('semantic_mapping_hash'):
+                raise ValueError('Review and approve the exact semantic mapping bound to this candidate.')
             run['approved'] = True
             run['approval'] = {'candidate_hash': candidate['candidate_hash'], 'at': now(), 'scope': 'This exact candidate for verification; no repository apply or merge.', 'actor': 'Local operator (not authenticated identity)'}
+            run['approval']['semantic_mapping_hash'] = candidate.get('semantic_mapping_hash')
             run['stage'] = 'approved'
             attempt = self.active_attempt(run)
             if attempt:
@@ -241,43 +273,64 @@ class Workflow:
             if attempt:
                 attempt.update(decision='awaiting_approval', review_comment=comment, verification=None)
             self.file_states(run, 'AWAITING_APPROVAL')
-        elif action == 'verify':
+        elif action in ('verify', 'verify-examples'):
             if not run['candidate'] or not run['approved'] or not run['approval']:
                 raise ValueError('Approve the candidate before verification.')
             if run['approval']['candidate_hash'] != run['candidate']['candidate_hash']:
                 raise RuntimeError('Candidate changed since approval. Review it again.')
-            if body.get('execute_confirmed') is not True:
+            if run['approval'].get('semantic_mapping_hash') != run['candidate'].get('semantic_mapping_hash'):
+                raise RuntimeError('Mapping changed since approval. Review it again.')
+            if action == 'verify-examples':
+                if body.get('examples_confirmed') is not True or not run['candidate'].get('semantic_mapping'):
+                    raise ValueError('Review the explicit response mapping and confirm its paired expected JSON examples.')
+                if 'examples_json' in body:
+                    raw_examples = body['examples_json']
+                    if 'examples' in body or not isinstance(raw_examples, str) or len(raw_examples.encode('utf-8')) > 64000:
+                        raise ValueError('Supply one JSON example document of at most 64 KB.')
+                    try:
+                        examples = json.loads(raw_examples, object_pairs_hook=pairs_unique)
+                    except json.JSONDecodeError as error:
+                        raise ValueError('Response examples are not valid JSON: ' + error.msg + f' (line {error.lineno}).') from None
+                else:
+                    examples = body.get('examples')
+                verification = engine.response_mappings.verify_examples(run['input'], run['candidate'], examples)
+            elif body.get('execute_confirmed') is not True:
                 raise ValueError('Explicitly confirm running the registered sample checks.')
-            if not run['verification_supported']:
+            elif engine.verification_profile(run['input']) is None:
                 raise ValueError('Execution is unavailable for custom projects. Download an unverified patch and run your own checks in a qualified environment.')
-            verification = engine.verify(run['input'], run['candidate'])
+            else:
+                verification = engine.verify(run['input'], run['candidate'])
             run.update(verification=verification, verification_hash=digest(verification), stage='results')
             attempt = self.active_attempt(run)
             if attempt:
                 attempt['verification'] = copy.deepcopy(verification)
-            self.file_states(run, 'TESTS_PASSED_DECLARED_FIXTURE' if verification['status'] == 'passed' else 'CHECKS_FAILED')
+            self.file_states(run, 'TESTS_PASSED_DECLARED_FIXTURE' if verification['status'] == 'passed' else
+                             'MAPPING_EXAMPLES_PASSED_CODE_UNVERIFIED' if verification['status'] == 'data_passed' else 'CHECKS_FAILED')
         else:
             raise LookupError('Action was not found.')
         run['revision'] += 1
         self.event(run, action, {'file_states': run.get('file_states'),
             'review_comment': run.get('review_feedback', [])[-1:] if action in ('comment', 'reject') else [],
             'attempt': self.active_attempt(run) if action == 'candidate' else None,
-            'verification': run.get('verification') if action == 'verify' else None})
+            'semantic_mapping': run.get('semantic_mapping') if action == 'map-response' else None,
+            'verification': run.get('verification') if action in ('verify', 'verify-examples') else None})
         self.save(run)
         return run
 
     def export(self, run_id):
         run = copy.deepcopy(self.get(run_id))
-        verified = bool(run.get('approved') and run.get('verification') and run['verification'].get('status') == 'passed')
+        verified = bool(run.get('approved') and run.get('verification') and run['verification'].get('status') == 'passed' and run['verification'].get('executed'))
+        data_passed = bool(run.get('approved') and run.get('verification') and run['verification'].get('status') == 'data_passed')
         return {'format': 'migration-studio-review/1', 'exported_at': now(),
-                'verification_status': 'passed_declared_sample_checks' if verified else 'not_verified',
+                'verification_status': 'passed_declared_sample_checks' if verified else 'passed_mapping_examples_only' if data_passed else 'not_verified',
+                'application_code_verified': verified, 'mapping_examples_passed': data_passed,
                 'production_readiness': 'Not established. Only declared checks are covered; review rollout and untested behavior separately.',
                 'source_repository_modified': False, 'run': run,
                 'integrity_sha256': digest(run), 'integrity_scope': 'Corruption detection only; this is not an authenticated signature.'}
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = 'MigrationStudio/1.2'
+    server_version = 'MigrationStudio/1.3'
 
     def log_message(self, fmt, *args):
         pass
@@ -312,9 +365,13 @@ class Handler(BaseHTTPRequestHandler):
                 if route == '/api/status':
                     recent = sorted(workflow.runs.values(), key=lambda r: r['updated_at'], reverse=True)
                     runs = [{'id': r['id'], 'name': r['name'], 'stage': r['stage'], 'updated_at': r['updated_at']} for r in recent]
-                    return self.reply({'version': '1.2.0', 'csrf_token': workflow.token, 'model': model.status(), 'execution': {'sample_only': True}, 'runs': runs})
+                    return self.reply({'version': '1.3.0', 'csrf_token': workflow.token, 'model': model.status(), 'execution': {'sample_only': True, 'data_only_response_checks': True}, 'runs': runs})
                 if route == '/api/sample':
                     return self.reply(engine.sample_input())
+                if route == '/api/response-sample':
+                    return self.reply(engine.response_verification.sample())
+                if route == '/api/response-example-cases':
+                    return self.reply(engine.response_verification.example_cases())
                 if route == '/api/examples':
                     return self.reply({'examples': [
                         {'id': 'local-json-alias', 'name': 'Local payload alias · patch review'},
@@ -324,7 +381,7 @@ class Handler(BaseHTTPRequestHandler):
                 example = re.fullmatch(r'/api/examples/(local-json-alias|unique-endpoint-method-transport|nested-response-and-unit-change|new-required-field-without-value)', route)
                 if example:
                     return self.reply(json.loads((ROOT / 'examples' / (example[1] + '.json')).read_text(encoding='utf-8')))
-                match = re.fullmatch(r'/api/runs/(run-[a-f0-9]{24})(?:/(export|patch|trace))?', route)
+                match = re.fullmatch(r'/api/runs/(run-[a-f0-9]{24})(?:/(export|patch|trace|junit))?', route)
                 if match:
                     run_id, action = match.groups()
                     run = workflow.get(run_id)
@@ -333,6 +390,17 @@ class Handler(BaseHTTPRequestHandler):
                     if action == 'trace':
                         return self.reply(''.join(json.dumps(event, ensure_ascii=False) + '\n' for event in run['events']),
                             content_type='application/x-ndjson', filename=run_id + '-activity.jsonl')
+                    if action == 'junit':
+                        verification = run.get('verification') or {}
+                        if verification.get('mode') != 'registered_response_behavior' or not all(row.get('junit_xml') for row in verification.get('matrix', [])):
+                            raise ValueError('JUnit is available only after completed registered response behavior checks.')
+                        import xml.etree.ElementTree as ET
+                        suites = ET.Element('testsuites', name='response-migration-comparisons')
+                        for row in verification['matrix']:
+                            suite = ET.fromstring(row['junit_xml'])
+                            suite.set('name', row['label'])
+                            suites.append(suite)
+                        return self.reply(ET.tostring(suites, encoding='unicode'), content_type='application/xml', filename=run_id + '-junit.xml')
                     if action == 'patch':
                         if not run['candidate']:
                             raise ValueError('No candidate patch exists yet.')
@@ -373,7 +441,7 @@ class Handler(BaseHTTPRequestHandler):
             with self.server.workflow.lock:
                 if route == '/api/analyze':
                     return self.reply(self.server.workflow.analyze(body.get('input')))
-                match = re.fullmatch(r'/api/runs/(run-[a-f0-9]{24})/(candidate|approve|verify|reject|comment)', route)
+                match = re.fullmatch(r'/api/runs/(run-[a-f0-9]{24})/(candidate|approve|verify|reject|comment|map-response|verify-examples)', route)
                 if not match:
                     raise LookupError('Action was not found.')
                 return self.reply(self.server.workflow.act(*match.groups(), body))

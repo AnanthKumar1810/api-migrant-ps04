@@ -1,0 +1,121 @@
+{
+  "name": "Nested invoice response \u2014 explicit semantics",
+  "old_spec": {
+    "openapi": "3.0.3",
+    "info": {
+      "title": "Registered synthetic invoice API",
+      "version": "1.0"
+    },
+    "servers": [
+      {
+        "url": "https://invoice.example.test"
+      }
+    ],
+    "paths": {
+      "/invoice": {
+        "get": {
+          "operationId": "getInvoice",
+          "parameters": [
+            {
+              "name": "customer_id",
+              "in": "query",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Invoice response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "total"
+                    ],
+                    "properties": {
+                      "total": {
+                        "type": "number",
+                        "description": "Invoice amount in major USD units; legacy client returns a float."
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "new_spec": {
+    "openapi": "3.0.3",
+    "info": {
+      "title": "Registered synthetic invoice API",
+      "version": "2.0"
+    },
+    "servers": [
+      {
+        "url": "https://invoice.example.test"
+      }
+    ],
+    "paths": {
+      "/invoice": {
+        "get": {
+          "operationId": "getInvoice",
+          "parameters": [
+            {
+              "name": "customer_id",
+              "in": "query",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Invoice response",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "billing"
+                    ],
+                    "properties": {
+                      "billing": {
+                        "type": "object",
+                        "required": [
+                          "amount_cents"
+                        ],
+                        "properties": {
+                          "amount_cents": {
+                            "type": "integer",
+                            "description": "Invoice amount in integer USD cents."
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "client.py",
+      "content": "\"\"\"Registered first-party invoice client; sample-only execution profile.\"\"\"\nimport httpx\n\nAPI_BASE_URL = \"https://invoice.example.test\"\n\n\ndef get_total(customer_id):\n    response = httpx.get(f\"{API_BASE_URL}/invoice\", params={\"customer_id\": customer_id})\n    response.raise_for_status()\n    data = response.json()\n    return data[\"total\"]\n"
+    },
+    {
+      "path": "service.py",
+      "content": "\"\"\"Registered first-party consumer; its public result shape must stay stable.\"\"\"\nfrom client import get_total\n\n\ndef invoice_summary(customer_id):\n    amount = get_total(customer_id)\n    return {\"amount\": amount, \"display\": f\"USD {amount:.2f}\"}\n"
+    }
+  ]
+}

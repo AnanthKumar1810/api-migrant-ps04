@@ -1,0 +1,65 @@
+{
+  "recorded_at": "2026-12-12T11:11:58.154567+00:00",
+  "python": "3.12.10",
+  "total_tests": 125,
+  "all_passed": true,
+  "suites": [
+    {
+      "suite": "tests_engine",
+      "tests": 20,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 10.953
+    },
+    {
+      "suite": "test_workflow",
+      "tests": 23,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 25.797
+    },
+    {
+      "suite": "tests_model",
+      "tests": 9,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 0.468
+    },
+    {
+      "suite": "tests_feedback",
+      "tests": 13,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 0.641
+    },
+    {
+      "suite": "tests_guards",
+      "tests": 19,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 0.312
+    },
+    {
+      "suite": "tests_benchmark",
+      "tests": 6,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 0.594
+    },
+    {
+      "suite": "tests_semantics",
+      "tests": 22,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 14.875
+    },
+    {
+      "suite": "tests_response_workflow",
+      "tests": 13,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 17.016
+    }
+  ],
+  "note": "Provider-contract tests use mocks. The 1.3 semantic workflow is deterministic and its browser behavior evidence does not require a live model call."
+}

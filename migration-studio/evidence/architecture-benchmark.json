@@ -4,12 +4,14 @@
   "baseline_archive": "baseline-1.1.zip",
   "baseline_sha256": "56697f44e5e9c4c70bbd1d1beb91a976ba8830f907b34f9c38453c51dcf2f8de",
   "baseline_engine_sha256": "a4194de7ed403193c30ff6fbef7380b08934fced3b42a671edafb2c09a2b4fc9",
-  "improved_engine_sha256": "c0ff536c89cc453e85dd9c8dad7b889b12a8708384450a1ca3ae8f57962c3363",
+  "improved_engine_sha256": "769dbd62e4303d1d6ae83f0dea3a327966a1d1fe0988059d3ef81db636b91033",
   "improved_components_sha256": {
-    "engine.py": "c0ff536c89cc453e85dd9c8dad7b889b12a8708384450a1ca3ae8f57962c3363",
+    "engine.py": "769dbd62e4303d1d6ae83f0dea3a327966a1d1fe0988059d3ef81db636b91033",
     "alias_analysis.py": "9c3f4bf9c3e7baf24a68aa41cb64c50429e0e5f0662397b055e4bbafe6784ecf",
     "candidate_validation.py": "e3364a86c628217f7e526ade1343962de7263855f4bee3a4962f9e027a475a44",
-    "transport_migration.py": "e1873096cb0776d70a45d148b2e5c355c72ad86777e726f36ca844e07525005a"
+    "transport_migration.py": "e1873096cb0776d70a45d148b2e5c355c72ad86777e726f36ca844e07525005a",
+    "response_mappings.py": "a49559889a7544f1fffad2628f9af43097ba705f4d99dd266227b490d476fecd",
+    "response_verification.py": "f94ff1053c925c9927ac42fa6b39014eb8cd153f875a870355d13a408af9d3c1"
   },
   "fixture_sha256": "8712ffb5390c3e6b28779a39cf7a4df1551119a3960ce165a980bfe1931dd3ec",
   "python": "3.12.10",

@@ -1,0 +1,31 @@
+{
+  "version": "1.3.0",
+  "recorded_at": "2026-12-12T11:20:23.582Z",
+  "registered_matrix": [
+    6,
+    0,
+    6
+  ],
+  "wrong_conversion_matrix": [
+    6,
+    0,
+    0
+  ],
+  "custom_source_exception_not_executed": true,
+  "data_only_failure_and_pass": true,
+  "malformed_examples_preserved": true,
+  "edited_examples_require_fresh_confirmation": true,
+  "edited_mapping_requires_fresh_confirmation": true,
+  "stale_approval_after_mapping_change_blocked": true,
+  "reload_did_not_replay_approval": true,
+  "verified_run_survived_server_restart": true,
+  "desktop_width": 1440,
+  "mobile_width": 390,
+  "handoff_horizontal_overflow": false,
+  "downloads": [
+    "patch",
+    "review_json",
+    "activity_jsonl",
+    "comparison_junit"
+  ]
+}

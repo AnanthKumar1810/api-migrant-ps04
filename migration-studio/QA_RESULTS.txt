@@ -1,15 +1,12 @@
-Migration Studio 1.2 final validation — December 12, 2026
+Migration Studio 1.3 — 125/125 tests passed
 
-tests_engine: 20 passed; 30.484 seconds.
-test_workflow: 23 passed; 68.813 seconds.
-tests_model: 9 passed; 1.203 seconds.
-tests_feedback: 13 passed; 1.688 seconds.
-tests_guards: 19 passed; 0.781 seconds.
-tests_benchmark: 6 passed; 1.234 seconds.
+tests_engine: 20 passed (10.953 seconds)
+test_workflow: 23 passed (25.797 seconds)
+tests_model: 9 passed (0.468 seconds)
+tests_feedback: 13 passed (0.641 seconds)
+tests_guards: 19 passed (0.312 seconds)
+tests_benchmark: 6 passed (0.594 seconds)
+tests_semantics: 22 passed (14.875 seconds)
+tests_response_workflow: 13 passed (17.016 seconds)
 
-Total: 90/90. Full logs: evidence/v1-2-*.txt
-Comparison: 18 labeled synthetic cases; see evidence/architecture-benchmark.json.
-Live browser: actual Gemini proposal; real HTTPX matrix 4/4, 0/4, 4/4.
-Browser: all four examples, rejection/comments, approval revocation, trace downloads.
-Desktop 1440 and mobile 390 handoff: no horizontal document overflow.
-No customer-code execution, general response conversion or production qualification is claimed.
+Real browser: wrong units 6/0/0; corrected mapping 6/0/6; rejection, re-approval, data-only malformed/fail/pass, no uploaded-code execution, four downloads, desktop/mobile handoff. See SEMANTIC_MAPPINGS.html and evidence/v1-3-*.
