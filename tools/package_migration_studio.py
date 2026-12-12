@@ -18,19 +18,19 @@ ROOT = REPO / 'migration-studio'
 
 def included(path):
     relative = path.relative_to(ROOT)
-    if not path.is_file() or any(part in ('.state', '__pycache__', '.git', 'runtime') for part in relative.parts):
+    if not path.is_file() or any(part in ('.state', '__pycache__', '.git', 'runtime', 'node_modules') for part in relative.parts):
         return False
     if path.suffix == '.pyc' or path.name.startswith('.env') or path.suffix == '.key':
         return False
     if path.name in ('PACKAGE_MANIFEST.json', 'RELEASE_1_1.html', 'RELEASE_CHECKLIST.md', 'ARCHITECTURE_REVIEW.html', 'SEMANTIC_MAPPINGS.html'):
         return False
-    if relative.parts[0] == 'evidence' and not (path.name.startswith('v1-5-') or path.name == 'architecture-benchmark.json'):
+    if relative.parts[0] == 'evidence' and not (path.name.startswith('v1-6-') or path.name == 'architecture-benchmark.json'):
         return False
     return True
 
 
 def manifest_for(paths, base, kind):
-    return {'package': 'API Migration Agent / Migration Studio 1.5.0', 'distribution': kind,
+    return {'package': 'API Migration Agent / Migration Studio 1.6.0', 'distribution': kind,
         'runtime_included': kind == 'Windows',
         'requirements': 'Windows x64 (Python 3.12.10 runtime bundled)' if kind == 'Windows' else 'Python 3.12 or newer; vendor dependencies included',
         'runtime_source': 'https://www.python.org/ftp/python/3.12.10/python-3.12.10-embed-amd64.zip',
@@ -47,7 +47,7 @@ def main():
     args = parser.parse_args()
     assert (args.runtime / 'python.exe').is_file() and (args.runtime / 'LICENSE.txt').is_file()
     args.output.mkdir(parents=True, exist_ok=True)
-    stage = args.output / 'migration-studio-1.5'
+    stage = args.output / 'migration-studio-1.6'
     stage.mkdir(exist_ok=False)
     files = sorted(p for p in ROOT.rglob('*') if included(p))
     keys = [os.environ[k].encode() for k in ('GEMINI_API_KEY', 'OPENAI_API_KEY', 'GH_TOKEN', 'GITHUB_TOKEN') if os.environ.get(k)]
@@ -67,7 +67,7 @@ def main():
         manifest_text = json.dumps(manifest, indent=2)
         if kind == 'Windows':
             (stage / 'PACKAGE_MANIFEST.json').write_text(manifest_text, encoding='utf-8')
-        archive_path = args.output / ('API_Migration_Agent_1_5_' + kind + '.zip')
+        archive_path = args.output / ('API_Migration_Agent_1_6_' + kind + '.zip')
         with zipfile.ZipFile(archive_path, 'w', zipfile.ZIP_DEFLATED) as archive:
             for path in sorted(paths):
                 archive.write(path, 'migration-studio/' + path.relative_to(stage).as_posix())
@@ -77,7 +77,7 @@ def main():
         results.append({'archive': archive_path.name, 'bytes': archive_path.stat().st_size,
                         'sha256': hashlib.sha256(archive_path.read_bytes()).hexdigest(), 'files': len(paths) + 1,
                         'zip_integrity': 'passed', 'credential_scan': 'passed'})
-    (args.output / 'API_Migration_Agent_1_5_Archives.json').write_text(json.dumps(results, indent=2), encoding='utf-8')
+    (args.output / 'API_Migration_Agent_1_6_Archives.json').write_text(json.dumps(results, indent=2), encoding='utf-8')
     print(json.dumps(results, indent=2))
 
 

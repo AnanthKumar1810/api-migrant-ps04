@@ -1,0 +1,57 @@
+{
+  "scope": "DOM interaction tests using jsdom with real local API and WSL. No visual browser/layout or native file-picker qualification.",
+  "checks": [
+    {
+      "name": "Own-project entry, collapsed examples, empty-file guidance and locked workflow",
+      "passed": true
+    },
+    {
+      "name": "Workspace guide opens and closes without leaving the project",
+      "passed": true
+    },
+    {
+      "name": "Guided example loads contracts, source and ready state",
+      "passed": true
+    },
+    {
+      "name": "Malformed contract is preserved, its editor opened and focus moved to the field",
+      "passed": true
+    },
+    {
+      "name": "Contract analysis, confirmation gate, patch review and separate maintained tests",
+      "passed": true
+    },
+    {
+      "name": "Saved test plan, patch approval and separate custom-execution consent",
+      "passed": true
+    },
+    {
+      "name": "Editing the test draft clears execution consent and blocks stale execution",
+      "passed": true
+    },
+    {
+      "name": "DOM interactions → real HTTP API → real WSL verification → original 1/4, candidate 4/4",
+      "passed": true
+    },
+    {
+      "name": "Export page and patch/evidence/activity downloads return real attachments",
+      "passed": true
+    },
+    {
+      "name": "Searchable history and clean new-migration state",
+      "passed": true
+    },
+    {
+      "name": "Registered sample retains its own fixture mode and confirmation gates",
+      "passed": true
+    },
+    {
+      "name": "Response mapping and JSON-only checks preserve their scope; loaded examples stay visible",
+      "passed": true
+    }
+  ],
+  "passed": 12,
+  "errors": [],
+  "requests": 34,
+  "version": "v1.6.0"
+}

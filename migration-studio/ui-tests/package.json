@@ -1,0 +1,12 @@
+{
+  "name": "migration-studio-ui-checks",
+  "version": "1.6.0",
+  "private": true,
+  "description": "Development-only DOM interaction checks; no browser/layout qualification.",
+  "scripts": {
+    "test": "node product-ui.cjs"
+  },
+  "devDependencies": {
+    "jsdom": "31.2.0"
+  }
+}

@@ -1,4 +1,4 @@
-# Migration Studio 1.5 — current security boundary
+# Migration Studio 1.6 — current security boundary
 
 Read alongside [the shipped architecture](ARCHITECTURE.md). This describes the local browser app, not the earlier root CLI design.
 

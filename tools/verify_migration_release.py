@@ -1,4 +1,4 @@
-"""Extract and exercise a Migration Studio 1.5 release without provider keys.
+"""Extract and exercise a Migration Studio 1.6 release without provider keys.
 
 Run with Python 3.12+: python tools/verify_migration_release.py --archives DIR --workdir NEW_DIRECTORY
 The work directory is kept for inspection; an existing directory is never overwritten.
@@ -23,7 +23,7 @@ def main():
     args.workdir.mkdir(parents=True, exist_ok=False)
     results = []
     for kind in ('Windows', 'Source'):
-        archive_path = args.archives / ('API_Migration_Agent_1_5_' + kind + '.zip')
+        archive_path = args.archives / ('API_Migration_Agent_1_6_' + kind + '.zip')
         target = (args.workdir / kind.lower()).resolve()
         target.mkdir()
         with zipfile.ZipFile(archive_path) as archive:
@@ -52,7 +52,7 @@ def main():
                 with urlopen(url + route, timeout=120) as response:
                     return json.load(response)
             status = get('/api/status')
-            assert status['version'] == '1.5.0'
+            assert status['version'] == '1.6.0'
             token = status['csrf_token']
             def post(route, payload):
                 request = Request(url + route, data=json.dumps(payload).encode(),
@@ -124,7 +124,7 @@ def main():
             process.terminate()
             process.wait(timeout=10)
         results.append(result)
-    (args.archives / 'API_Migration_Agent_1_5_Package_Check.json').write_text(json.dumps(results, indent=2), encoding='utf-8')
+    (args.archives / 'API_Migration_Agent_1_6_Package_Check.json').write_text(json.dumps(results, indent=2), encoding='utf-8')
     print(json.dumps(results, indent=2))
 
 

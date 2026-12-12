@@ -1,1 +1,1 @@
-Migration Studio 1.5: 149/149 tests passed; 22/22 isolation checks. Shared helper: original 1/4, candidate 4/4; shared definition unchanged. Browser automation unavailable; end-to-end HTTP + real WSL verified. See QUALIFICATION.html.
+Migration Studio 1.6: 12/12 DOM interaction scenarios using real HTTP and WSL; 47/47 relevant backend regressions. Shared helper original 1/4, candidate 4/4. Visual browser and native file-picker checks unavailable. See QUALIFICATION.html.

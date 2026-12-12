@@ -1,0 +1,19 @@
+test_duplicate_and_oversize_and_syntax_tests_rejected (__main__.PlanTests.test_duplicate_and_oversize_and_syntax_tests_rejected) ... ok
+test_no_fallback_when_worker_is_unavailable (__main__.PlanTests.test_no_fallback_when_worker_is_unavailable) ... ok
+test_parses_without_executing_test_source (__main__.PlanTests.test_parses_without_executing_test_source) ... ok
+test_rejects_paths_collisions_commands_and_bad_limits (__main__.PlanTests.test_rejects_paths_collisions_commands_and_bad_limits) ... ok
+test_01_real_boundary_qualification (__main__.RealIsolationWorkflowTests.test_01_real_boundary_qualification) ... ok
+test_02_complete_custom_success_export_and_restart (__main__.RealIsolationWorkflowTests.test_02_complete_custom_success_export_and_restart) ... ok
+test_03_incorrect_semantic_mapping_fails_real_application_checks (__main__.RealIsolationWorkflowTests.test_03_incorrect_semantic_mapping_fails_real_application_checks) ... ok
+test_04_missing_tests_empty_suite_and_skips_never_pass (__main__.RealIsolationWorkflowTests.test_04_missing_tests_empty_suite_and_skips_never_pass) ... ok
+test_05_timeout_and_unbounded_output_stop_and_leave_server_usable (__main__.RealIsolationWorkflowTests.test_05_timeout_and_unbounded_output_stop_and_leave_server_usable) ... ok
+test_06_custom_code_cannot_access_host_write_inputs_spawn_or_network (__main__.RealIsolationWorkflowTests.test_06_custom_code_cannot_access_host_write_inputs_spawn_or_network) ... ok
+test_07_changing_tests_revokes_approval_and_result_and_stale_requests_fail (__main__.RealIsolationWorkflowTests.test_07_changing_tests_revokes_approval_and_result_and_stale_requests_fail) ... ok
+test_08_execution_consent_plan_review_and_exact_hash_required (__main__.RealIsolationWorkflowTests.test_08_execution_consent_plan_review_and_exact_hash_required) ... ok
+test_09_test_plan_tampering_blocks_export (__main__.RealIsolationWorkflowTests.test_09_test_plan_tampering_blocks_export) ... ok
+test_10_passing_unrelated_tests_cannot_verify_application (__main__.RealIsolationWorkflowTests.test_10_passing_unrelated_tests_cannot_verify_application) ... ok
+
+----------------------------------------------------------------------
+Ran 14 tests in 20.626s
+
+OK

@@ -1,0 +1,15 @@
+test_alias_import_is_bound_to_supplied_module (__main__.SharedPayloadTests.test_alias_import_is_bound_to_supplied_module) ... ok
+test_analysis_never_imports_source (__main__.SharedPayloadTests.test_analysis_never_imports_source) ... ok
+test_callsite_expansion_preserves_shared_definition_and_unrelated_code (__main__.SharedPayloadTests.test_callsite_expansion_preserves_shared_definition_and_unrelated_code) ... ok
+test_computed_decorated_mutated_or_ambiguous_helpers_refuse (__main__.SharedPayloadTests.test_computed_decorated_mutated_or_ambiguous_helpers_refuse) ... ok
+test_input_order_independent_and_unicode_source_span (__main__.SharedPayloadTests.test_input_order_independent_and_unicode_source_span) ... ok
+test_new_key_collision_and_missing_helper_refuse (__main__.SharedPayloadTests.test_new_key_collision_and_missing_helper_refuse) ... ok
+test_reflection_escape_shadowing_and_undeclared_instance_refuse (__main__.SharedPayloadTests.test_reflection_escape_shadowing_and_undeclared_instance_refuse) ... ok
+test_same_module_helper_with_direct_http_call (__main__.SharedPayloadTests.test_same_module_helper_with_direct_http_call) ... ok
+test_unsafe_call_sites_and_client_escape_refuse (__main__.SharedPayloadTests.test_unsafe_call_sites_and_client_escape_refuse) ... ok
+test_complete_shared_helper_workflow (__main__.SharedWorkflowTests.test_complete_shared_helper_workflow) ... ok
+
+----------------------------------------------------------------------
+Ran 10 tests in 9.018s
+
+OK

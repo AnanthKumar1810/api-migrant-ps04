@@ -1,0 +1,963 @@
+{
+  "format": "migration-studio-review/1",
+  "exported_at": "2026-12-12T16:45:58.266094+00:00",
+  "verification_status": "passed_supplied_isolated_checks",
+  "application_code_verified": true,
+  "mapping_examples_passed": false,
+  "production_readiness": "Not established. Only declared checks are covered; review rollout and untested behavior separately.",
+  "source_repository_modified": false,
+  "run": {
+    "id": "run-04919ab1ed30c03a31987c7f",
+    "name": "Shared invoice payload helper / isolated migration",
+    "created_at": "2026-12-12T16:45:50.913488+00:00",
+    "input": {
+      "name": "Shared invoice payload helper / isolated migration",
+      "old_spec": {
+        "openapi": "3.0.3",
+        "info": {
+          "title": "Invoices",
+          "version": "1"
+        },
+        "servers": [
+          {
+            "url": "http://127.0.0.1:8765"
+          }
+        ],
+        "paths": {
+          "/invoices": {
+            "post": {
+              "operationId": "createInvoice",
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "customer_name"
+                      ],
+                      "properties": {
+                        "customer_name": {
+                          "type": "string"
+                        },
+                        "amount": {
+                          "type": "integer"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "responses": {
+                "201": {
+                  "description": "Created",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "required": [
+                          "id"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "new_spec": {
+        "openapi": "3.0.3",
+        "info": {
+          "title": "Invoices",
+          "version": "1"
+        },
+        "servers": [
+          {
+            "url": "http://127.0.0.1:8765"
+          }
+        ],
+        "paths": {
+          "/invoices": {
+            "post": {
+              "operationId": "createInvoice",
+              "requestBody": {
+                "required": true,
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "customer_display_name"
+                      ],
+                      "properties": {
+                        "amount": {
+                          "type": "integer"
+                        },
+                        "customer_display_name": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              },
+              "responses": {
+                "201": {
+                  "description": "Created",
+                  "content": {
+                    "application/json": {
+                      "schema": {
+                        "type": "object",
+                        "required": [
+                          "id"
+                        ],
+                        "properties": {
+                          "id": {
+                            "type": "string"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      },
+      "files": [
+        {
+          "path": "client.py",
+          "content": "import httpx\nfrom payloads import build_payload\n\ndef create_invoice(name, amount):\n    with httpx.Client(base_url=\"http://127.0.0.1:8765\", trust_env=False, timeout=2.0) as client:\n        response = client.post(\"/invoices\", json=build_payload(name, amount))\n        return response.json()\n"
+        },
+        {
+          "path": "payloads.py",
+          "content": "def build_payload(name, amount):\n    return {\"customer_name\": name, \"amount\": amount}\n\ndef unrelated_metadata():\n    return {\"customer_name\": \"internal label\"}\n"
+        }
+      ]
+    },
+    "input_hash": "95a8d2b2863b2184f27de32c096d808b2a04cc6f6a13d0f44b0d9f755928e539",
+    "analysis": {
+      "findings": [
+        {
+          "id": "e6e462ca1cfb2893",
+          "operation": "POST /invoices",
+          "kind": "request_field_mapping",
+          "old_field": "customer_name",
+          "new_field": "customer_display_name",
+          "evidence": {
+            "old": "/paths/~1invoices/post/requestBody/content/application~1json/schema/properties/customer_name",
+            "new": "/paths/~1invoices/post/requestBody/content/application~1json/schema/properties/customer_display_name",
+            "old_schema": {
+              "type": "string"
+            },
+            "new_schema": {
+              "type": "string"
+            }
+          },
+          "usages": [
+            {
+              "path": "client.py",
+              "line": 6,
+              "column": 50,
+              "end_line": 6,
+              "end_column": 76,
+              "keys": [
+                "customer_name",
+                "amount"
+              ],
+              "context": "response = client.post(\"/invoices\", json=build_payload(name, amount))",
+              "provenance": {
+                "kind": "shared_helper_callsite",
+                "helper_path": "payloads.py",
+                "helper_name": "build_payload",
+                "helper_line": 1,
+                "strategy": "Expand only this HTTP payload; shared definition and other callers remain unchanged."
+              },
+              "call_line": 6,
+              "helper_expression": "{'customer_name': name, 'amount': amount}",
+              "match_basis": "HTTP method/path and declared origin matched."
+            }
+          ],
+          "repair_supported": true,
+          "inferred": true,
+          "reason": "A removal and addition may be a rename. Confirm the meaning before preparing the candidate.",
+          "keyword": "json",
+          "method": "post",
+          "path": "/invoices"
+        }
+      ],
+      "coverage": {
+        "files_scanned": 2,
+        "unresolved": [],
+        "protected_test_files": [],
+        "limitations": [
+          "Direct requests/httpx calls with literal json/params dictionaries or sole-use straight-line local dictionary aliases up to two assignments are matched.",
+          "Declared absolute API origins are checked. When no API servers are declared, matches remain method/path candidates requiring provider review.",
+          "Only literal-base with httpx.Client blocks and pure literal-dictionary shared helpers are additionally supported for request/query renames. General client instances, computed helpers, escaping or mutated aliases, dynamic paths, auth and deployment require manual review.",
+          "Contract comparison covers top-level request/query fields and raw response changes; it is not a complete OpenAPI breaking-change detector. Auth, requiredness, nested schemas and SDK behavior need separate review.",
+          "Analysis findings do not establish that the entire application is unaffected or migrated."
+        ]
+      },
+      "summary": {
+        "contract_changes": 1,
+        "candidate_call_sites": 1,
+        "supported_repairs": 1,
+        "unresolved": 0
+      },
+      "source_hash": "95a8d2b2863b2184f27de32c096d808b2a04cc6f6a13d0f44b0d9f755928e539",
+      "mode": "deterministic",
+      "model_used": false
+    },
+    "candidate": {
+      "files": [
+        {
+          "path": "client.py",
+          "content": "import httpx\nfrom payloads import build_payload\n\ndef create_invoice(name, amount):\n    with httpx.Client(base_url=\"http://127.0.0.1:8765\", trust_env=False, timeout=2.0) as client:\n        response = client.post(\"/invoices\", json={'customer_display_name': name, 'amount': amount})\n        return response.json()\n"
+        },
+        {
+          "path": "payloads.py",
+          "content": "def build_payload(name, amount):\n    return {\"customer_name\": name, \"amount\": amount}\n\ndef unrelated_metadata():\n    return {\"customer_name\": \"internal label\"}\n"
+        }
+      ],
+      "diff": "--- a/client.py\n+++ b/client.py\n@@ -3,5 +3,5 @@\n \n def create_invoice(name, amount):\n     with httpx.Client(base_url=\"http://127.0.0.1:8765\", trust_env=False, timeout=2.0) as client:\n-        response = client.post(\"/invoices\", json=build_payload(name, amount))\n+        response = client.post(\"/invoices\", json={'customer_display_name': name, 'amount': amount})\n         return response.json()\n",
+      "finding_id": "e6e462ca1cfb2893",
+      "source_hash": "95a8d2b2863b2184f27de32c096d808b2a04cc6f6a13d0f44b0d9f755928e539",
+      "candidate_hash": "e9acf201bb378ca2b8a9b5968b7aa27dba299c1e5e2a6a74c5bfea21309b0fd3",
+      "checks": [
+        {
+          "name": "Non-empty candidate",
+          "status": "passed"
+        },
+        {
+          "name": "Meaningful AST change",
+          "status": "passed"
+        },
+        {
+          "name": "Python AST parsing",
+          "status": "passed"
+        },
+        {
+          "name": "Function/class and signature preservation",
+          "status": "passed"
+        },
+        {
+          "name": "Compile without execution",
+          "status": "passed"
+        },
+        {
+          "name": "Protected test files unchanged",
+          "status": "passed"
+        },
+        {
+          "name": "Every edit linked to contract evidence",
+          "status": "passed"
+        },
+        {
+          "name": "Edits constrained to selected contract-linked spans",
+          "status": "passed"
+        },
+        {
+          "name": "Behavioral verification",
+          "status": "not_run"
+        }
+      ],
+      "edits": [
+        {
+          "path": "client.py",
+          "line": 6,
+          "column": 50,
+          "end_line": 6,
+          "end_column": 76,
+          "before": "build_payload(name, amount)",
+          "after": "{'customer_display_name': name, 'amount': amount}",
+          "kind": "request_key_rename",
+          "finding_id": "e6e462ca1cfb2893",
+          "spec_sources": {
+            "old": "/paths/~1invoices/post/requestBody/content/application~1json/schema/properties/customer_name",
+            "new": "/paths/~1invoices/post/requestBody/content/application~1json/schema/properties/customer_display_name"
+          },
+          "call_line": 6,
+          "provenance": {
+            "kind": "shared_helper_callsite",
+            "helper_path": "payloads.py",
+            "helper_name": "build_payload",
+            "helper_line": 1,
+            "strategy": "Expand only this HTTP payload; shared definition and other callers remain unchanged."
+          }
+        }
+      ],
+      "blast_radius": {
+        "files": 1,
+        "call_sites": 1,
+        "edits": 1
+      },
+      "rationale": "Replace the json key customer_name with customer_display_name at 1 located call site(s), preserving each value. Mapping meaning requires developer confirmation. Pure shared helpers, when used, are expanded only at the selected HTTP call site; their definitions and other callers are preserved.",
+      "mode": "deterministic",
+      "model_used": false,
+      "generation": {
+        "mode": "deterministic",
+        "explanation": "Replace the json key customer_name with customer_display_name at 1 located call site(s), preserving each value. Mapping meaning requires developer confirmation. Pure shared helpers, when used, are expanded only at the selected HTTP call site; their definitions and other callers are preserved."
+      }
+    },
+    "approved": true,
+    "approval": {
+      "candidate_hash": "e9acf201bb378ca2b8a9b5968b7aa27dba299c1e5e2a6a74c5bfea21309b0fd3",
+      "at": "2026-12-12T16:45:51.039564+00:00",
+      "scope": "This exact candidate for verification; no repository apply or merge.",
+      "actor": "Local operator (not authenticated identity)",
+      "semantic_mapping_hash": null,
+      "verification_plan_hash": "16d599c15e2947fa8cc9760651811387086df1229b1bdee8d27fb3fde06310b3"
+    },
+    "verification": {
+      "status": "passed",
+      "mode": "isolated_custom_unittest",
+      "executed": true,
+      "application_code_executed": true,
+      "candidate_hash": "e9acf201bb378ca2b8a9b5968b7aa27dba299c1e5e2a6a74c5bfea21309b0fd3",
+      "semantic_mapping_hash": null,
+      "verification_plan_hash": "16d599c15e2947fa8cc9760651811387086df1229b1bdee8d27fb3fde06310b3",
+      "qualification": {
+        "profile": "linux-bwrap-offline-unittest/1",
+        "qualified": true,
+        "checks": {
+          "non_root": true,
+          "pid_namespace": true,
+          "clean_environment": true,
+          "windows_mount_hidden": true,
+          "host_home_hidden": true,
+          "host_canary_hidden": true,
+          "readonly_source": true,
+          "source_write_blocked": true,
+          "tests_write_blocked": true,
+          "root_write_blocked": true,
+          "proc_write_blocked": true,
+          "fork_blocked": true,
+          "exec_blocked": true,
+          "socket_family_2_blocked": true,
+          "socket_family_10_blocked": true,
+          "socket_family_1_blocked": true,
+          "socket_family_40_blocked": true,
+          "scratch_available": true,
+          "memory_limit": true,
+          "cpu_limit": true,
+          "seccomp_active": true,
+          "capabilities_dropped": true
+        },
+        "kernel": "6.18.58.1-microsoft-standard-WSL2",
+        "python": "3.14.4",
+        "runner_sha256": "f72767da213172eee5394f6615d0e68ffa0db75e287addba713c0e72a62dc089",
+        "limits": {
+          "memory_mib": 384,
+          "cpu_seconds": 5,
+          "scratch_mib": 32,
+          "output_bytes": 128000
+        },
+        "checked_at_unix": 1797093951.6251733
+      },
+      "matrix": [
+        {
+          "status": "failed",
+          "tests": 4,
+          "passed": 1,
+          "failed": 3,
+          "skipped": 0,
+          "log": "test_values (test_existing_client.PayloadTests.test_values) ... ok\ntest_standard (test_shared_migration.SharedHelperMigrationTests.test_standard) ... FAIL\ntest_unicode (test_shared_migration.SharedHelperMigrationTests.test_unicode) ... FAIL\ntest_zero (test_shared_migration.SharedHelperMigrationTests.test_zero) ... FAIL\n\n======================================================================\nFAIL: test_standard (test_shared_migration.SharedHelperMigrationTests.test_standard)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_shared_migration.py\", line 19, in test_standard\n    def test_standard(self): self.check_invoice('Ada', 42)\n                             ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^\n  File \"/tests/test_shared_migration.py\", line 15, in check_invoice\n    self.assertEqual(create_invoice(name, amount), {'id': 'inv-42'})\n                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 6, in create_invoice\n    response = client.post(\"/invoices\", json=build_payload(name, amount))\n  File \"<string>\", line 3, in post\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1176, in __call__\n    return self._mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1180, in _mock_call\n    return self._execute_mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1247, in _execute_mock_call\n    result = effect(*args, **kwargs)\n  File \"/tests/test_shared_migration.py\", line 12, in new_api\n    self.assertEqual(json, {'customer_display_name': name, 'amount': amount})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'customer_name': 'Ada', 'amount': 42} != {'customer_display_name': 'Ada', 'amount': 42}\n- {'amount': 42, 'customer_name': 'Ada'}\n+ {'amount': 42, 'customer_display_name': 'Ada'}\n?                          ++++++++\n\n\n======================================================================\nFAIL: test_unicode (test_shared_migration.SharedHelperMigrationTests.test_unicode)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_shared_migration.py\", line 20, in test_unicode\n    def test_unicode(self): self.check_invoice('Customer \\u2713', 1250)\n                            ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tests/test_shared_migration.py\", line 15, in check_invoice\n    self.assertEqual(create_invoice(name, amount), {'id': 'inv-42'})\n                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 6, in create_invoice\n    response = client.post(\"/invoices\", json=build_payload(name, amount))\n  File \"<string>\", line 3, in post\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1176, in __call__\n    return self._mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1180, in _mock_call\n    return self._execute_mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1247, in _execute_mock_call\n    result = effect(*args, **kwargs)\n  File \"/tests/test_shared_migration.py\", line 12, in new_api\n    self.assertEqual(json, {'customer_display_name': name, 'amount': amount})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'customer_name': 'Customer \u2713', 'amount': 1250} != {'customer_display_name': 'Customer \u2713', 'amount': 1250}\n- {'amount': 1250, 'customer_name': 'Customer \u2713'}\n+ {'amount': 1250, 'customer_display_name': 'Customer \u2713'}\n?                            ++++++++\n\n\n======================================================================\nFAIL: test_zero (test_shared_migration.SharedHelperMigrationTests.test_zero)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_shared_migration.py\", line 21, in test_zero\n    def test_zero(self): self.check_invoice('Zero amount', 0)\n                         ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"/tests/test_shared_migration.py\", line 15, in check_invoice\n    self.assertEqual(create_invoice(name, amount), {'id': 'inv-42'})\n                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 6, in create_invoice\n    response = client.post(\"/invoices\", json=build_payload(name, amount))\n  File \"<string>\", line 3, in post\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1176, in __call__\n    return self._mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1180, in _mock_call\n    return self._execute_mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1247, in _execute_mock_call\n    result = effect(*args, **kwargs)\n  File \"/tests/test_shared_migration.py\", line 12, in new_api\n    self.assertEqual(json, {'customer_display_name': name, 'amount': amount})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'customer_name': 'Zero amount', 'amount': 0} != {'customer_display_name': 'Zero amount', 'amount': 0}\n- {'amount': 0, 'customer_name': 'Zero amount'}\n+ {'amount': 0, 'customer_display_name': 'Zero amount'}\n?                         ++++++++\n\n\n----------------------------------------------------------------------\nRan 4 tests in 2.291s\n\nFAILED (failures=3)\n",
+          "executed_source_files": [
+            "client.py",
+            "payloads.py"
+          ],
+          "label": "Original \u00b7 supplied checks"
+        },
+        {
+          "status": "passed",
+          "tests": 4,
+          "passed": 4,
+          "failed": 0,
+          "skipped": 0,
+          "log": "test_values (test_existing_client.PayloadTests.test_values) ... ok\ntest_standard (test_shared_migration.SharedHelperMigrationTests.test_standard) ... ok\ntest_unicode (test_shared_migration.SharedHelperMigrationTests.test_unicode) ... ok\ntest_zero (test_shared_migration.SharedHelperMigrationTests.test_zero) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 2.128s\n\nOK\n",
+          "executed_source_files": [
+            "client.py",
+            "payloads.py"
+          ],
+          "label": "Candidate \u00b7 same supplied checks"
+        }
+      ],
+      "regression_demonstrated": true,
+      "source_observation": {
+        "changed_files": [
+          "client.py"
+        ],
+        "executed_files": [
+          "client.py",
+          "payloads.py"
+        ],
+        "all_changed_files_observed": true,
+        "scope": "File-level execution observation only; not branch coverage or a tamper-proof oracle."
+      },
+      "reason": "Candidate checks passed and every changed file was observed executing.",
+      "scope": "These results cover supplied offline unittest checks in qualified Linux isolation. Coverage and assertions are supplied by the operator; this is not proof of production correctness.",
+      "limitations": [
+        "No sockets, subprocesses or threads.",
+        "No packages beyond standard library and bundled HTTPX.",
+        "Per-process resource limits; no cgroup aggregate accounting.",
+        "Tests and application share a Python process; results are not a tamper-proof oracle against malicious test evasion."
+      ]
+    },
+    "stage": "results",
+    "revision": 5,
+    "events": [
+      {
+        "at": "2026-12-12T16:45:50.920494+00:00",
+        "action": "analysis_completed",
+        "revision": 1,
+        "sequence": 1,
+        "state": "impact",
+        "input_hash": "95a8d2b2863b2184f27de32c096d808b2a04cc6f6a13d0f44b0d9f755928e539",
+        "candidate_hash": null,
+        "previous_hash": null,
+        "details": {
+          "summary": {
+            "contract_changes": 1,
+            "candidate_call_sites": 1,
+            "supported_repairs": 1,
+            "unresolved": 0
+          },
+          "source_hash": "95a8d2b2863b2184f27de32c096d808b2a04cc6f6a13d0f44b0d9f755928e539"
+        },
+        "event_hash": "663b5d0969d3e4e7446f594d332ec876f05023d8df1535c84a9d2f5530147d84"
+      },
+      {
+        "at": "2026-12-12T16:45:50.943590+00:00",
+        "action": "candidate",
+        "revision": 2,
+        "sequence": 2,
+        "state": "review",
+        "input_hash": "95a8d2b2863b2184f27de32c096d808b2a04cc6f6a13d0f44b0d9f755928e539",
+        "candidate_hash": "e9acf201bb378ca2b8a9b5968b7aa27dba299c1e5e2a6a74c5bfea21309b0fd3",
+        "previous_hash": "663b5d0969d3e4e7446f594d332ec876f05023d8df1535c84a9d2f5530147d84",
+        "details": {
+          "file_states": [
+            {
+              "path": "client.py",
+              "state": "AWAITING_APPROVAL"
+            },
+            {
+              "path": "payloads.py",
+              "state": "UNCHANGED"
+            }
+          ],
+          "review_comment": [],
+          "attempt": {
+            "attempt": 1,
+            "at": "2026-12-12T16:45:50.943590+00:00",
+            "candidate_hash": "e9acf201bb378ca2b8a9b5968b7aa27dba299c1e5e2a6a74c5bfea21309b0fd3",
+            "finding_id": "e6e462ca1cfb2893",
+            "diff": "--- a/client.py\n+++ b/client.py\n@@ -3,5 +3,5 @@\n \n def create_invoice(name, amount):\n     with httpx.Client(base_url=\"http://127.0.0.1:8765\", trust_env=False, timeout=2.0) as client:\n-        response = client.post(\"/invoices\", json=build_payload(name, amount))\n+        response = client.post(\"/invoices\", json={'customer_display_name': name, 'amount': amount})\n         return response.json()\n",
+            "checks": [
+              {
+                "name": "Non-empty candidate",
+                "status": "passed"
+              },
+              {
+                "name": "Meaningful AST change",
+                "status": "passed"
+              },
+              {
+                "name": "Python AST parsing",
+                "status": "passed"
+              },
+              {
+                "name": "Function/class and signature preservation",
+                "status": "passed"
+              },
+              {
+                "name": "Compile without execution",
+                "status": "passed"
+              },
+              {
+                "name": "Protected test files unchanged",
+                "status": "passed"
+              },
+              {
+                "name": "Every edit linked to contract evidence",
+                "status": "passed"
+              },
+              {
+                "name": "Edits constrained to selected contract-linked spans",
+                "status": "passed"
+              },
+              {
+                "name": "Behavioral verification",
+                "status": "not_run"
+              }
+            ],
+            "generation": {
+              "mode": "deterministic",
+              "explanation": "Replace the json key customer_name with customer_display_name at 1 located call site(s), preserving each value. Mapping meaning requires developer confirmation. Pure shared helpers, when used, are expanded only at the selected HTTP call site; their definitions and other callers are preserved."
+            },
+            "edits": [
+              {
+                "path": "client.py",
+                "line": 6,
+                "column": 50,
+                "end_line": 6,
+                "end_column": 76,
+                "before": "build_payload(name, amount)",
+                "after": "{'customer_display_name': name, 'amount': amount}",
+                "kind": "request_key_rename",
+                "finding_id": "e6e462ca1cfb2893",
+                "spec_sources": {
+                  "old": "/paths/~1invoices/post/requestBody/content/application~1json/schema/properties/customer_name",
+                  "new": "/paths/~1invoices/post/requestBody/content/application~1json/schema/properties/customer_display_name"
+                },
+                "call_line": 6,
+                "provenance": {
+                  "kind": "shared_helper_callsite",
+                  "helper_path": "payloads.py",
+                  "helper_name": "build_payload",
+                  "helper_line": 1,
+                  "strategy": "Expand only this HTTP payload; shared definition and other callers remain unchanged."
+                }
+              }
+            ],
+            "blast_radius": {
+              "files": 1,
+              "call_sites": 1,
+              "edits": 1
+            },
+            "semantic_mapping": null,
+            "decision": "awaiting_approval",
+            "verification": null
+          },
+          "semantic_mapping": null,
+          "verification": null,
+          "verification_plan_hash": null
+        },
+        "event_hash": "81d17f6ebbceaf4bc3971778d648644a87f65f0520c298a9810e5e8c44587f11"
+      },
+      {
+        "at": "2026-12-12T16:45:50.996130+00:00",
+        "action": "verification-plan",
+        "revision": 3,
+        "sequence": 3,
+        "state": "review",
+        "input_hash": "95a8d2b2863b2184f27de32c096d808b2a04cc6f6a13d0f44b0d9f755928e539",
+        "candidate_hash": "e9acf201bb378ca2b8a9b5968b7aa27dba299c1e5e2a6a74c5bfea21309b0fd3",
+        "previous_hash": "81d17f6ebbceaf4bc3971778d648644a87f65f0520c298a9810e5e8c44587f11",
+        "details": {
+          "file_states": [
+            {
+              "path": "client.py",
+              "state": "AWAITING_APPROVAL"
+            },
+            {
+              "path": "payloads.py",
+              "state": "UNCHANGED"
+            }
+          ],
+          "review_comment": [],
+          "attempt": null,
+          "semantic_mapping": null,
+          "verification": null,
+          "verification_plan_hash": "16d599c15e2947fa8cc9760651811387086df1229b1bdee8d27fb3fde06310b3"
+        },
+        "event_hash": "b28b2c9e05d7ba5942865d6bbeff3c09985906d0a015188caacfedf41fd32551"
+      },
+      {
+        "at": "2026-12-12T16:45:51.039564+00:00",
+        "action": "approve",
+        "revision": 4,
+        "sequence": 4,
+        "state": "approved",
+        "input_hash": "95a8d2b2863b2184f27de32c096d808b2a04cc6f6a13d0f44b0d9f755928e539",
+        "candidate_hash": "e9acf201bb378ca2b8a9b5968b7aa27dba299c1e5e2a6a74c5bfea21309b0fd3",
+        "previous_hash": "b28b2c9e05d7ba5942865d6bbeff3c09985906d0a015188caacfedf41fd32551",
+        "details": {
+          "file_states": [
+            {
+              "path": "client.py",
+              "state": "APPROVED_FOR_CHECKS"
+            },
+            {
+              "path": "payloads.py",
+              "state": "UNCHANGED"
+            }
+          ],
+          "review_comment": [],
+          "attempt": null,
+          "semantic_mapping": null,
+          "verification": null,
+          "verification_plan_hash": "16d599c15e2947fa8cc9760651811387086df1229b1bdee8d27fb3fde06310b3"
+        },
+        "event_hash": "d69760f6c4c69188a76a94fa60f5f1fd95397d5e1e184a2fb68749e4eaacebd8"
+      },
+      {
+        "at": "2026-12-12T16:45:58.226526+00:00",
+        "action": "verify-custom",
+        "revision": 5,
+        "sequence": 5,
+        "state": "results",
+        "input_hash": "95a8d2b2863b2184f27de32c096d808b2a04cc6f6a13d0f44b0d9f755928e539",
+        "candidate_hash": "e9acf201bb378ca2b8a9b5968b7aa27dba299c1e5e2a6a74c5bfea21309b0fd3",
+        "previous_hash": "d69760f6c4c69188a76a94fa60f5f1fd95397d5e1e184a2fb68749e4eaacebd8",
+        "details": {
+          "file_states": [
+            {
+              "path": "client.py",
+              "state": "TESTS_PASSED_SUPPLIED_ISOLATED_CHECKS"
+            },
+            {
+              "path": "payloads.py",
+              "state": "UNCHANGED"
+            }
+          ],
+          "review_comment": [],
+          "attempt": null,
+          "semantic_mapping": null,
+          "verification": {
+            "status": "passed",
+            "mode": "isolated_custom_unittest",
+            "executed": true,
+            "application_code_executed": true,
+            "candidate_hash": "e9acf201bb378ca2b8a9b5968b7aa27dba299c1e5e2a6a74c5bfea21309b0fd3",
+            "semantic_mapping_hash": null,
+            "verification_plan_hash": "16d599c15e2947fa8cc9760651811387086df1229b1bdee8d27fb3fde06310b3",
+            "qualification": {
+              "profile": "linux-bwrap-offline-unittest/1",
+              "qualified": true,
+              "checks": {
+                "non_root": true,
+                "pid_namespace": true,
+                "clean_environment": true,
+                "windows_mount_hidden": true,
+                "host_home_hidden": true,
+                "host_canary_hidden": true,
+                "readonly_source": true,
+                "source_write_blocked": true,
+                "tests_write_blocked": true,
+                "root_write_blocked": true,
+                "proc_write_blocked": true,
+                "fork_blocked": true,
+                "exec_blocked": true,
+                "socket_family_2_blocked": true,
+                "socket_family_10_blocked": true,
+                "socket_family_1_blocked": true,
+                "socket_family_40_blocked": true,
+                "scratch_available": true,
+                "memory_limit": true,
+                "cpu_limit": true,
+                "seccomp_active": true,
+                "capabilities_dropped": true
+              },
+              "kernel": "6.18.58.1-microsoft-standard-WSL2",
+              "python": "3.14.4",
+              "runner_sha256": "f72767da213172eee5394f6615d0e68ffa0db75e287addba713c0e72a62dc089",
+              "limits": {
+                "memory_mib": 384,
+                "cpu_seconds": 5,
+                "scratch_mib": 32,
+                "output_bytes": 128000
+              },
+              "checked_at_unix": 1797093951.6251733
+            },
+            "matrix": [
+              {
+                "status": "failed",
+                "tests": 4,
+                "passed": 1,
+                "failed": 3,
+                "skipped": 0,
+                "log": "test_values (test_existing_client.PayloadTests.test_values) ... ok\ntest_standard (test_shared_migration.SharedHelperMigrationTests.test_standard) ... FAIL\ntest_unicode (test_shared_migration.SharedHelperMigrationTests.test_unicode) ... FAIL\ntest_zero (test_shared_migration.SharedHelperMigrationTests.test_zero) ... FAIL\n\n======================================================================\nFAIL: test_standard (test_shared_migration.SharedHelperMigrationTests.test_standard)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_shared_migration.py\", line 19, in test_standard\n    def test_standard(self): self.check_invoice('Ada', 42)\n                             ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^\n  File \"/tests/test_shared_migration.py\", line 15, in check_invoice\n    self.assertEqual(create_invoice(name, amount), {'id': 'inv-42'})\n                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 6, in create_invoice\n    response = client.post(\"/invoices\", json=build_payload(name, amount))\n  File \"<string>\", line 3, in post\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1176, in __call__\n    return self._mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1180, in _mock_call\n    return self._execute_mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1247, in _execute_mock_call\n    result = effect(*args, **kwargs)\n  File \"/tests/test_shared_migration.py\", line 12, in new_api\n    self.assertEqual(json, {'customer_display_name': name, 'amount': amount})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'customer_name': 'Ada', 'amount': 42} != {'customer_display_name': 'Ada', 'amount': 42}\n- {'amount': 42, 'customer_name': 'Ada'}\n+ {'amount': 42, 'customer_display_name': 'Ada'}\n?                          ++++++++\n\n\n======================================================================\nFAIL: test_unicode (test_shared_migration.SharedHelperMigrationTests.test_unicode)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_shared_migration.py\", line 20, in test_unicode\n    def test_unicode(self): self.check_invoice('Customer \\u2713', 1250)\n                            ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tests/test_shared_migration.py\", line 15, in check_invoice\n    self.assertEqual(create_invoice(name, amount), {'id': 'inv-42'})\n                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 6, in create_invoice\n    response = client.post(\"/invoices\", json=build_payload(name, amount))\n  File \"<string>\", line 3, in post\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1176, in __call__\n    return self._mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1180, in _mock_call\n    return self._execute_mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1247, in _execute_mock_call\n    result = effect(*args, **kwargs)\n  File \"/tests/test_shared_migration.py\", line 12, in new_api\n    self.assertEqual(json, {'customer_display_name': name, 'amount': amount})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'customer_name': 'Customer \u2713', 'amount': 1250} != {'customer_display_name': 'Customer \u2713', 'amount': 1250}\n- {'amount': 1250, 'customer_name': 'Customer \u2713'}\n+ {'amount': 1250, 'customer_display_name': 'Customer \u2713'}\n?                            ++++++++\n\n\n======================================================================\nFAIL: test_zero (test_shared_migration.SharedHelperMigrationTests.test_zero)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_shared_migration.py\", line 21, in test_zero\n    def test_zero(self): self.check_invoice('Zero amount', 0)\n                         ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"/tests/test_shared_migration.py\", line 15, in check_invoice\n    self.assertEqual(create_invoice(name, amount), {'id': 'inv-42'})\n                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 6, in create_invoice\n    response = client.post(\"/invoices\", json=build_payload(name, amount))\n  File \"<string>\", line 3, in post\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1176, in __call__\n    return self._mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1180, in _mock_call\n    return self._execute_mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1247, in _execute_mock_call\n    result = effect(*args, **kwargs)\n  File \"/tests/test_shared_migration.py\", line 12, in new_api\n    self.assertEqual(json, {'customer_display_name': name, 'amount': amount})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'customer_name': 'Zero amount', 'amount': 0} != {'customer_display_name': 'Zero amount', 'amount': 0}\n- {'amount': 0, 'customer_name': 'Zero amount'}\n+ {'amount': 0, 'customer_display_name': 'Zero amount'}\n?                         ++++++++\n\n\n----------------------------------------------------------------------\nRan 4 tests in 2.291s\n\nFAILED (failures=3)\n",
+                "executed_source_files": [
+                  "client.py",
+                  "payloads.py"
+                ],
+                "label": "Original \u00b7 supplied checks"
+              },
+              {
+                "status": "passed",
+                "tests": 4,
+                "passed": 4,
+                "failed": 0,
+                "skipped": 0,
+                "log": "test_values (test_existing_client.PayloadTests.test_values) ... ok\ntest_standard (test_shared_migration.SharedHelperMigrationTests.test_standard) ... ok\ntest_unicode (test_shared_migration.SharedHelperMigrationTests.test_unicode) ... ok\ntest_zero (test_shared_migration.SharedHelperMigrationTests.test_zero) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 2.128s\n\nOK\n",
+                "executed_source_files": [
+                  "client.py",
+                  "payloads.py"
+                ],
+                "label": "Candidate \u00b7 same supplied checks"
+              }
+            ],
+            "regression_demonstrated": true,
+            "source_observation": {
+              "changed_files": [
+                "client.py"
+              ],
+              "executed_files": [
+                "client.py",
+                "payloads.py"
+              ],
+              "all_changed_files_observed": true,
+              "scope": "File-level execution observation only; not branch coverage or a tamper-proof oracle."
+            },
+            "reason": "Candidate checks passed and every changed file was observed executing.",
+            "scope": "These results cover supplied offline unittest checks in qualified Linux isolation. Coverage and assertions are supplied by the operator; this is not proof of production correctness.",
+            "limitations": [
+              "No sockets, subprocesses or threads.",
+              "No packages beyond standard library and bundled HTTPX.",
+              "Per-process resource limits; no cgroup aggregate accounting.",
+              "Tests and application share a Python process; results are not a tamper-proof oracle against malicious test evasion."
+            ]
+          },
+          "verification_plan_hash": "16d599c15e2947fa8cc9760651811387086df1229b1bdee8d27fb3fde06310b3"
+        },
+        "event_hash": "9e9e726defb021439b793ba33acea4dddd2a8a97d9214f76bbbcd138d943f329"
+      }
+    ],
+    "verification_supported": false,
+    "verification_profile": null,
+    "verification_reason": "Custom source requires a reviewed offline unittest plan and qualified Linux isolation. JSON-only mapping checks are also available.",
+    "trace_version": 1,
+    "candidate_history": [
+      {
+        "attempt": 1,
+        "at": "2026-12-12T16:45:50.943590+00:00",
+        "candidate_hash": "e9acf201bb378ca2b8a9b5968b7aa27dba299c1e5e2a6a74c5bfea21309b0fd3",
+        "finding_id": "e6e462ca1cfb2893",
+        "diff": "--- a/client.py\n+++ b/client.py\n@@ -3,5 +3,5 @@\n \n def create_invoice(name, amount):\n     with httpx.Client(base_url=\"http://127.0.0.1:8765\", trust_env=False, timeout=2.0) as client:\n-        response = client.post(\"/invoices\", json=build_payload(name, amount))\n+        response = client.post(\"/invoices\", json={'customer_display_name': name, 'amount': amount})\n         return response.json()\n",
+        "checks": [
+          {
+            "name": "Non-empty candidate",
+            "status": "passed"
+          },
+          {
+            "name": "Meaningful AST change",
+            "status": "passed"
+          },
+          {
+            "name": "Python AST parsing",
+            "status": "passed"
+          },
+          {
+            "name": "Function/class and signature preservation",
+            "status": "passed"
+          },
+          {
+            "name": "Compile without execution",
+            "status": "passed"
+          },
+          {
+            "name": "Protected test files unchanged",
+            "status": "passed"
+          },
+          {
+            "name": "Every edit linked to contract evidence",
+            "status": "passed"
+          },
+          {
+            "name": "Edits constrained to selected contract-linked spans",
+            "status": "passed"
+          },
+          {
+            "name": "Behavioral verification",
+            "status": "not_run"
+          }
+        ],
+        "generation": {
+          "mode": "deterministic",
+          "explanation": "Replace the json key customer_name with customer_display_name at 1 located call site(s), preserving each value. Mapping meaning requires developer confirmation. Pure shared helpers, when used, are expanded only at the selected HTTP call site; their definitions and other callers are preserved."
+        },
+        "edits": [
+          {
+            "path": "client.py",
+            "line": 6,
+            "column": 50,
+            "end_line": 6,
+            "end_column": 76,
+            "before": "build_payload(name, amount)",
+            "after": "{'customer_display_name': name, 'amount': amount}",
+            "kind": "request_key_rename",
+            "finding_id": "e6e462ca1cfb2893",
+            "spec_sources": {
+              "old": "/paths/~1invoices/post/requestBody/content/application~1json/schema/properties/customer_name",
+              "new": "/paths/~1invoices/post/requestBody/content/application~1json/schema/properties/customer_display_name"
+            },
+            "call_line": 6,
+            "provenance": {
+              "kind": "shared_helper_callsite",
+              "helper_path": "payloads.py",
+              "helper_name": "build_payload",
+              "helper_line": 1,
+              "strategy": "Expand only this HTTP payload; shared definition and other callers remain unchanged."
+            }
+          }
+        ],
+        "blast_radius": {
+          "files": 1,
+          "call_sites": 1,
+          "edits": 1
+        },
+        "semantic_mapping": null,
+        "decision": "approved",
+        "verification": {
+          "status": "passed",
+          "mode": "isolated_custom_unittest",
+          "executed": true,
+          "application_code_executed": true,
+          "candidate_hash": "e9acf201bb378ca2b8a9b5968b7aa27dba299c1e5e2a6a74c5bfea21309b0fd3",
+          "semantic_mapping_hash": null,
+          "verification_plan_hash": "16d599c15e2947fa8cc9760651811387086df1229b1bdee8d27fb3fde06310b3",
+          "qualification": {
+            "profile": "linux-bwrap-offline-unittest/1",
+            "qualified": true,
+            "checks": {
+              "non_root": true,
+              "pid_namespace": true,
+              "clean_environment": true,
+              "windows_mount_hidden": true,
+              "host_home_hidden": true,
+              "host_canary_hidden": true,
+              "readonly_source": true,
+              "source_write_blocked": true,
+              "tests_write_blocked": true,
+              "root_write_blocked": true,
+              "proc_write_blocked": true,
+              "fork_blocked": true,
+              "exec_blocked": true,
+              "socket_family_2_blocked": true,
+              "socket_family_10_blocked": true,
+              "socket_family_1_blocked": true,
+              "socket_family_40_blocked": true,
+              "scratch_available": true,
+              "memory_limit": true,
+              "cpu_limit": true,
+              "seccomp_active": true,
+              "capabilities_dropped": true
+            },
+            "kernel": "6.18.58.1-microsoft-standard-WSL2",
+            "python": "3.14.4",
+            "runner_sha256": "f72767da213172eee5394f6615d0e68ffa0db75e287addba713c0e72a62dc089",
+            "limits": {
+              "memory_mib": 384,
+              "cpu_seconds": 5,
+              "scratch_mib": 32,
+              "output_bytes": 128000
+            },
+            "checked_at_unix": 1797093951.6251733
+          },
+          "matrix": [
+            {
+              "status": "failed",
+              "tests": 4,
+              "passed": 1,
+              "failed": 3,
+              "skipped": 0,
+              "log": "test_values (test_existing_client.PayloadTests.test_values) ... ok\ntest_standard (test_shared_migration.SharedHelperMigrationTests.test_standard) ... FAIL\ntest_unicode (test_shared_migration.SharedHelperMigrationTests.test_unicode) ... FAIL\ntest_zero (test_shared_migration.SharedHelperMigrationTests.test_zero) ... FAIL\n\n======================================================================\nFAIL: test_standard (test_shared_migration.SharedHelperMigrationTests.test_standard)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_shared_migration.py\", line 19, in test_standard\n    def test_standard(self): self.check_invoice('Ada', 42)\n                             ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^\n  File \"/tests/test_shared_migration.py\", line 15, in check_invoice\n    self.assertEqual(create_invoice(name, amount), {'id': 'inv-42'})\n                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 6, in create_invoice\n    response = client.post(\"/invoices\", json=build_payload(name, amount))\n  File \"<string>\", line 3, in post\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1176, in __call__\n    return self._mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1180, in _mock_call\n    return self._execute_mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1247, in _execute_mock_call\n    result = effect(*args, **kwargs)\n  File \"/tests/test_shared_migration.py\", line 12, in new_api\n    self.assertEqual(json, {'customer_display_name': name, 'amount': amount})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'customer_name': 'Ada', 'amount': 42} != {'customer_display_name': 'Ada', 'amount': 42}\n- {'amount': 42, 'customer_name': 'Ada'}\n+ {'amount': 42, 'customer_display_name': 'Ada'}\n?                          ++++++++\n\n\n======================================================================\nFAIL: test_unicode (test_shared_migration.SharedHelperMigrationTests.test_unicode)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_shared_migration.py\", line 20, in test_unicode\n    def test_unicode(self): self.check_invoice('Customer \\u2713', 1250)\n                            ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/tests/test_shared_migration.py\", line 15, in check_invoice\n    self.assertEqual(create_invoice(name, amount), {'id': 'inv-42'})\n                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 6, in create_invoice\n    response = client.post(\"/invoices\", json=build_payload(name, amount))\n  File \"<string>\", line 3, in post\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1176, in __call__\n    return self._mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1180, in _mock_call\n    return self._execute_mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1247, in _execute_mock_call\n    result = effect(*args, **kwargs)\n  File \"/tests/test_shared_migration.py\", line 12, in new_api\n    self.assertEqual(json, {'customer_display_name': name, 'amount': amount})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'customer_name': 'Customer \u2713', 'amount': 1250} != {'customer_display_name': 'Customer \u2713', 'amount': 1250}\n- {'amount': 1250, 'customer_name': 'Customer \u2713'}\n+ {'amount': 1250, 'customer_display_name': 'Customer \u2713'}\n?                            ++++++++\n\n\n======================================================================\nFAIL: test_zero (test_shared_migration.SharedHelperMigrationTests.test_zero)\n----------------------------------------------------------------------\nTraceback (most recent call last):\n  File \"/tests/test_shared_migration.py\", line 21, in test_zero\n    def test_zero(self): self.check_invoice('Zero amount', 0)\n                         ~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^\n  File \"/tests/test_shared_migration.py\", line 15, in check_invoice\n    self.assertEqual(create_invoice(name, amount), {'id': 'inv-42'})\n                     ~~~~~~~~~~~~~~^^^^^^^^^^^^^^\n  File \"/source/client.py\", line 6, in create_invoice\n    response = client.post(\"/invoices\", json=build_payload(name, amount))\n  File \"<string>\", line 3, in post\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1176, in __call__\n    return self._mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1180, in _mock_call\n    return self._execute_mock_call(*args, **kwargs)\n           ~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^\n  File \"/usr/lib/python3.14/unittest/mock.py\", line 1247, in _execute_mock_call\n    result = effect(*args, **kwargs)\n  File \"/tests/test_shared_migration.py\", line 12, in new_api\n    self.assertEqual(json, {'customer_display_name': name, 'amount': amount})\n    ~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: {'customer_name': 'Zero amount', 'amount': 0} != {'customer_display_name': 'Zero amount', 'amount': 0}\n- {'amount': 0, 'customer_name': 'Zero amount'}\n+ {'amount': 0, 'customer_display_name': 'Zero amount'}\n?                         ++++++++\n\n\n----------------------------------------------------------------------\nRan 4 tests in 2.291s\n\nFAILED (failures=3)\n",
+              "executed_source_files": [
+                "client.py",
+                "payloads.py"
+              ],
+              "label": "Original \u00b7 supplied checks"
+            },
+            {
+              "status": "passed",
+              "tests": 4,
+              "passed": 4,
+              "failed": 0,
+              "skipped": 0,
+              "log": "test_values (test_existing_client.PayloadTests.test_values) ... ok\ntest_standard (test_shared_migration.SharedHelperMigrationTests.test_standard) ... ok\ntest_unicode (test_shared_migration.SharedHelperMigrationTests.test_unicode) ... ok\ntest_zero (test_shared_migration.SharedHelperMigrationTests.test_zero) ... ok\n\n----------------------------------------------------------------------\nRan 4 tests in 2.128s\n\nOK\n",
+              "executed_source_files": [
+                "client.py",
+                "payloads.py"
+              ],
+              "label": "Candidate \u00b7 same supplied checks"
+            }
+          ],
+          "regression_demonstrated": true,
+          "source_observation": {
+            "changed_files": [
+              "client.py"
+            ],
+            "executed_files": [
+              "client.py",
+              "payloads.py"
+            ],
+            "all_changed_files_observed": true,
+            "scope": "File-level execution observation only; not branch coverage or a tamper-proof oracle."
+          },
+          "reason": "Candidate checks passed and every changed file was observed executing.",
+          "scope": "These results cover supplied offline unittest checks in qualified Linux isolation. Coverage and assertions are supplied by the operator; this is not proof of production correctness.",
+          "limitations": [
+            "No sockets, subprocesses or threads.",
+            "No packages beyond standard library and bundled HTTPX.",
+            "Per-process resource limits; no cgroup aggregate accounting.",
+            "Tests and application share a Python process; results are not a tamper-proof oracle against malicious test evasion."
+          ]
+        },
+        "approval": {
+          "candidate_hash": "e9acf201bb378ca2b8a9b5968b7aa27dba299c1e5e2a6a74c5bfea21309b0fd3",
+          "at": "2026-12-12T16:45:51.039564+00:00",
+          "scope": "This exact candidate for verification; no repository apply or merge.",
+          "actor": "Local operator (not authenticated identity)",
+          "semantic_mapping_hash": null,
+          "verification_plan_hash": "16d599c15e2947fa8cc9760651811387086df1229b1bdee8d27fb3fde06310b3"
+        }
+      }
+    ],
+    "review_feedback": [],
+    "generation_failures": [],
+    "state_binding_version": 2,
+    "semantic_mapping": null,
+    "semantic_mapping_history": [],
+    "semantic_mapping_preview": null,
+    "file_states": [
+      {
+        "path": "client.py",
+        "state": "TESTS_PASSED_SUPPLIED_ISOLATED_CHECKS"
+      },
+      {
+        "path": "payloads.py",
+        "state": "UNCHANGED"
+      }
+    ],
+    "trace_head": "9e9e726defb021439b793ba33acea4dddd2a8a97d9214f76bbbcd138d943f329",
+    "review_state_hash": "7ba129da25a9b2e9199aacae04e5c42330b5612e84020a9d247c02a41332b69d",
+    "updated_at": "2026-12-12T16:45:58.227519+00:00",
+    "verification_hash": "d9dcd48078ab7b3c77d56d3e9c2a8b7b630d81d8ca886f9de0d804262f44d13a",
+    "verification_plan": {
+      "profile": "linux-bwrap-offline-unittest/1",
+      "framework": "unittest",
+      "files": [
+        {
+          "path": "test_existing_client.py",
+          "content": "import unittest\nfrom payloads import build_payload\n\nclass PayloadTests(unittest.TestCase):\n    def test_values(self):\n        payload = build_payload(\"Ada\", 42)\n        self.assertEqual(payload[\"amount\"], 42)\n        self.assertIn(\"Ada\", payload.values())\n        self.assertEqual(len(payload), 2)\n"
+        },
+        {
+          "path": "test_shared_migration.py",
+          "content": "import unittest\nfrom unittest.mock import patch\nimport httpx\nfrom client import create_invoice\nfrom payloads import build_payload, unrelated_metadata\n\nclass SharedHelperMigrationTests(unittest.TestCase):\n    def check_invoice(self, name, amount):\n        def new_api(client, url, *, json):\n            self.assertEqual(str(client.base_url), 'http://127.0.0.1:8765')\n            self.assertEqual(url, '/invoices')\n            self.assertEqual(json, {'customer_display_name': name, 'amount': amount})\n            return httpx.Response(201, json={'id': 'inv-42'}, request=httpx.Request('POST', str(client.base_url) + url))\n        with patch.object(httpx.Client, 'post', autospec=True, side_effect=new_api) as request:\n            self.assertEqual(create_invoice(name, amount), {'id': 'inv-42'})\n        request.assert_called_once()\n        self.assertEqual(build_payload(name, amount), {'customer_name': name, 'amount': amount})\n        self.assertEqual(unrelated_metadata(), {'customer_name': 'internal label'})\n    def test_standard(self): self.check_invoice('Ada', 42)\n    def test_unicode(self): self.check_invoice('Customer \\u2713', 1250)\n    def test_zero(self): self.check_invoice('Zero amount', 0)\n"
+        }
+      ],
+      "timeout_seconds": 15,
+      "network": "No sockets; use unittest.mock / HTTPX MockTransport.",
+      "dependencies": "Python standard library and bundled HTTPX only; no installation.",
+      "scope": "Original and candidate against the same maintained tests. Test expectations define coverage."
+    },
+    "verification_plan_hash": "16d599c15e2947fa8cc9760651811387086df1229b1bdee8d27fb3fde06310b3",
+    "verification_plan_history": [
+      {
+        "at": "2026-12-12T16:45:50.996130+00:00",
+        "plan_hash": "16d599c15e2947fa8cc9760651811387086df1229b1bdee8d27fb3fde06310b3"
+      }
+    ]
+  },
+  "integrity_sha256": "4178c2c5d71de17d14d506d96ed7c6f1422d6ae8aaf569d198261e6a60cf5777",
+  "integrity_scope": "Corruption detection only; this is not an authenticated signature."
+}

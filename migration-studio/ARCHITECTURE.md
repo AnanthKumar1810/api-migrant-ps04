@@ -1,4 +1,4 @@
-# Migration Studio 1.5 — shipped system architecture
+# Migration Studio 1.6 — shipped system architecture
 
 This is the authoritative architecture of the local browser application in `migration-studio/`. The separate root `src/api_migration/` CLI and phase documents describe earlier implementations. They do not establish the behavior or qualification of this app.
 
@@ -60,4 +60,12 @@ The worker mounts source/tests/harness/vendor read-only, hides host homes and Wi
 
 ## Evidence and links
 
-See [security](SECURITY.md), [current support](SUPPORT.md), [run guide](README.md) and [qualification](QUALIFICATION.html). Version 1.5 evidence is under `evidence/v1-5-*`. Synthetic regression results do not establish production migration accuracy or live-provider availability. Model unit checks use mocked providers unless separately stated.
+See [security](SECURITY.md), [current support](SUPPORT.md), [run guide](README.md) and [qualification](QUALIFICATION.html). Current interface evidence is under `evidence/v1-6-*`; the earlier complete engine qualification remains under `evidence/v1-5-*` in the repository. Synthetic regression results do not establish production migration accuracy or live-provider availability. Model unit checks use mocked providers unless separately stated.
+
+## Interface structure (1.6)
+
+The vanilla browser UI uses a navy navigation shell, a restrained teal action color and shared spacing/type/control tokens in styles.css. Your own project is the primary entry; synthetic examples are a collapsed secondary choice. Contract and source editors use progressive disclosure, while file state and the next action remain visible. Navigation locks depend on actual saved state, not the selected page; completion markers reflect recorded decisions rather than guessed progress.
+
+Maintained test previews, plan identity, advanced JSON and execution are separated. Registered fixture checks, custom isolated tests and JSON-only examples retain separate consent and verdicts. The workspace guide uses a native dialog. Search filters saved migration names locally. Form controls are disabled during requests; validation opens the relevant editor and restores focus after unlocking. Disclosure state is retained across same-view rerenders. Draft inputs and test content remain in browser memory until explicitly saved; no automatic repository apply or provider transmission is added.
+
+DOM interaction checks use development-only jsdom against the actual local API and WSL worker. They are not visual CSS/layout, native file-picker or screen-reader qualification. Node/jsdom are not runtime dependencies of the app.

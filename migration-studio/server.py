@@ -366,7 +366,7 @@ class Workflow:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = 'MigrationStudio/1.5'
+    server_version = 'MigrationStudio/1.6'
 
     def log_message(self, fmt, *args):
         pass
@@ -401,7 +401,7 @@ class Handler(BaseHTTPRequestHandler):
                 if route == '/api/status':
                     recent = sorted(workflow.runs.values(), key=lambda r: r['updated_at'], reverse=True)
                     runs = [{'id': r['id'], 'name': r['name'], 'stage': r['stage'], 'updated_at': r['updated_at']} for r in recent]
-                    return self.reply({'version': '1.5.0', 'csrf_token': workflow.token, 'model': model.status(), 'execution': {'sample_only': False, 'custom_offline_unittest': True, 'qualification_required': True, 'data_only_response_checks': True}, 'runs': runs})
+                    return self.reply({'version': '1.6.0', 'csrf_token': workflow.token, 'model': model.status(), 'execution': {'sample_only': False, 'custom_offline_unittest': True, 'qualification_required': True, 'data_only_response_checks': True}, 'runs': runs})
                 if route == '/api/shared-helper-example':
                     return self.reply(json.loads((ROOT / 'fixtures' / 'shared-helper-project.json').read_text(encoding='utf-8')))
                 if route == '/api/custom-example':

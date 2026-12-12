@@ -1,0 +1,23 @@
+[
+  {
+    "archive": "API_Migration_Agent_1_6_Windows.zip",
+    "distribution": "Windows",
+    "manifest_hashes": "passed",
+    "private_state_excluded": true,
+    "request_workflow": "4/4 -> 0/4 -> 4/4",
+    "response_workflow": "6/6 -> 0/6 -> 6/6",
+    "registered_junit": "passed",
+    "custom_isolated_workflow": "original 0/3; candidate 3/3; real boundary qualified",
+    "shared_helper_workflow": "original 1/4; candidate 4/4; shared definition unchanged",
+    "custom_source_execution_without_plan": "refused",
+    "custom_response_examples": "passed_without_code_execution",
+    "bundled_runtime_startup": "passed",
+    "provider_credentials_required": false
+  },
+  {
+    "archive": "API_Migration_Agent_1_6_Source.zip",
+    "distribution": "Source",
+    "manifest_hashes": "passed",
+    "private_state_excluded": true
+  }
+]

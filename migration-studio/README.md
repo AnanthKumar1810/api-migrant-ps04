@@ -1,4 +1,4 @@
-# API Migration Agent / Migration Studio 1.5
+# API Migration Agent / Migration Studio 1.6
 
 Review supported API migrations, approve an exact patch, and verify custom Python projects using supplied offline unittest files in qualified Linux isolation.
 
@@ -10,13 +10,13 @@ Analysis, patch review, JSON-only examples and registered demos do not require L
 
 ## Complete custom migration walkthrough
 
-1. Choose **Load custom project + maintained tests**, then **Analyze inputs**. This is a synthetic custom billing application, distinct from the registered sample; you can replace it with your Python files and contracts.
+1. Choose **Try a guided example → Custom project checks**, then **Analyze changes**. This is a synthetic custom billing application, distinct from the registered sample; you can replace it with your Python files and contracts.
 2. Explicitly map `/total` to `/billing/amount_cents`, select integer minor units divided by 100, describe the legacy float contract, confirm and save.
 3. Prepare the response patch and inspect the exact diff and unchanged downstream service.
 4. Review the separately loaded `test_billing.py` plan. With your own project, upload `test_*.py` files or paste the plan JSON. Confirm and **Save reviewed test plan**.
 5. Press **Check Linux isolation**. Review its 22 boundary checks. Review and **Approve exact patch**; approval includes the test plan identity.
-6. Confirm custom execution and press **Run isolated custom checks**. Each run requalifies the boundary; the original and candidate run in separate fresh environments. The included example produces original **0/3**, candidate **3/3**, restoring numeric values, float type and downstream formatted output against independently supplied new API responses.
-7. Inspect logs, qualification and scope. Download the patch, review JSON and activity trace in **Handoff**. Source repositories are never overwritten.
+6. Confirm custom execution and press **Run isolated checks**. Each run requalifies the boundary; the original and candidate run in separate fresh environments. The included example produces original **0/3**, candidate **3/3**, restoring numeric values, float type and downstream formatted output against independently supplied new API responses.
+7. Inspect logs, qualification and scope. Download the patch, review JSON and activity trace in **Export**. Source repositories are never overwritten.
 
 ## Supported custom test mode
 
@@ -29,7 +29,7 @@ Analysis, patch review, JSON-only examples and registered demos do not require L
 
 ## Verification evidence
 
-`python tests_isolation.py` requires real qualified Linux isolation. The eight existing suites and this new suite are exercised by release qualification (see current qualification for test totals). See [QUALIFICATION.html](QUALIFICATION.html), [ISOLATED_VERIFICATION.html](ISOLATED_VERIFICATION.html), and `evidence/v1-5-*`. Live optional model providers are not part of these deterministic checks.
+`python tests_isolation.py` requires real qualified Linux isolation. The eight existing suites and this new suite are exercised by qualification; see the current report for the exact suites rerun in this release. See [QUALIFICATION.html](QUALIFICATION.html), [ISOLATED_VERIFICATION.html](ISOLATED_VERIFICATION.html), and `evidence/v1-5-*`. Live optional model providers are not part of these deterministic checks.
 
 The earlier registered HTTP fixture demos and data-only response mapping checks remain available and keep distinct verdicts. Older 1.3 semantic-mapping and architecture documents describe historical scope; the current custom execution path is documented here.
 
@@ -37,6 +37,14 @@ Custom checks must observe execution in every changed application file. This is 
 
 ## Shared payload helper walkthrough (1.5)
 
-Choose **Load shared helper migration + tests**, analyze, select and confirm the customer_name → customer_display_name mapping, then prepare the patch. Inspect the call-site expansion in client.py: payloads.py and its unrelated callers are unchanged. Save the separately loaded test plan (the existing test plus three new behavior assertions), check Linux isolation, approve the exact patch/plan and separately run custom isolated checks. Expected comparison: original 1/4, candidate 4/4. The preserved original helper test passes in both; new tests assert the new API key, preserved values/response, and unchanged shared helper/metadata behavior.
+Choose **Shared payload helper** under **Try a guided example**, analyze, select and confirm the customer_name → customer_display_name mapping, then prepare the patch. Inspect the call-site expansion in client.py: payloads.py and its unrelated callers are unchanged. Save the separately loaded test plan (the existing test plus three new behavior assertions), check Linux isolation, approve the exact patch/plan and separately run custom isolated checks. Expected comparison: original 1/4, candidate 4/4. The preserved original helper test passes in both; new tests assert the new API key, preserved values/response, and unchanged shared helper/metadata behavior.
 
 This fixture comes from existing examples/request-rename-repo and is synthetic. No customer-repository coverage is claimed. See [authoritative architecture](ARCHITECTURE.md), [security](SECURITY.md) and [support matrix](SUPPORT.md). Historical phase docs describe the separate CLI or earlier app releases.
+
+## Product interface (1.6)
+
+The starting page is organized into Project details, API contracts and Application source. Select your files or expand the contract/source editors to paste content; the action bar shows what is still missing. Examples are optional under Try a guided example. Complete Changes → Review → Verification → Export; locked steps cannot be skipped before their required saved state exists.
+
+The sidebar includes saved-migration search. The Workspace guide opens without leaving your task. Maintained tests appear as individually reviewable files; raw test-plan JSON, timeout and identities are under advanced disclosures. Verification modes remain clearly separated and every execution still requires fresh consent. Export provides patch, review JSON and activity downloads.
+
+Current qualification: 12 DOM interaction scenarios using real HTTP/WSL, plus 47 relevant backend regression tests. Browser visual inspection, native file-picker dialogs and screen-reader behavior were not qualified in this chat. See [the interface report](QUALIFICATION.html) and [development UI checks](ui-tests/README.md).

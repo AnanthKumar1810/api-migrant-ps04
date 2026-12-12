@@ -1,4 +1,4 @@
-# Current support — Migration Studio 1.5
+# Current support — Migration Studio 1.6
 
 | Capability | Supported boundary |
 | --- | --- |

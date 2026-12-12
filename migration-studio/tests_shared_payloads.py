@@ -109,7 +109,7 @@ class SharedWorkflowTests(unittest.TestCase):
         self.assertEqual(original['payloads.py'], candidate['payloads.py'])
         exported = self.ok(prefix + '/export')
         self.assertEqual(exported['verification_status'], 'passed_supplied_isolated_checks')
-        (ROOT / 'evidence/v1-5-shared-helper-review.json').write_text(json.dumps(exported, indent=2), encoding='utf-8')
+        (ROOT / 'evidence/v1-6-shared-helper-review.json').write_text(json.dumps(exported, indent=2), encoding='utf-8')
         self.stop_server(); self.start_server()
         self.assertEqual(self.ok(prefix)['verification'], run['verification'])
         changed = copy.deepcopy(example['plan']); changed['files'][0]['content'] += '\n# revised tests\n'

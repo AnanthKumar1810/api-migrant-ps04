@@ -6,19 +6,47 @@
   const clone = value => JSON.parse(JSON.stringify(value));
   const steps = ['inputs','impact','review','verify','handoff'];
   const headings = {
-    inputs:['Start with the right context','Understand the impact of a contract change before changing your code.'],
-    impact:['Understand what changed','Review the contract evidence and likely affected Python code.'],
-    review:['Review the exact patch','See the change, its reason and the checks performed before approving it.'],
-    verify:['Check the behavior','Review maintained tests, run them in isolation and inspect their coverage.'],
-    handoff:['Take the evidence into review','Download the patch and an honest record of its scope and verification.']
+    inputs:['Create a migration','Add the current API contract, its replacement, and the Python code that uses it.'],
+    impact:['Review API changes','Understand the impact, inspect the evidence, and confirm the intended mapping.'],
+    review:['Review and approve','Inspect the exact change and maintained tests before making your decision.'],
+    verify:['Verify the migration','Run the approved checks and compare the original and proposed behavior.'],
+    handoff:['Export for code review','Take the patch, decisions and verification evidence into your normal review process.']
   };
   let status = {}, run = null, step = 'inputs', selectedFinding = null, pending = false;
-  let draft = {name:'My API migration',old_spec:{},new_spec:{},files:[{path:'client.py',content:''}]};
-  let oldText = '{}', newText = '{}';
-  let dirty = false;
+  let draft = {name:'My API migration',old_spec:{},new_spec:{},files:[]};
+  let oldText = '{}', newText = '{}', contractNames = {old:null,new:null};
+  let dirty = false, fieldToFocus = null, pendingFocus = null;
   let parkedDraft = null;
   let semanticDraft = null, examplesDraft = null, customDraft = null, isolationStatus = null;
 
+  const iconPaths = {"branch": "<path d=\"M6 3v12a4 4 0 0 0 4 4h3M6 8h8a4 4 0 0 0 4-4V3\"/><circle cx=\"6\" cy=\"3\" r=\"2\"/><circle cx=\"18\" cy=\"3\" r=\"2\"/><circle cx=\"16\" cy=\"19\" r=\"2\"/>", "file": "<path d=\"M14 2H5v20h14V7zM14 2v6h5M8 12h8M8 16h6\"/>", "code": "<path d=\"m8 6-6 6 6 6m8-12 6 6-6 6m-3-16-2 20\"/>", "shield": "<path d=\"m12 2 9 4v6c0 5-9 10-9 10S3 17 3 12V6zM8 12l3 3 5-6\"/>", "folder": "<path d=\"M3 6h7l2 3h9v11H3zM3 9V4h7l2 2h8v3\"/>", "help": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M9 9a3 3 0 0 1 6 0c0 2-3 2-3 5m0 3h.01\"/>", "plus": "<path d=\"M12 5v14M5 12h14\"/>", "refresh": "<path d=\"M20 8a8 8 0 1 0 0 8M20 3v5h-5\"/>", "arrow": "<path d=\"M4 12h16m-6-6 6 6-6 6\"/>", "download": "<path d=\"M12 3v12m-5-5 5 5 5-5M4 16v5h16v-5\"/>", "clock": "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"M12 6v6l4 2\"/>"};
+  function icon(name) { return `<svg class="icon" viewBox="0 0 24 24" aria-hidden="true">${iconPaths[name] || iconPaths.file}</svg>`; }
+  function focusField(id) {
+    const element = $('#'+id); if (!element) return;
+    for (let parent = element.parentElement; parent; parent = parent.parentElement) if (parent.tagName === 'DETAILS') parent.open = true;
+    if (pending) { pendingFocus = id; return; }
+    element.focus();
+  }
+  function navigationState() {
+    const done = {inputs:Boolean(run),impact:Boolean(run?.candidate),review:Boolean(run?.approved),verify:Boolean(run?.verification),handoff:false};
+    document.querySelectorAll('#steps [data-step]').forEach(button => {
+      const key = button.dataset.step;
+      const locked = key !== 'inputs' && (!run || ['review','verify','handoff'].includes(key) && !run.candidate);
+      button.disabled = pending || locked;
+      button.classList.toggle('complete',done[key] && key !== step);
+      button.title = locked ? (run ? 'Prepare a candidate patch to unlock this step.' : 'Analyze project files to unlock this step.') : '';
+      const marker = button.querySelector('.nav-lock'); if (marker) marker.textContent = locked ? '—' : done[key] && key !== step ? '✓' : '';
+    });
+    $('#step-label').textContent = `Step ${steps.indexOf(step)+1} of ${steps.length}`;
+    $('#step-progress').value = steps.indexOf(step)+1;
+    $('#page-eyebrow').textContent = {inputs:'PROJECT WORKSPACE',impact:'CHANGE ANALYSIS',review:'REVIEW & APPROVAL',verify:'BEHAVIOR VERIFICATION',handoff:'REVIEW PACKAGE'}[step];
+  }
+  function freezeControls(value) {
+    document.querySelectorAll('#view button,#view input,#view select,#view textarea,#steps button,#new-migration,#refresh-history,#history button,#history-search').forEach(element => {
+      if (value) { if (!('busyDisabled' in element.dataset)) element.dataset.busyDisabled = String(element.disabled); element.disabled = true; }
+      else if ('busyDisabled' in element.dataset) { element.disabled = element.dataset.busyDisabled === 'true'; delete element.dataset.busyDisabled; }
+    });
+  }
   function say(text) { $('#notice').textContent = text; $('#notice').hidden = !text; }
   function fail(error) {
     const box = $('#error'); box.textContent = error.message || String(error); box.hidden = false;
@@ -28,21 +56,23 @@
     } else if (error.httpStatus === 403 || /server could not be reached/i.test(error.message || '')) {
       const button = document.createElement('button'); button.className = 'secondary'; button.dataset.action = 'refresh-config'; button.textContent = 'Reconnect to local server'; box.append(button);
     }
-    box.focus();
+    fieldToFocus = error.fieldId || (/^old_spec:/.test(error.message || '') ? 'old-spec' : /^new_spec:/.test(error.message || '') ? 'new-spec' : null);
+    if (!fieldToFocus) box.focus();
   }
-  function clearError() { $('#error').hidden = true; $('#error').textContent = ''; }
+  function clearError() { $('#error').hidden = true; $('#error').textContent = ''; document.querySelectorAll('#view [aria-invalid]').forEach(el=>{el.removeAttribute('aria-invalid');el.removeAttribute('aria-describedby');}); }
   function setBusy(value, text='Working…') {
     pending = value; $('#busy').hidden = !value; $('#busy-label').textContent = text;
-    document.querySelectorAll('#view button, #steps button, #new-migration, #refresh-history').forEach(button => button.disabled = value);
-    if (!value) updateButtons();
+    $('#view').setAttribute('aria-busy',String(value)); freezeControls(value);
+    if (!value) { updateButtons(); if (fieldToFocus) { const field = $('#'+fieldToFocus); if (field) { field.setAttribute('aria-invalid','true'); field.setAttribute('aria-describedby','error'); focusField(fieldToFocus); } fieldToFocus = null; } else if (pendingFocus) focusField(pendingFocus); pendingFocus = null; }
   }
   async function api(url, body) {
     const options = {credentials:'same-origin',headers:{}};
     if (body !== undefined) { options.method = 'POST'; options.headers['Content-Type'] = 'application/json'; options.headers['X-CSRF-Token'] = status.csrf_token || ''; options.body = JSON.stringify(body); }
     let response;
-    try { response = await fetch(url, options); } catch (_) { throw new Error('The local server could not be reached. Check that its window is still running, then retry. Your displayed inputs are preserved.'); }
+    try { response = await fetch(url, options); }
+    catch (_) { $('#connection-status').innerHTML = '<span class="dot offline"></span>Disconnected'; throw new Error('The local server could not be reached. Keep the app window open, then reconnect. Your displayed inputs are preserved.'); }
     let data;
-    try { data = await response.json(); } catch (_) { throw new Error('The server returned an unreadable response. The action was not confirmed. Refresh this migration before retrying.'); }
+    try { data = await response.json(); } catch (_) { throw new Error('The server returned an unreadable response. The action was not confirmed. Reload this migration before retrying.'); }
     if (!response.ok) { const error = new Error(data.detail || data.error || `Request failed (${response.status}).`); error.httpStatus = response.status; error.reloadRequired = data.reload_required; throw error; }
     return data;
   }
@@ -52,6 +82,7 @@
     try { await task(); } catch (error) { fail(error); }
     finally { setBusy(false); }
   }
+
   function badge(value) {
     const label = typeof value === 'boolean' ? (value ? 'Passed' : 'Failed') : String(value || 'not_run');
     const normalized = label.toLowerCase();
@@ -80,6 +111,17 @@
     if (dataCheck) dataCheck.disabled = pending || !$('#examples-confirm')?.checked || !$('#response-examples')?.value.trim();
     const verify = $('#run-verification');
     if (verify) verify.disabled = pending || !run?.approved || run?.verification_supported === false || !$('#execution-confirm')?.checked;
+    if ($('#analyze')) {
+      const sourceCount = [...document.querySelectorAll('[data-source-content]')].filter(el=>el.value.trim()).length;
+      const contracts = [$('#old-spec')?.value,$('#new-spec')?.value].filter(text=>text?.trim() && text.trim() !== '{}').length;
+      const ready = Boolean($('#migration-name')?.value.trim() && sourceCount && contracts === 2);
+      $('#analyze').disabled = pending || !ready;
+      $('#input-readiness').textContent = ready ? 'Ready to analyze' : 'Add your contracts and source to continue';
+      $('#input-counts').textContent = `${contracts} of 2 contracts · ${sourceCount} source file${sourceCount === 1 ? '' : 's'}`;
+      for (const side of ['old','new']) { const text = $('#'+side+'-spec').value; const el = $('#'+side+'-status'); if (el) el.textContent = text.trim() && text.trim() !== '{}' ? (contractNames[side] || 'JSON loaded')+' · '+(new TextEncoder().encode(text).length/1024).toFixed(1)+' KB' : 'No contract added'; }
+    }
+    navigationState();
+
   }
   function renderContext() {
     const el = $('#run-context'); el.hidden = !run;
@@ -89,18 +131,22 @@
   }
   function renderHistory() {
     const history = status.runs || [];
-    $('#history').innerHTML = history.length ? history.slice(0,10).map(item => `<button data-action="open-run" data-id="${esc(item.id)}"><strong>${esc(item.name || item.input?.name || item.id)}</strong><small>${esc((item.stage || item.status || 'saved').replace(/_/g,' '))}</small></button>`).join('') : '<p>No saved migrations yet.</p>';
+    const query = ($('#history-search')?.value || '').trim().toLowerCase();
+    const matches = history.filter(item=>(item.name || '').toLowerCase().includes(query));
+    $('#history-count').textContent = history.length ? `${history.length} saved migration${history.length === 1 ? '' : 's'}` : 'Saved in this workspace';
+    $('#history').innerHTML = matches.length ? matches.slice(0,8).map(item=>`<button class="${run?.id === item.id ? 'selected' : ''}" data-action="open-run" data-id="${esc(item.id)}"><strong>${esc(item.name || item.id)}</strong><small>${esc((item.stage || 'saved').replace(/_/g,' '))} · ${esc(new Date(item.updated_at).toLocaleDateString(undefined,{month:'short',day:'numeric'}))}</small></button>`).join('') : `<p>${query ? 'No matching migrations. Try a different name.' : 'Your saved migrations will appear here.'}</p>`;
   }
   async function refreshStatus() {
     status = await api('/api/status');
     $('#version').textContent = `v${status.version || '1.0'}`;
-    $('#mode-label').textContent = status.model?.configured ? 'AI option available · local review' : 'Deterministic mode · local review';
-    const provider = $('#provider-help');
-    if (provider) provider.textContent = status.model?.configured
-      ? `${status.model.provider || 'Selected provider'} is configured for ${status.model.model || 'the selected model'}. Configuration is not a successful connectivity check. If a request fails, check the provider account/key on the server and restart it; return to Impact to retry or prepare a deterministic proposal. No fallback is silently substituted.`
-      : 'AI assistance is optional. Start with deterministic generation. To enable AI, the operator configures MIGRATION_PROVIDER (gemini or openai), the matching GEMINI_API_KEY or OPENAI_API_KEY, and optionally MIGRATION_MODEL in the server environment before starting it. Never paste credentials into a source file, specification, evidence export or this browser.';
+    $('#connection-status').innerHTML = '<span class="dot"></span>Local server connected';
+    $('#mode-label').textContent = status.model?.configured ? 'AI assistance available' : 'Rules-based proposals';
+    $('#provider-help').textContent = status.model?.configured
+      ? `${status.model.provider || 'Selected provider'} is configured for ${status.model.model || 'the selected model'}. Configuration does not establish successful connectivity. Source is sent only after you select AI assistance and confirm the provider disclosure during proposal preparation.`
+      : 'AI assistance is optional. Rules-based proposals work without an account. To enable AI, configure MIGRATION_PROVIDER (gemini or openai), its API key, and optionally MIGRATION_MODEL in the server environment before startup. Never paste keys into project files or this browser.';
     renderHistory();
   }
+
   function parkEditedInputs() {
     if (!dirty) return;
     syncInputs(); parkedDraft = {input:clone(draft),oldText,newText};
@@ -112,13 +158,30 @@
     step = target; clearError(); render();
     if (announce) { $('#page-title').setAttribute('tabindex','-1'); $('#page-title').focus(); }
   }
-  function loadDraft(input) { draft = clone(input); oldText = pretty(draft.old_spec); newText = pretty(draft.new_spec); dirty = false; }
+  function loadDraft(input) { contractNames = {old:null,new:null}; draft = clone(input); oldText = pretty(draft.old_spec); newText = pretty(draft.new_spec); dirty = false; }
   function sourcesHTML() {
-    return draft.files.map((file,index) => `<div class="source-editor"><div class="source-head"><label class="field full"><span>Relative file path</span><input type="text" data-source-path="${index}" value="${esc(file.path)}" aria-label="Source file ${index+1} relative path"></label><button type="button" class="quiet danger" data-action="remove-file" data-index="${index}">Remove</button></div><label class="field"><span>Python source</span><textarea data-source-content="${index}" spellcheck="false" aria-label="${esc(file.path || 'Python source')}">${esc(file.content)}</textarea></label></div>`).join('');
+    if (!draft.files.length) return `<div class="source-empty">${icon('folder')}<strong>No source files added</strong><p>Choose the Python client and the local modules it imports.</p><span class="tiny">Up to 30 .py files · 256 KB combined</span></div>`;
+    return draft.files.map((file,index)=>`<details class="source-editor" id="source-editor-${index}" ${!file.content.trim() ? 'open' : ''}><summary>${icon('code')}<code>${esc(file.path || 'Untitled source')}</code><span class="source-lines">${file.content.split('\n').length} lines</span></summary><div class="editor-body"><div class="source-head"><label class="field"><span>Relative file path</span><input type="text" data-source-path="${index}" value="${esc(file.path)}" aria-label="Source file ${index+1} relative path"></label><button type="button" class="quiet danger" data-action="remove-file" data-index="${index}">Remove file</button></div><label class="field"><span>Python source</span><textarea data-source-content="${index}" spellcheck="false" aria-label="${esc(file.path || 'Python source')}">${esc(file.content)}</textarea></label></div></details>`).join('');
+  }
+  function contractCard(side,title,description,text) {
+    const loaded = text.trim() && text.trim() !== '{}';
+    return `<div class="contract-card"><div class="contract-title"><h3>${title}</h3><span class="badge">${side === 'old' ? 'Current' : 'Target'}</span></div><p>${description}</p><label class="field" for="${side}-file"><span>OpenAPI contract · JSON</span><input type="file" id="${side}-file" accept=".json,application/json" aria-label="Load ${side} OpenAPI JSON file"></label><div class="file-status" id="${side}-status">${icon('file')}${loaded ? 'JSON loaded · '+(new TextEncoder().encode(text).length/1024).toFixed(1)+' KB' : 'No contract added'}</div><details class="editor-toggle" id="${side}-json-editor"><summary>View or paste contract JSON</summary><label class="field" for="${side}-spec"><span>${title} JSON</span><textarea id="${side}-spec" spellcheck="false">${esc(text)}</textarea></label></details></div>`;
   }
   function inputView() {
-    return `<div class="columns"><div><section class="card"><div class="card-header"><div><div class="section-label">01 / DEFINE YOUR TASK</div><h2>Choose a migration</h2><p>Start with a complete runnable sample, or provide your own contracts and Python files for read-only analysis and candidate review.</p></div></div><button class="primary" data-action="sample">Load registered sample</button><button class="secondary" data-action="response-sample">Load response migration sample</button><button class="secondary" data-action="custom-example">Load custom project + maintained tests</button><button class="secondary" data-action="shared-helper-example">Load shared helper migration + tests</button><details class="detail"><summary>Explore additional migration cases</summary><label class="field"><span>Review-only example</span><select id="example-id"><option value="local-json-alias">Local payload alias · patch review</option><option value="unique-endpoint-method-transport">GET query → POST JSON · patch review</option><option value="nested-response-and-unit-change">Nested response / unit change · manual review</option><option value="new-required-field-without-value">New required business value · manual review</option></select></label><button class="secondary" data-action="load-example">Load review example</button><p class="tiny">These synthetic cases can be analyzed and exported. Custom unittest execution requires a reviewed test plan and qualified Linux isolation.</p></details><p class="tiny">Sample: one HTTPX request-body key changes from <code>user_id</code> to <code>customer_id</code>. Verification executes this registered fixture only.</p><label class="field"><span>Migration name</span><input id="migration-name" type="text" maxlength="120" value="${esc(draft.name)}" placeholder="Billing API v1 to v2"></label><div class="two"><label class="field"><span>Old OpenAPI contract · JSON</span><small>The version currently used by your client.</small><input type="file" id="old-file" accept=".json,application/json" aria-label="Load old OpenAPI JSON file"><textarea id="old-spec" spellcheck="false">${esc(oldText)}</textarea></label><label class="field"><span>New OpenAPI contract · JSON</span><small>The version you want to adopt.</small><input type="file" id="new-file" accept=".json,application/json" aria-label="Load new OpenAPI JSON file"><textarea id="new-spec" spellcheck="false">${esc(newText)}</textarea></label></div><h3>Python source files</h3><p>Paste source or load <code>.py</code> files. Source is analyzed, never executed during analysis or patch generation.</p><label class="field"><span>Replace source list with Python files</span><input type="file" id="source-files" multiple accept=".py,text/x-python"></label><div id="source-editors">${sourcesHTML()}</div><button class="secondary" data-action="add-file">＋ Add Python file</button><div class="callout neutral"><strong>Data boundary</strong><p>Inputs are stored by the local server for this workspace. Source is sent to an external model only if you separately select the AI option and confirm it when preparing a candidate.</p></div>${run ? '<p class="source-change">Editing inputs creates a new analysis. Existing approvals and test results remain attached to their original saved run.</p>' : ''}<div class="actions end"><span class="tiny">JSON OpenAPI 3.0 contracts and Python source.</span><button class="primary" id="analyze" data-action="analyze">Analyze inputs →</button></div></section></div><aside class="rail"><section class="card"><div class="section-label">TASK FIT</div><h3>Know the supported scope</h3><ul class="checklist"><li>Compare old and new contract evidence.</li><li>Locate supported direct HTTP calls with literal payloads.</li><li>Review a request-key rename, including a bounded pure shared helper expanded at its HTTP call site.</li><li>Verify either exact registered first-party sample using actual local execution.</li></ul><div class="callout warning"><strong>Custom project verification</strong><p>Custom source can be analyzed and reviewed. Provide maintained unittest files after preparing a patch. Custom code runs only after Linux isolation passes all boundary checks. No custom shell commands are accepted.</p></div><p class="tiny">Other endpoint moves, array/optional response mappings and dynamic wrappers require manual work. Unsupported or unresolved findings stay visible.</p></section></aside></div>`;
+    const examples = [
+      ['sample','Request field rename','Follow a small request-key migration.','file'],
+      ['response-sample','Nested response change','Review field meaning and unit conversion.','branch'],
+      ['custom-example','Custom project checks','Run separate maintained tests in Linux isolation.','shield'],
+      ['shared-helper-example','Shared payload helper','Preserve the helper and update one HTTP payload.','code']
+    ];
+    return `<details class="examples-panel" id="guided-examples"><summary>${icon('help')}Try a guided example<span class="tiny">Four synthetic walkthroughs · optional</span></summary><div class="examples-body"><div class="example-grid">${examples.map(([action,title,description,symbol])=>`<button class="example-choice" data-action="${action}">${icon(symbol)}<span><strong>${title}</strong><small>${description}</small></span></button>`).join('')}</div><details class="detail"><summary>Additional supported and manual-review cases</summary><label class="field" for="example-id"><span>Choose a review example</span><select id="example-id"><option value="local-json-alias">Local payload alias</option><option value="unique-endpoint-method-transport">GET query to POST JSON</option><option value="nested-response-and-unit-change">Nested response and unit change</option><option value="new-required-field-without-value">New required business value</option></select></label><button class="secondary" data-action="load-example">Load review example</button></details></div></details>
+      <div class="columns"><div><section class="card"><div class="section-heading"><span class="step-chip">01</span><div><h2>Project details</h2><p>Give this migration a name you can find again.</p></div></div><label class="field" for="migration-name"><span>Migration name</span><input id="migration-name" type="text" maxlength="100" value="${esc(draft.name)}" placeholder="For example, Billing API v1 to v2" autocomplete="off"></label></section>
+      <section class="card"><div class="section-heading"><span class="step-chip">02</span><div><h2>API contracts</h2><p>Compare the API your code uses with the version you want to adopt.</p></div></div><div class="two">${contractCard('old','Current contract','The version your application uses today.',oldText)}${contractCard('new','Replacement contract','The API version you are migrating to.',newText)}</div><p class="inline-note">${icon('file')}OpenAPI 3.0 JSON · up to 512 KB per contract. Contract content is validated during analysis.</p></section>
+      <section class="card"><div class="section-heading"><span class="step-chip">03</span><div><h2>Application source</h2><p>Add the Python client and relevant local helper modules.</p></div></div><label class="field" for="source-files"><span>Choose Python files</span><input type="file" id="source-files" multiple accept=".py,text/x-python"></label><div id="source-editors">${sourcesHTML()}</div><div class="upload-caption"><span class="tiny">File selection replaces this list.<br>Use relative paths for nested modules.</span><button class="secondary" data-action="add-file">${icon('plus')}Add source manually</button></div><p class="inline-note">${icon('shield')}Analysis reads a local snapshot. Your application code is not executed during analysis or patch preparation.</p>${run ? '<p class="source-change">Analyzing revised inputs creates a new migration with its own review and approval.</p>' : ''}</section>
+      <div class="actionbar"><div><strong id="input-readiness">Add your contracts and source to continue</strong><p class="tiny" id="input-counts"></p></div><button class="primary" id="analyze" data-action="analyze" aria-describedby="input-readiness input-counts">Analyze changes ${icon('arrow')}</button></div></div>
+      <aside class="rail"><section class="card"><div class="section-label">WHAT HAPPENS NEXT</div><h3>A clear path to a reviewed patch</h3><ol class="task-list"><li><span class="number">1</span><span><strong>Understand the changes</strong><small>Review contract differences and affected code.</small></span></li><li><span class="number">2</span><span><strong>Approve the exact patch</strong><small>Confirm its meaning and inspect the proposed edit.</small></span></li><li><span class="number">3</span><span><strong>Verify and export</strong><small>Run reviewed checks and take the evidence into code review.</small></span></li></ol><div class="rail-note"><h3>Your project stays under your control</h3><p>Inputs are saved by this local workspace. Model assistance is optional and requires separate consent before source is sent to a provider.</p></div></section><section class="card"><h3>Before you start</h3><p>Automatic edits cover a bounded set of Python API patterns. Unsupported changes remain visible for manual review.</p><p>Custom test execution requires WSL2 Ubuntu with Python and bubblewrap on Windows.</p><button class="quiet" data-action="open-help">Read the workspace guide ${icon('arrow')}</button></section></aside></div>`;
   }
+
   function usageHTML(usages=[]) {
     if (!usages.length) return '<p class="tiny">No supported direct call site was located for this finding. This does not establish that the application is unaffected.</p>';
     return usages.map(u => `<div class="usage"><strong>${esc(u.path || u.file || 'source')}:${esc(u.line || u.lineno || '?')}</strong>${u.code || u.context || u.snippet ? `<pre>${esc(u.code || u.context || u.snippet)}</pre>` : ''}<p>${esc(u.reason || u.description || 'Candidate usage located by source analysis.')}</p></div>`).join('');
@@ -195,23 +258,25 @@
     const changedFiles = c.files.filter(file => file.content !== originals.get(file.path));
     return `<div class="columns"><div><section class="card"><div class="card-header"><div><div class="section-label">03 / EXACT CANDIDATE</div><h2>Inspect the proposed change</h2><p>Original inputs remain unchanged. This candidate exists separately for your review.</p></div>${badge(run.approved ? 'approved' : 'review_required')}</div><div class="pill-row"><span class="badge">${esc(gen.mode?.replace(/_/g,' ') || 'Deterministic proposal')}</span>${gen.model ? `<span class="badge">${esc(gen.model)}</span>` : ''}</div><div class="file-list">${changedFiles.map(file => `<span>${esc(file.path)}</span>`).join('')}</div>${c.blast_radius ? `<details class="detail"><summary>Changed files, call sites and spec-linked edits</summary><pre>${esc(pretty({blast_radius:c.blast_radius,edits:c.edits}))}</pre></details>` : ''}<span class="badge">Rule matched · semantic review required</span>${semanticReviewHTML(c)}${diffHTML(c.diff)}<h3>Why this edit?</h3><p>${esc(gen.explanation || c.explanation || c.rationale || 'The selected request sends the old key. This candidate changes that key to the replacement you confirmed and preserves its value.')}</p>${f ? evidenceHTML(f) : ''}${remainingHTML()}<details class="detail"><summary>Candidate identity and source binding</summary><pre>${esc(pretty({candidate_hash:c.candidate_hash,source_hash:c.source_hash,finding_id:c.finding_id}))}</pre></details></section>${customHTML()}<section class="card"><h2>Your review decision</h2><label class="field"><span>Review comment (optional)</span><textarea id="review-comment" maxlength="2000" placeholder="Describe what needs attention. Feedback cannot authorize unsupported changes or weaken validation."></textarea></label><button class="secondary" data-action="comment">Save review comment</button><p class="tiny">Saving a comment clears approval and earlier check results until you review again. Rejecting preserves the diff and comment in history.</p>${run.approved ? `<div class="callout success"><strong>This exact candidate is approved.</strong><p>A changed candidate requires a new review. Test execution remains a separate decision.</p></div><div class="actions"><button class="primary" data-step="verify">Continue to verification →</button><a class="quiet" href="${runURL()}/patch">Download patch</a></div>` : `<label class="selection"><input type="checkbox" id="patch-confirm"><span>I reviewed and approve this exact candidate for verification<small>Approval applies to this candidate and any saved maintained test plan. It does not merge or overwrite your repository.</small></span></label><div class="actions"><button class="primary" id="approve-patch" data-action="approve" disabled>Approve exact patch →</button><button class="secondary danger" data-action="reject-patch">Reject patch</button></div>`}</section></div><aside class="rail"><section class="card"><div class="section-label">AT PROPOSAL TIME</div><h3>Candidate preparation checks</h3>${run.verification ? '<div class="callout"><strong>Behavior checks have since run.</strong><p>The check record below describes proposal time. See Verify for current results.</p><button class="quiet" data-step="verify">View current verification →</button></div>' : ''}${checkHTML(c.checks)}<p class="tiny">This historical record describes checks when the candidate was prepared. Static checks do not execute the application or establish production behavior.</p></section></aside></div>`;
   }
-  function customSeed() { return run?.verification_plan ? {files:run.verification_plan.files,timeout_seconds:run.verification_plan.timeout_seconds} : {files:[{path:'test_application.py',content:'import unittest\n\n# Add maintained behavior assertions for your application here.\n'}],timeout_seconds:10}; }
+  function customSeed() { return run?.verification_plan ? {files:run.verification_plan.files,timeout_seconds:run.verification_plan.timeout_seconds} : {files:[],timeout_seconds:10}; }
   function customText() { return customDraft?.run_id === run.id ? customDraft.text : pretty(customSeed()); }
   function customMatchesSaved() { return !customDraft || customDraft.run_id !== run?.id || customDraft.text.trim() === pretty(customSeed()).trim(); }
   function customHTML() {
     const saved = run.verification_plan;
-    return `<section class="card"><div class="section-label">CUSTOM PROJECT / OFFLINE CHECKS</div><h2>Review your maintained tests</h2>
-      <p>Upload separate <code>test_*.py</code> unittest files, or edit the test plan below. The original and candidate run against the same saved tests. Use mocked API responses; this mode blocks sockets, processes and threads.</p>
-      <p class="tiny">Available: Python standard library and bundled HTTPX. No dependency installation or custom commands. Each run has 384 MB memory, 5 CPU seconds, a 2–20 second wall timeout and 32 MB temporary storage. Source and tests are read-only; your repository is not modified.</p>
-      <label class="field"><span>Load maintained unittest files</span><input id="custom-test-files" type="file" accept=".py" multiple></label>
-      <label class="field"><span>Test plan JSON · relative file names, source and timeout_seconds</span><textarea id="custom-tests" spellcheck="false" rows="14">${esc(customText())}</textarea></label>
-      <label class="selection"><input type="checkbox" id="tests-confirm"><span>I reviewed these tests and the offline execution limits<small>Saving clears approval and previous results. Tests are kept separate from generated application changes.</small></span></label>
-      <button id="save-test-plan" class="secondary" data-action="save-test-plan" disabled>Save reviewed test plan</button>
-      ${saved ? `<p>Saved test plan <code>${esc(run.verification_plan_hash)}</code> · ${saved.files.length} file(s) · ${saved.timeout_seconds}s per comparison.</p>` : '<p class="tiny">Save a test plan before approving the patch for custom execution.</p>'}
-      <div class="actions"><button class="secondary" data-action="isolation-doctor">Check Linux isolation</button></div>
-      ${isolationStatus ? `<div class="callout success"><strong>Isolation qualification passed</strong><p>${Object.keys(isolationStatus.checks || {}).length} boundary checks passed. Every execution checks the boundary again.</p><details><summary>Qualification evidence</summary><pre>${esc(pretty(isolationStatus))}</pre></details></div>` : '<p class="tiny">Requires WSL2 Ubuntu on Windows, or Linux x86-64, with Python 3 and bubblewrap. Missing isolation blocks execution and preserves your patch.</p>'}
-      ${saved && run.approved ? `<label class="selection"><input type="checkbox" id="custom-execute-confirm"><span>Run this approved patch and saved tests in qualified Linux isolation<small>No source or credentials are sent to a cloud service. Original and candidate are checked in separate fresh environments.</small></span></label><button class="primary" id="run-custom" data-action="verify-custom" disabled>Run isolated custom checks</button>` : saved ? '<p>Return to Review and approve the patch with this saved test plan before running it.</p>' : ''}</section>`;
+    let preview;
+    try { const value = JSON.parse(customText()); preview = Array.isArray(value.files) ? value.files : []; } catch (_) { preview = null; }
+    const html = `<section class="card"><div class="section-label">MAINTAINED APPLICATION TESTS</div><h2>${saved ? 'Review the saved test plan' : 'Add your verification tests'}</h2><p>Original and candidate use the same separate unittest files. Mock external API behavior; network connections, processes and threads are blocked.</p>
+      <label class="field" for="custom-test-files"><span>Choose maintained test files</span><input id="custom-test-files" type="file" accept=".py" multiple><small>1–20 test_*.py files · up to 128 KB combined. Uploading files prepares a draft; save it after review.</small></label>
+      ${preview?.length ? preview.slice(0,20).map(file=>`<details class="test-file"><summary><code>${esc(file.path)}</code><span class="tiny">Review source</span></summary><pre>${esc(file.content)}</pre></details>`).join('') : `<div class="test-plan-empty">${preview === null ? 'The draft contains invalid JSON. Open advanced settings to correct it; your text is preserved.' : 'No test files added. Choose your maintained tests or add them in advanced settings.'}</div>`}
+      <details class="detail" id="test-plan-editor"><summary>Advanced test plan · source and timeout</summary><p class="tiny">Standard library and bundled HTTPX only. No dependency installation or arbitrary test commands. Each comparison has 384 MB memory, 5 CPU seconds and 32 MB temporary storage; wall timeout may be 2–20 seconds.</p><label class="field" for="custom-tests"><span>Test plan JSON</span><textarea id="custom-tests" spellcheck="false" rows="12">${esc(customText())}</textarea></label></details>
+      <label class="selection"><input type="checkbox" id="tests-confirm"><span>I reviewed these tests and the offline execution limits<small>Saving the plan clears previous approval and current results.</small></span></label><button id="save-test-plan" class="secondary" data-action="save-test-plan" disabled>Save reviewed test plan</button>
+      ${saved ? `<div class="plan-summary">${icon('file')}<strong>${saved.files.length} saved test file${saved.files.length === 1 ? '' : 's'}</strong><span>· ${saved.timeout_seconds}s per comparison</span><span class="badge">Saved snapshot</span></div><details class="detail"><summary>Test plan identity</summary><code class="plan-identity">${esc(run.verification_plan_hash)}</code></details>` : ''}
+      <div class="execution-panel"><h3>Linux isolation</h3><p class="tiny">Custom execution requires a qualified Linux environment. Missing isolation blocks execution and preserves your patch.</p><button class="secondary" data-action="isolation-doctor">Check Linux isolation</button>
+      ${isolationStatus ? `<div class="callout success"><strong>Isolation qualification passed</strong><p>${Object.keys(isolationStatus.checks || {}).length} boundary checks passed. The boundary is checked again before every execution.</p><details class="detail"><summary>View qualification evidence</summary><pre>${esc(pretty(isolationStatus))}</pre></details></div>` : '<p class="tiny">On Windows: WSL2 Ubuntu with Python 3 and bubblewrap. No source is uploaded to a cloud execution service.</p>'}
+      ${saved && run.approved ? `<label class="selection"><input type="checkbox" id="custom-execute-confirm"><span>Run this approved patch and saved tests in qualified Linux isolation<small>Original and candidate run in separate fresh environments.</small></span></label><button class="primary" id="run-custom" data-action="verify-custom" disabled>Run isolated checks ${icon('arrow')}</button>` : saved ? '<p class="tiny">Approve the patch with this saved test plan before running checks.</p>' : ''}</div></section>`;
+    return run.verification_supported ? `<details class="alternative-checks" id="custom-check-option"><summary>Use your own maintained tests instead (optional)</summary>${html}</details>` : html;
   }
+
   function runURL() { return '/api/runs/' + encodeURIComponent(run.id); }
   function matrixHTML(verification) {
     const rows = verification.matrix || verification.comparisons || [];
@@ -227,16 +292,28 @@
     return `<div class="callout ${passed ? 'success' : 'warning'}"><strong>${passed ? 'Candidate passed the declared fixture checks.' : v.status === 'unsupported' ? 'Verification is unavailable for this input.' : 'Inspect the verification outcome.'}</strong><p>${esc(v.summary || v.reason || 'These results describe the declared local fixture and checks. They do not establish behavior outside that scope.')}</p></div>${matrixHTML(v)}<details class="detail"><summary>Execution logs and full verification record</summary><pre>${esc(pretty(v))}</pre></details>`;
   }
   function verifyView() {
-    return `<div class="columns"><div><section class="card"><div class="section-label">04 / BEHAVIOR CHECKS</div><h2>${run.candidate?.semantic_mapping && !run.verification_supported && !run.verification_plan ? 'Check the approved mapping examples' : 'Verify the approved candidate'}</h2><p>${run.candidate?.semantic_mapping && !run.verification_supported && !run.verification_plan ? 'Check paired JSON responses and explicit expected legacy values. Application code will not execute.' : run.verification_plan ? 'Custom verification runs the original and candidate against the same supplied tests in separate qualified Linux environments.' : 'Verification compares the original and candidate against registered old/new API behavior using independent checks.'}</p>${!run.approved ? '<div class="callout warning"><strong>Approval needed</strong><p>Review and approve the exact patch before running any consumer code.</p></div><button class="primary" data-step="review">Review candidate →</button>' : ''}<div class="callout neutral"><strong>Execution scope</strong><p>Choose registered fixture checks, JSON mapping examples, or supplied offline unittest checks in qualified Linux isolation. Each result identifies what executed.</p></div>${run.verification_supported === false ? `<div class="callout warning"><strong>Custom project: use isolated checks below</strong><p>${esc(run.verification_plan ? 'Saved maintained tests can execute using the isolated custom checks panel.' : 'You can export the candidate and evidence for testing in your own reviewed development environment.')}</p></div>` : ''}${resultHTML()}${run.approved && run.verification_supported !== false ? `<label class="selection"><input type="checkbox" id="execution-confirm"><span>Run the registered fixture checks for this approved candidate<small>Execute the reviewed sample client locally against the old and new fixture APIs. Verification tests remain independent of the proposed patch.</small></span></label><div class="actions"><button class="primary" id="run-verification" data-action="verify" disabled>${run.verification ? 'Run checks again' : 'Run verification'}</button></div>` : ''}${responseExamplesHTML()}${remainingHTML()}${customHTML()}<div class="actions"><button class="secondary" data-step="review">← Review patch</button><button class="primary" data-step="handoff">Prepare handoff →</button></div></section></div><aside class="rail"><section class="card"><h3>Read each result in context</h3>${run.verification_plan ? '<p>Original and candidate use the same saved tests. A failing original and passing candidate demonstrate the declared regression. Both passing means that regression was not demonstrated. Coverage depends on your assertions; skipped, empty, timed out and failed candidate checks cannot pass.</p>' : ''}<ul class="checklist" ${run.verification_plan ? 'hidden' : ''}><li>${run.candidate?.semantic_mapping && !run.verification_supported && !run.verification_plan ? 'Old response values should match the explicit legacy expectations.' : 'Original / old should establish the fixture baseline.'}</li><li>${run.candidate?.semantic_mapping && !run.verification_supported && !run.verification_plan ? 'Mapped new response values should match the same expectations.' : 'Original / new should reproduce the migration break.'}</li><li>${run.candidate?.semantic_mapping && !run.verification_supported && !run.verification_plan ? 'Missing paths, incompatible primitive types and value mismatches must fail.' : 'Candidate / new should restore the declared behavior.'}</li><li>${run.candidate?.semantic_mapping && !run.verification_supported && !run.verification_plan ? 'No uploaded Python executes. Expected values are supplied by the operator.' : 'Skipped, failed or unsupported checks remain visible.'}</li></ul><p class="tiny">A finished job may report a failure. Production rollout, webhooks and real data are not checked by this fixture.</p></section></aside></div>`;
+    const registered = run.verification_supported;
+    const result = `<section class="card"><div class="section-label">VERIFICATION RESULTS</div><div class="outcome-header"><h2>Compare the behavior</h2>${badge(run.verification?.status || 'not_run')}</div><p>Results apply to the approved candidate and the checks shown below.</p>${resultHTML()}${remainingHTML()}</section>`;
+    const approval = !run.approved ? '<section class="card"><h2>Approval is required</h2><p>Review and approve the exact patch before running checks.</p><button class="primary" data-step="review">Return to review →</button></section>' : '';
+    const fixture = registered && run.approved ? `<section class="card"><div class="section-label">REGISTERED FIXTURE</div><h2>Run the included behavior checks</h2><p>This first-party fixture compares original and candidate against the declared old and new API behavior.</p><label class="selection"><input type="checkbox" id="execution-confirm"><span>Run the registered fixture checks for this approved candidate<small>These fixture results cover the declared sample behavior.</small></span></label><button class="primary" id="run-verification" data-action="verify" disabled>${run.verification ? 'Run fixture checks again' : 'Run fixture checks'} ${icon('arrow')}</button></section>` : '';
+    return `<div class="columns"><div>${approval}${result}${fixture}${customHTML()}${run.candidate.semantic_mapping && run.approved ? `<details class="alternative-checks" id="response-data-checks"><summary>Check JSON response examples without executing code</summary>${responseExamplesHTML()}</details>` : ''}<div class="actionbar"><button class="secondary" data-step="review">← Review patch</button><button class="primary" data-step="handoff">Continue to export ${icon('arrow')}</button></div></div><aside class="rail"><section class="card"><div class="section-label">READ THE RESULT</div><h3>What a passing check means</h3><p>Only the supplied assertions and declared behavior are covered.</p><ul class="checklist"><li>Original failing and candidate passing demonstrates the regression asserted by those tests.</li><li>Both passing means that regression was not demonstrated.</li><li>Empty, skipped, failed or interrupted candidate checks cannot pass.</li></ul><div class="rail-note"><p>For custom checks, every changed application file must be observed executing. This is not complete branch coverage.</p></div></section></aside></div>`;
   }
+
   function handoffView() {
-    return `<div class="columns"><div><section class="card"><div class="section-label">05 / REVIEW HANDOFF</div><h2>Bring the evidence to your reviewer</h2><p>Download a candidate patch and the recorded inputs, decisions and checks. No commit, pull request, merge or production deployment is created.</p><div class="pill-row">${badge(run.approved ? 'approved' : 'not_approved')}${badge(run.verification?.status || 'not_run')}</div>${resultHTML()}${remainingHTML()}<div class="downloads">${run.verification?.mode === 'registered_response_behavior' ? `<a href="${runURL()}/junit"><span>Download comparison checks · JUnit XML<small>Includes the expected original/new failure comparison.</small></span><span aria-hidden="true">↓</span></a>` : ''}<a href="${runURL()}/trace"><span>Download activity trace · JSONL<small>Analysis, proposal attempts, review decisions and checks. Corruption detection only; no authenticated identity.</small></span><span aria-hidden="true">↓</span></a><a href="${runURL()}/patch"><span>Download candidate patch<small>Unified diff for review and application in your own environment.</small></span><span aria-hidden="true">↓</span></a><a href="${runURL()}/export"><span>Download review evidence · JSON<small>Includes source, contracts, candidate and actual status. Treat it as private project data.</small></span><span aria-hidden="true">↓</span></a></div><div class="callout warning"><strong>Next: your normal review and release process</strong><p>Review unresolved findings, run the relevant application tests in your environment, and coordinate rollout. This workspace has not changed your source repository.</p></div><div class="actions"><button class="secondary" data-step="verify">← Inspect checks</button><button class="primary" data-action="new">Start another migration</button></div></section></div><aside class="rail"><section class="card"><h3>Review package checklist</h3><ul class="checklist"><li>Old and new contracts</li><li>Original source snapshot</li><li>Selected mapping and exact diff</li><li>Candidate approval state</li><li>Actual checks or explicit not-run status</li><li>Remaining support limitations</li></ul></section></aside></div>`;
+    const artifacts = [
+      ['patch','Migration patch','Unified diff for review and application in your checkout.','code'],
+      ['export','Review evidence · JSON','Inputs, exact candidate, approval and recorded check results.','file'],
+      ['trace','Activity log · JSONL','Analysis, review decisions and verification history.','clock']
+    ];
+    if (run.verification?.mode === 'registered_response_behavior') artifacts.push(['junit','Comparison checks · JUnit','Includes the expected original/new failure comparison.','file']);
+    return `<div class="columns"><div><section class="card"><div class="section-label">REVIEW PACKAGE</div><div class="outcome-header"><h2>Your migration is ready for review</h2>${badge(run.approved ? 'approved' : 'not_approved')}</div><p>Download the exact patch and evidence. Your source repository has not been modified.</p>${resultHTML()}${remainingHTML()}<div class="downloads">${artifacts.map(([route,title,description,symbol])=>`<a href="${runURL()}/${route}">${icon(symbol)}<span>${title}<small>${description}</small></span><span class="download-arrow" aria-hidden="true">↓</span></a>`).join('')}</div><p class="inline-note">${icon('shield')}Review evidence includes source code and contracts. Treat downloaded files as private project data.</p></section><div class="actions"><button class="secondary" data-step="verify">← Inspect checks</button><button class="secondary" data-action="new">Create another migration</button></div></div><aside class="rail"><section class="card"><div class="section-label">NEXT STEPS</div><h3>Use your normal release process</h3><ol class="task-list"><li><span class="number">1</span><span><strong>Review the scope</strong><small>Resolve findings not covered by this patch.</small></span></li><li><span class="number">2</span><span><strong>Apply in a working branch</strong><small>Inspect the diff and run your broader application tests.</small></span></li><li><span class="number">3</span><span><strong>Coordinate release</strong><small>Follow your code-review and rollout process.</small></span></li></ol><div class="rail-note"><p>Passing checks do not establish production readiness. No commit, merge or deployment is created here.</p></div></section></aside></div>`;
   }
+
   function activityHTML() {
     if (!run) return '';
     const comments = run.review_feedback || [];
     const failures = run.generation_failures || [];
-    return `<section class="card activity"><details><summary>Activity & review history · ${(run.events || []).length} events</summary>
+    return `<section class="card activity"><details><summary>Activity & decisions · ${(run.events || []).length} events</summary>
       <p class="tiny">Saved per-file states describe this candidate. No original repository files are applied. Hashes detect corruption, not operator identity.</p>
       ${(run.file_states || []).map(item => `<div class="check-row"><code>${esc(item.path)}</code>${badge(item.state)}</div>`).join('')}
       ${comments.length ? `<h3>Developer review comments</h3>${comments.map(item => `<blockquote><p>${esc(item.comment)}</p><small>${esc(item.at)}</small></blockquote>`).join('')}` : ''}
@@ -250,8 +327,11 @@
     let [title,description] = headings[step]; if (step === 'verify' && run?.candidate?.semantic_mapping && !run.verification_supported && !run.verification_plan) { title = 'Check your response examples'; description = 'Evaluate the saved mapping on JSON data without running uploaded Python.'; } $('#page-title').textContent = title; $('#page-description').textContent = description;
     document.querySelectorAll('#steps [data-step]').forEach(button => { button.classList.toggle('active',button.dataset.step === step); if (button.dataset.step === step) button.setAttribute('aria-current','step'); else button.removeAttribute('aria-current'); });
     renderContext(); selection();
+    const openSections = new Set([...document.querySelectorAll('#view details[id][open]')].map(el=>el.id));
     $('#view').innerHTML = ({inputs:inputView,impact:impactView,review:reviewView,verify:verifyView,handoff:handoffView})[step]() + activityHTML();
-    updateButtons();
+    document.querySelectorAll('#view details[id]').forEach(el=>{if (openSections.has(el.id)) el.open=true;});
+    updateButtons(); if (pending) freezeControls(true);
+    renderHistory();
   }
   function syncInputs() {
     if (step !== 'inputs') return;
@@ -262,8 +342,8 @@
   function parseInput() {
     syncInputs();
     let oldSpec,newSpec;
-    try { oldSpec = JSON.parse(oldText); } catch (error) { $('#old-spec').focus(); throw new Error('Old contract is not valid JSON. Correct it or load a JSON OpenAPI file. ' + error.message); }
-    try { newSpec = JSON.parse(newText); } catch (error) { $('#new-spec').focus(); throw new Error('New contract is not valid JSON. Correct it or load a JSON OpenAPI file. ' + error.message); }
+    try { oldSpec = JSON.parse(oldText); } catch (error) { const invalid = new Error('Current contract is not valid JSON. Correct it or choose an OpenAPI JSON file. ' + error.message); invalid.fieldId = 'old-spec'; throw invalid; }
+    try { newSpec = JSON.parse(newText); } catch (error) { const invalid = new Error('Replacement contract is not valid JSON. Correct it or choose an OpenAPI JSON file. ' + error.message); invalid.fieldId = 'new-spec'; throw invalid; }
     if (!draft.name.trim()) throw new Error('Give this migration a name so you can identify it in history.');
     if (!draft.files.length || draft.files.some(file => !file.path.trim() || !file.content.trim())) throw new Error('Provide a relative Python file path and source content for each file, or remove empty files.');
     return {...clone(draft),old_spec:oldSpec,new_spec:newSpec};
@@ -271,6 +351,8 @@
   async function acceptRun(value,target) { run = value.run || value; semanticDraft = null; customDraft = null; loadDraft(run.input || draft); selection(); navigate(target); await refreshStatus(); }
   async function action(name,target) {
     switch (name) {
+      case 'open-help': $('#help-dialog').showModal(); return;
+      case 'close-help': $('#help-dialog').close(); return;
       case 'shared-helper-example': return perform('Loading the shared invoice helper project…',async () => { parkEditedInputs(); const value = await api('/api/shared-helper-example'); run = null; selectedFinding = null; loadDraft(value.input); customDraft = {run_id:null,text:pretty(value.plan)}; step = 'inputs'; render(); say('Existing synthetic invoice project loaded with its original test and three added new-contract behavior tests. Analyze and review the customer_name → customer_display_name mapping. Only the HTTP call site is expanded; the shared helper stays unchanged.'); });
       case 'custom-example': return perform('Loading a custom project and separate maintained tests…',async () => { parkEditedInputs(); const value = await api('/api/custom-example'); run = null; selectedFinding = null; loadDraft(value.input); customDraft = {run_id:null,text:pretty(value.plan)}; step = 'inputs'; render(); say('Custom billing project loaded. Analyze, explicitly map /total to /billing/amount_cents with division by 100, then prepare a patch. Separate maintained tests will be available in Review.'); });
       case 'save-test-plan': return perform('Validating and saving maintained tests…',async () => { const text = $('#custom-tests').value; customDraft = {run_id:run.id,text}; const value = await api(runURL()+'/verification-plan',{revision:run.revision,plan_json:text,tests_reviewed:$('#tests-confirm').checked}); await acceptRun(value,'review'); say('Test plan saved. Review and approve the exact patch with this plan. Previous approval and current results were cleared.'); });
@@ -279,7 +361,7 @@
       case 'response-sample': return perform('Loading the registered response migration…',async () => { parkEditedInputs(); const value = await api('/api/response-sample'); run = null; semanticDraft = null; examplesDraft = null; selectedFinding = null; loadDraft(value); step = 'inputs'; render(); say('Registered two-file invoice example loaded. Analyze, choose an explicit response mapping and review its patch before verification.'); });
       case 'save-semantic': return perform('Validating and saving the explicit semantic decision…',async () => { const tests = customDraft?.run_id === run.id ? customDraft.text : null; const mapping = semanticValue(); const result = await api(runURL()+'/map-response',{revision:run.revision,finding_id:mapping.finding_id,mapping,semantics_confirmed:$('#semantic-confirm').checked}); await acceptRun(result,'impact'); if (tests) customDraft = {run_id:run.id,text:tests}; say('Mapping saved. Any prior patch, approval and current verification were cleared. Prepare and review a new exact response patch.'); });
       case 'build-response': return perform('Preparing the explicit response patch…',async () => { if (!semanticMatchesSaved()) throw new Error('Save your mapping changes before preparing a patch.'); const tests = customDraft?.run_id === run.id ? customDraft.text : null; const result = await api(runURL()+'/candidate',{revision:run.revision,finding_id:run.semantic_mapping.finding_id,mapping_confirmed:true}); selectedFinding = run.semantic_mapping.finding_id; await acceptRun(result,'review'); if (tests) { customDraft = {run_id:run.id,text:tests}; render(); } });
-      case 'load-response-cases': return perform('Loading synthetic paired response examples…',async () => { examplesDraft = {run_id:run.id,text:pretty(await api('/api/response-example-cases'))}; render(); say('Synthetic invoice examples loaded. Review or replace the responses and expected legacy values before checking.'); });
+      case 'load-response-cases': return perform('Loading synthetic paired response examples…',async () => { examplesDraft = {run_id:run.id,text:pretty(await api('/api/response-example-cases'))}; render(); focusField('response-examples'); say('Synthetic invoice examples loaded. Review or replace the responses and expected legacy values before checking.'); });
       case 'verify-examples': return perform('Checking JSON mapping examples without running uploaded code…',async () => { examplesDraft = {run_id:run.id,text:$('#response-examples').value}; const result = await api(runURL()+'/verify-examples',{revision:run.revision,examples_json:examplesDraft.text,examples_confirmed:$('#examples-confirm').checked}); await acceptRun(result,'verify'); say('JSON example check finished. Application code was not executed.'); });
       case 'sample': return perform('Loading registered sample…',async () => { parkEditedInputs(); const input = await api('/api/sample'); run = null; selectedFinding = null; loadDraft(input.input || input); step = 'inputs'; render(); say('Registered sample loaded. Inspect the contracts and source, then choose Analyze inputs.' + (parkedDraft ? ' Your earlier edited inputs can be restored from Scope & help.' : '')); });
       case 'load-example': return perform('Loading review-only migration example…',async () => { const value = await api('/api/examples/'+encodeURIComponent($('#example-id').value)); parkEditedInputs(); run = null; selectedFinding = null; loadDraft(value); step = 'inputs'; render(); say('Review-only example loaded. Analyze it to inspect supported edits or manual-review findings. This example will not execute on the host.'); });
@@ -297,10 +379,13 @@
       case 'reload-run': return perform('Reloading saved migration…',async () => { await refreshStatus(); const value = await api(runURL()); await acceptRun(value,(value.run || value).verification ? 'verify' : (value.run || value).candidate ? 'review' : 'impact'); say('Latest saved revision loaded. Inspect it before making another approval or execution decision.'); });
       case 'refresh-config': return perform('Reconnecting to the local workspace…',async () => { await refreshStatus(); say('Local server configuration refreshed. Your inputs and current view are preserved. Retry the action when you are ready.'); });
       case 'restore-draft': if (!parkedDraft) return; run = null; selectedFinding = null; draft = clone(parkedDraft.input); oldText = parkedDraft.oldText; newText = parkedDraft.newText; dirty = true; navigate('inputs'); say('Edited inputs restored. Analyze them to create a new saved migration. This draft exists only in the current browser session.'); return;
-      case 'new': parkEditedInputs(); run = null; selectedFinding = null; draft = {name:'My API migration',old_spec:{},new_spec:{},files:[{path:'client.py',content:''}]}; oldText = '{}'; newText = '{}'; dirty = false; navigate('inputs'); say('New migration started. Saved migrations remain available in history.' + (parkedDraft ? ' Earlier edited inputs can be restored from Scope & help.' : '')); return;
+      case 'new': parkEditedInputs(); run = null; selectedFinding = null; draft = {name:'My API migration',old_spec:{},new_spec:{},files:[]}; oldText = '{}'; newText = '{}'; dirty = false; navigate('inputs'); say('New migration started. Saved migrations remain available in history.' + (parkedDraft ? ' Earlier edited inputs can be restored from Scope & help.' : '')); return;
     }
   }
   document.addEventListener('input', event => {
+    if (event.target.id === 'history-search') { renderHistory(); return; }
+    if (event.target.hasAttribute('data-source-path')) { const summary = event.target.closest('.source-editor')?.querySelector('summary code'); if (summary) summary.textContent = event.target.value || 'Untitled source'; }
+    if (event.target.hasAttribute('data-source-content')) { const count = event.target.closest('.source-editor')?.querySelector('.source-lines'); if (count) count.textContent = event.target.value.split('\n').length+' lines'; }
     if (event.target.id === 'custom-tests') { customDraft = {run_id:run.id,text:event.target.value}; if ($('#tests-confirm')) $('#tests-confirm').checked = false; if ($('#custom-execute-confirm')) $('#custom-execute-confirm').checked = false; if ($('#patch-confirm')) $('#patch-confirm').checked = false; }
     if (event.target.id?.startsWith('semantic-') && event.target.id !== 'semantic-confirm') { semanticDraft = {...semanticValue(),run_id:run.id}; if ($('#semantic-confirm')) $('#semantic-confirm').checked = false; }
     if (event.target.id === 'response-examples') { examplesDraft = {run_id:run.id,text:event.target.value}; if ($('#examples-confirm')) $('#examples-confirm').checked = false; }
@@ -311,7 +396,9 @@
     updateButtons();
   });
   document.addEventListener('click', event => {
-    const button = event.target.closest('button'); if (!button || pending) return;
+    const button = event.target.closest('button'); if (!button) return;
+    if (button.dataset.action === 'close-help') { $('#help-dialog').close(); return; }
+    if (pending) return;
     if (button.dataset.step) { if (step === 'inputs') syncInputs(); navigate(button.dataset.step); }
     else if (button.dataset.action) action(button.dataset.action,button);
     else if (button.id === 'new-migration') action('new',button);
@@ -343,7 +430,7 @@
         const files = await Promise.all(selected.map(async file => ({path:file.name,content:await file.text()}))); draft.files = files;
       } else if (el.files[0]) {
         if (el.files[0].size > 1000000) throw new Error('Choose a JSON contract smaller than 1 MB. The previous contract is preserved.');
-        const text = await el.files[0].text(); try { JSON.parse(text); } catch (error) { throw new Error(`${el.id === 'old-file' ? 'Old' : 'New'} contract file is not valid JSON: ${error.message}. The previous contract is preserved.`); } if (el.id === 'old-file') oldText = text; else newText = text;
+        const text = await el.files[0].text(); try { JSON.parse(text); } catch (error) { throw new Error(`${el.id === 'old-file' ? 'Old' : 'New'} contract file is not valid JSON: ${error.message}. The previous contract is preserved.`); } if (el.id === 'old-file') { oldText = text; contractNames.old = el.files[0].name; } else { newText = text; contractNames.new = el.files[0].name; }
       }
       dirty = true; render(); say('Files loaded locally. Analyze inputs to create a new recorded migration.');
     });
