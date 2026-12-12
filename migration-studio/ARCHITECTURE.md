@@ -50,7 +50,7 @@ The event hash chain and object hashes detect inconsistent edits/corruption. The
 | JSON response examples | Mapping interpreter on supplied JSON; no application code | `passed_mapping_examples_only` |
 | Custom offline unittest | Original and candidate in separate qualified Linux environments, same protected tests and environment | `passed_supplied_isolated_checks` |
 
-Custom checks require candidate tests > 0, no failures or skips, consistent passing counts, and observed execution in every changed application file. File observation is not branch coverage. Original failure + candidate pass demonstrates only the regression asserted by those tests. Both passing is explicitly reported as no demonstrated regression. Assertions are operator supplied; application/tests share a Python process, so this is not a tamper-proof oracle against malicious test evasion.
+Custom checks require candidate tests > 0, no failures or skips, consistent passing counts, and observed execution in every changed application file. The development branch also checks declared call lines. Neither form of observation proves branch coverage. Original failure + candidate pass demonstrates only the regression asserted by those tests. Both passing is explicitly reported as no demonstrated regression. Assertions are operator supplied; application/tests share a Python process, so this is not a tamper-proof oracle against malicious test evasion.
 
 ## Isolation and deployment
 
@@ -69,3 +69,7 @@ The vanilla browser UI uses a navy navigation shell, a restrained teal action co
 Maintained test previews, plan identity, advanced JSON and execution are separated. Registered fixture checks, custom isolated tests and JSON-only examples retain separate consent and verdicts. The workspace guide uses a native dialog. Search filters saved migration names locally. Form controls are disabled during requests; validation opens the relevant editor and restores focus after unlocking. Disclosure state is retained across same-view rerenders. Draft inputs and test content remain in browser memory until explicitly saved; no automatic repository apply or provider transmission is added.
 
 DOM interaction checks use development-only jsdom against the actual local API and WSL worker. They are not visual CSS/layout, native file-picker or screen-reader qualification. Node/jsdom are not runtime dependencies of the app.
+
+## Development extension
+
+See [Codebase Explorer](EXPLORER.md) for the optional static graph, advisory evidence and consent-based loopback summary service.

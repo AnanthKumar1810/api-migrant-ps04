@@ -1,0 +1,144 @@
+#city {
+  width: 97vw;
+  height: 95dvh;
+  max-width: none;
+  max-height: none;
+  padding: 0;
+  border: 0;
+  border-radius: 18px;
+  color: #15334a;
+  background: white;
+  font: 14px/1.45 system-ui;
+  overflow: auto;
+}
+#city::backdrop {
+  background: #07192ccc;
+}
+#city header,
+#city nav,
+#city footer,
+#city .row {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 10px;
+  margin: 0;
+  background: #f0f6f8;
+  color: #193951;
+  border: 0;
+}
+#city header {
+  background: #11263b;
+  color: white;
+  padding: 14px;
+}
+#city strong {
+  margin-right: auto;
+}
+#city :is(button, select, input) {
+  font: inherit;
+  font-size: 13px;
+  border: 1px solid #c6d6de;
+  color: #15334a;
+  background: white;
+  border-radius: 7px;
+  padding: 7px;
+  min-height: 32px;
+  height: auto;
+  width: auto;
+  max-width: 100%;
+  cursor: pointer;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#city button:is(:hover, .on) {
+  background: #087b80;
+  color: white;
+}
+#city .body {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(370px, 38vw);
+  height: calc(95dvh - 190px);
+  min-height: 440px;
+}
+#city canvas {
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+  background: radial-gradient(ellipse at center, #1a3c53, #091a2e);
+  cursor: grab;
+}
+#city aside {
+  display: block;
+  position: static;
+  overflow: auto;
+  padding: 14px;
+  width: auto;
+  background: white;
+  color: #15334a;
+  overflow-wrap: anywhere;
+}
+#city aside button {
+  margin: 2px;
+  text-align: left;
+}
+#city h3 {
+  font-size: 16px;
+  margin: 13px 0 6px;
+}
+#city pre {
+  white-space: pre-wrap;
+  background: #eaf2f5;
+  padding: 8px;
+  color: #142b46;
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+#city mark {
+  background: #ffe39d;
+}
+#city small {
+  display: block;
+  color: #52687c;
+  margin: 6px 0;
+}
+#city .tip {
+  pointer-events: none;
+  position: absolute;
+  background: white;
+  color: #122940;
+  padding: 9px;
+  border-radius: 6px;
+  max-width: 260px;
+  overflow-wrap: anywhere;
+}
+#city footer {
+  font-size: 12px;
+}
+@media (max-width: 750px) {
+  #city .body {
+    display: block;
+    height: auto;
+  }
+  #city canvas {
+    height: 45vh;
+  }
+  #city aside {
+    max-height: 55vh;
+  }
+}
+@media (min-width: 751px) {
+  #city[open] {
+    display: grid;
+    grid-template-rows: auto auto minmax(300px, 1fr) auto auto;
+  }
+  #city .body {
+    height: auto;
+    min-height: 0;
+  }
+  #city canvas {
+    min-width: 0;
+    min-height: 0;
+  }
+}

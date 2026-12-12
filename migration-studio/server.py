@@ -446,7 +446,7 @@ class Handler(BaseHTTPRequestHandler):
                             raise ValueError('No candidate patch exists yet.')
                         return self.reply(run['candidate']['diff'], content_type='text/plain', filename=run_id + '.patch')
                     return self.reply(run)
-                files = {'/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/styles.css': 'styles.css'}
+                files = {'/city.js': 'city.js', '/city.css': 'city.css', '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/styles.css': 'styles.css'}
                 if route not in files:
                     raise LookupError('Page was not found.')
                 filename = files[route]
@@ -478,6 +478,12 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body, dict):
                 raise ValueError('Request must be a JSON object.')
             route = urlsplit(self.path).path
+            if route == '/api/explorer/summary':
+                from explorer import summarize
+                return self.reply(summarize(body))
+            if route == '/api/explorer':
+                from explorer import graph
+                return self.reply(graph(body.get('files'), body.get('tests')))
             with self.server.workflow.lock:
                 if route == '/api/analyze':
                     return self.reply(self.server.workflow.analyze(body.get('input')))

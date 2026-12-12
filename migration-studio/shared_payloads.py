@@ -17,6 +17,12 @@ def parents(tree):
     return {c: p for p in ast.walk(tree) for c in ast.iter_child_nodes(p)}
 
 
+def extra_binding(node, name):
+    if isinstance(node, (ast.MatchAs, ast.MatchStar, ast.ExceptHandler)):
+        return node.name == name
+    return isinstance(node, ast.MatchMapping) and node.rest == name
+
+
 def client_url(tree, bindings, call, method):
     """Recognize only a nonescaping with httpx.Client(base_url=literal) binding."""
     if not isinstance(call.func, ast.Attribute) or call.func.attr != method or not isinstance(call.func.value, ast.Name):
@@ -60,6 +66,9 @@ def client_url(tree, bindings, call, method):
     if any(isinstance(n, ast.arg) and n.arg == name or isinstance(n, (ast.Global, ast.Nonlocal)) and name in n.names for n in ast.walk(owner)):
         return None
     for node in ast.walk(owner):
+        if extra_binding(node, name) or (isinstance(node, ast.alias) and (node.asname or node.name.split('.')[0]) in {name, '*'}) or (
+                isinstance(node, (ast.ClassDef, ast.FunctionDef, ast.AsyncFunctionDef)) and node.name == name):
+            return None
         if isinstance(node, ast.Name) and node.id == name and isinstance(node.ctx, ast.Load):
             attribute = links.get(node)
             request = links.get(attribute)
@@ -82,7 +91,17 @@ def expand(files, caller, tree, call):
         return None, None, 'Shared helpers require a direct named helper call in the HTTP payload.'
     name = call.func.id
     inventory = {f['path']: ast.parse(f['content']) for f in files}
-    if any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in DYNAMIC for t in inventory.values() for n in ast.walk(t)):
+    # Ignore disconnected, import-free modules with no references to this helper.
+    imported = {a.name.split('.')[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
+    imported.update(n.module.split('.')[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module)
+
+    def relevant(path, module):
+        return path == caller or path.split("/")[0].removesuffix(".py") in imported or any(isinstance(n, (ast.Import, ast.ImportFrom))
+            or isinstance(n, ast.FunctionDef) and n.name == name
+            or isinstance(n, ast.Name) and n.id == name for n in ast.walk(module))
+
+    if any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in DYNAMIC
+           for path, t in inventory.items() if relevant(path, t) for n in ast.walk(t)):
         return None, None, 'Dynamic namespace access prevents shared helper expansion.'
     matches = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == name]
     helper_tree, helper_path = tree, caller
@@ -101,6 +120,12 @@ def expand(files, caller, tree, call):
     if len(matches) != 1:
         return None, None, 'Helper definition is missing or ambiguous.'
     helper = matches[0]
+    if any(extra_binding(n, name) or extra_binding(n, helper.name)
+           for t in (tree, helper_tree) for n in ast.walk(t)):
+        return None, None, 'Helper binding is shadowed.'
+    if any(isinstance(n, ast.Call) and isinstance(n.func, ast.Name) and n.func.id in DYNAMIC
+           for n in ast.walk(helper_tree)):
+        return None, None, 'Dynamic namespace access in helper module.'
     for path, module in inventory.items():
         links = parents(module)
         for node in ast.walk(module):

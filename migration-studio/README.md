@@ -1,5 +1,7 @@
 # API Migration Agent / Migration Studio 1.6
 
+**Development branch** · [Optional Codebase Explorer and testing guide](EXPLORER.md). The linked 1.6 release downloads predate the explorer.
+
 Review supported API migrations, approve an exact patch, and verify custom Python projects using supplied offline unittest files in qualified Linux isolation.
 
 ## Run
@@ -33,7 +35,7 @@ Analysis, patch review, JSON-only examples and registered demos do not require L
 
 The earlier registered HTTP fixture demos and data-only response mapping checks remain available and keep distinct verdicts. Older 1.3 semantic-mapping and architecture documents describe historical scope; the current custom execution path is documented here.
 
-Custom checks must observe execution in every changed application file. This is file-level observation, not branch coverage. Unrelated passing tests cannot verify the candidate.
+Custom checks must observe execution in every changed application file. The development version also requires reaching each declared call line. Neither check establishes branch coverage. Unrelated passing tests cannot verify the candidate.
 
 ## Shared payload helper walkthrough (1.5)
 

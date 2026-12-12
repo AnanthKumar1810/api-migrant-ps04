@@ -177,7 +177,7 @@
     return `<details class="examples-panel" id="guided-examples"><summary>${icon('help')}Try a guided example<span class="tiny">Four synthetic walkthroughs · optional</span></summary><div class="examples-body"><div class="example-grid">${examples.map(([action,title,description,symbol])=>`<button class="example-choice" data-action="${action}">${icon(symbol)}<span><strong>${title}</strong><small>${description}</small></span></button>`).join('')}</div><details class="detail"><summary>Additional supported and manual-review cases</summary><label class="field" for="example-id"><span>Choose a review example</span><select id="example-id"><option value="local-json-alias">Local payload alias</option><option value="unique-endpoint-method-transport">GET query to POST JSON</option><option value="nested-response-and-unit-change">Nested response and unit change</option><option value="new-required-field-without-value">New required business value</option></select></label><button class="secondary" data-action="load-example">Load review example</button></details></div></details>
       <div class="columns"><div><section class="card"><div class="section-heading"><span class="step-chip">01</span><div><h2>Project details</h2><p>Give this migration a name you can find again.</p></div></div><label class="field" for="migration-name"><span>Migration name</span><input id="migration-name" type="text" maxlength="100" value="${esc(draft.name)}" placeholder="For example, Billing API v1 to v2" autocomplete="off"></label></section>
       <section class="card"><div class="section-heading"><span class="step-chip">02</span><div><h2>API contracts</h2><p>Compare the API your code uses with the version you want to adopt.</p></div></div><div class="two">${contractCard('old','Current contract','The version your application uses today.',oldText)}${contractCard('new','Replacement contract','The API version you are migrating to.',newText)}</div><p class="inline-note">${icon('file')}OpenAPI 3.0 JSON · up to 512 KB per contract. Contract content is validated during analysis.</p></section>
-      <section class="card"><div class="section-heading"><span class="step-chip">03</span><div><h2>Application source</h2><p>Add the Python client and relevant local helper modules.</p></div></div><label class="field" for="source-files"><span>Choose Python files</span><input type="file" id="source-files" multiple accept=".py,text/x-python"></label><div id="source-editors">${sourcesHTML()}</div><div class="upload-caption"><span class="tiny">File selection replaces this list.<br>Use relative paths for nested modules.</span><button class="secondary" data-action="add-file">${icon('plus')}Add source manually</button></div><p class="inline-note">${icon('shield')}Analysis reads a local snapshot. Your application code is not executed during analysis or patch preparation.</p>${run ? '<p class="source-change">Analyzing revised inputs creates a new migration with its own review and approval.</p>' : ''}</section>
+      <section class="card"><div class="section-heading"><span class="step-chip">03</span><div><h2>Application source</h2><p>Add the Python client and relevant local helper modules.</p></div></div><label class="field" for="source-files"><span>Choose Python files</span><input type="file" id="source-files" multiple accept=".py,text/x-python"></label><label class="field">Python folder (replaces snapshot, includes subfolders, 30 files max)<input id="source-folder" type="file" webkitdirectory multiple></label><div id="source-editors">${sourcesHTML()}</div><div class="upload-caption"><span class="tiny">File selection replaces this list.<br>Use relative paths for nested modules.</span><button class="secondary" data-action="add-file">${icon('plus')}Add source manually</button></div><p class="inline-note">${icon('shield')}Analysis reads a local snapshot. Your application code is not executed during analysis or patch preparation.</p>${run ? '<p class="source-change">Analyzing revised inputs creates a new migration with its own review and approval.</p>' : ''}</section>
       <div class="actionbar"><div><strong id="input-readiness">Add your contracts and source to continue</strong><p class="tiny" id="input-counts"></p></div><button class="primary" id="analyze" data-action="analyze" aria-describedby="input-readiness input-counts">Analyze changes ${icon('arrow')}</button></div></div>
       <aside class="rail"><section class="card"><div class="section-label">WHAT HAPPENS NEXT</div><h3>A clear path to a reviewed patch</h3><ol class="task-list"><li><span class="number">1</span><span><strong>Understand the changes</strong><small>Review contract differences and affected code.</small></span></li><li><span class="number">2</span><span><strong>Approve the exact patch</strong><small>Confirm its meaning and inspect the proposed edit.</small></span></li><li><span class="number">3</span><span><strong>Verify and export</strong><small>Run reviewed checks and take the evidence into code review.</small></span></li></ol><div class="rail-note"><h3>Your project stays under your control</h3><p>Inputs are saved by this local workspace. Model assistance is optional and requires separate consent before source is sent to a provider.</p></div></section><section class="card"><h3>Before you start</h3><p>Automatic edits cover a bounded set of Python API patterns. Unsupported changes remain visible for manual review.</p><p>Custom test execution requires WSL2 Ubuntu with Python and bubblewrap on Windows.</p><button class="quiet" data-action="open-help">Read the workspace guide ${icon('arrow')}</button></section></aside></div>`;
   }
@@ -333,6 +333,17 @@
     updateButtons(); if (pending) freezeControls(true);
     renderHistory();
   }
+  $('#city-open').onclick = async () => {
+    try {
+      syncInputs();
+      const active = step === 'inputs' ? null : run;
+      const files = clone(active ? active.input.files : draft.files);
+      if (!files.length) return say('Add Python files or load an example to explore.');
+      const city = await import('/city.js');
+      const tests = active?.verification_plan?.files || [];
+      await city.openCity(files, active, api, esc, tests);
+    } catch (err) { fail(err); }
+  };
   function syncInputs() {
     if (step !== 'inputs') return;
     draft.name = $('#migration-name').value; oldText = $('#old-spec').value; newText = $('#new-spec').value;
@@ -418,16 +429,19 @@
       const value = {files:await Promise.all(files.map(async f=>({path:f.name,content:await f.text()}))),timeout_seconds:10};
       customDraft = {run_id:run.id,text:pretty(value)}; render(); say('Tests loaded. Review and save this plan, then approve the patch again.');
     });
-    if (['old-file','new-file','source-files'].includes(el.id)) perform('Reading selected files locally…',async () => {
+    if (['old-file','new-file','source-files','source-folder'].includes(el.id)) perform('Reading selected files locally…',async () => {
       syncInputs();
-      if (el.id === 'source-files') {
-        const selected = [...el.files];
+      if (el.id === 'source-files' || el.id === 'source-folder') {
+        const folder = el.id === 'source-folder';
+        const sourcePath = file => folder ? file.webkitRelativePath.split('/').slice(1).join('/') : file.name;
+        const selected = [...el.files].filter(file => !folder || file.name.endsWith('.py'));
+        if (folder && !selected.length) throw new Error('No Python files found.');
         if (!selected.length) return;
         if (selected.length > 30 || selected.reduce((n,file) => n + file.size,0) > 256000) throw new Error('Choose at most 30 Python files totaling no more than 256 KB. The previous source list is preserved.');
-        const names = selected.map(file => file.name.toLowerCase());
+        const names = selected.map(file => sourcePath(file).toLowerCase());
         if (new Set(names).size !== names.length) throw new Error('Selected source files have duplicate names. Load distinct files or paste them with unique relative paths. The previous source list is preserved.');
         if (selected.some(file => !file.name.endsWith('.py'))) throw new Error('Choose Python .py source files. The previous source list is preserved.');
-        const files = await Promise.all(selected.map(async file => ({path:file.name,content:await file.text()}))); draft.files = files;
+        const files = await Promise.all(selected.map(async file => ({path:sourcePath(file),content:await file.text()}))); draft.files = files;
       } else if (el.files[0]) {
         if (el.files[0].size > 1000000) throw new Error('Choose a JSON contract smaller than 1 MB. The previous contract is preserved.');
         const text = await el.files[0].text(); try { JSON.parse(text); } catch (error) { throw new Error(`${el.id === 'old-file' ? 'Old' : 'New'} contract file is not valid JSON: ${error.message}. The previous contract is preserved.`); } if (el.id === 'old-file') { oldText = text; contractNames.old = el.files[0].name; } else { newText = text; contractNames.new = el.files[0].name; }

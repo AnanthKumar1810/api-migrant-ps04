@@ -618,6 +618,29 @@ def _locate(files, method, path, old_field, keyword, origin_policy=None):
     return usages, unresolved
 
 
+def _contract_context(spec, op, item):
+    body = _resolve(op.get("requestBody", {}), spec)
+    content = body.get("content", {})
+    schema = _resolve(content.get("application/json", {}).get("schema", {}), spec)
+    components = spec.get("components", {})
+    if not isinstance(components, dict) or not isinstance(components.get("securitySchemes", {}), dict):
+        raise EngineError("Expected object-valued components and security schemes.")
+    schemes = components.get("securitySchemes", {})
+    requirements = op.get("security", spec.get("security", []))
+    if not isinstance(requirements, list) or any(not isinstance(r, dict) for r in requirements):
+        raise EngineError("Invalid operation security requirements.")
+    active = {name: _resolve(schemes.get(name, {}), spec)
+              for group in requirements if isinstance(group, dict) for name in group}
+    return {
+        "server_changed": op.get("servers", item.get("servers", spec.get("servers", []))),
+        "security_scheme_changed": active,
+        "body_requirement_changed": ("requestBody" in op, body.get("required", False)),
+        "media_types_changed": sorted(content),
+        "object_constraints_changed": {k: v for k, v in schema.items()
+                                       if k not in {"properties", "required", "description", "example"}},
+    }
+
+
 def analyze(value):
     validate_input(value)
     old_ops, new_ops = _operations(value["old_spec"]), _operations(value["new_spec"])
@@ -638,6 +661,17 @@ def analyze(value):
                              "repair_supported": False, "inferred": False, "reason": "Removed operations require a reviewed replacement and manual migration."})
             continue
         new_op, new_path = new_ops[(method, path)]
+        before = _contract_context(value["old_spec"], old_op, old_path)
+        after = _contract_context(value["new_spec"], new_op, new_path)
+        for kind in before:
+            if before[kind] == after[kind]:
+                continue
+            findings.append(dict(id=digest([operation, kind])[:16], operation=operation, kind=kind,
+                                 old_field=None, new_field=None, usages=[], inferred=False,
+                                 evidence=dict(old=pointer, new=pointer, previous=before[kind], current=after[kind]),
+                                 repair_supported=False,
+                                 reason=kind.replace("_", " ").capitalize() +
+                                 ". Review separately. A field patch alone is incomplete."))
         old_other = _other_parameters(value['old_spec'], old_op, old_path, pointer)
         new_other = _other_parameters(value['new_spec'], new_op, new_path, pointer)
         for identity in sorted(old_other.keys() | new_other.keys()):

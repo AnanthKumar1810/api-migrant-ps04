@@ -59,10 +59,13 @@ def tests():
     sys.path[:0] = ['/tests', '/source', '/vendor']
     log = Output()
     observed = set()
+    lines = {}
     def trace_source(frame, event, arg):
         filename = frame.f_code.co_filename
         if event == 'line' and filename.startswith('/source/'):
-            observed.add(filename[len('/source/'):])
+            path = filename[len('/source/'):]
+            observed.add(path)
+            lines.setdefault(path, set()).add(frame.f_lineno)
         return trace_source
     try:
         sys.settrace(trace_source)
@@ -73,7 +76,8 @@ def tests():
         incomplete = len(result.skipped) + len(result.expectedFailures)
         return {'status': 'passed' if result.testsRun and not failed and not incomplete else 'failed',
                 'tests': result.testsRun, 'passed': result.testsRun - failed - len(result.skipped) - len(result.expectedFailures),
-                'failed': failed, 'skipped': incomplete, 'log': log.getvalue(), 'executed_source_files': sorted(observed)}
+                'failed': failed, 'skipped': incomplete, 'log': log.getvalue(), 'executed_source_files': sorted(observed),
+                'executed_lines': {path: sorted(nums) for path, nums in lines.items()}}
     except BaseException as error:
         return {'status': 'failed', 'tests': 0, 'passed': 0, 'failed': 1, 'skipped': 0,
                 'log': log.getvalue()[:32000] + '\nRunner stopped: ' + str(error)[:500], 'executed_source_files': sorted(observed)}

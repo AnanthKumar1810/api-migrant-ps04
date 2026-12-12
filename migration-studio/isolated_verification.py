@@ -94,7 +94,10 @@ def verify(inputs, candidate, prepared):
     changed = {f['path'] for f in candidate['files'] if originals.get(f['path']) != f['content']}
     observed = set(rows[1].get('executed_source_files', []))
     source_observed = bool(changed) and changed <= observed
-    passed = (rows[1]['status'] == 'passed' and rows[1]['tests'] > 0 and not rows[1]['skipped']
+    lines = rows[1].get('executed_lines', {})
+    required = {(e['path'], e.get('call_line') or e['line']) for e in candidate['edits']}
+    missing = sorted((p, line) for p, line in required if line not in lines.get(p, []))
+    passed = (bool(required) and not missing and rows[1]['status'] == 'passed' and rows[1]['tests'] > 0 and not rows[1]['skipped']
               and rows[1]['failed'] == 0 and rows[1]['passed'] == rows[1]['tests'] and source_observed)
     return {'status': 'passed' if passed else 'failed', 'mode': 'isolated_custom_unittest',
             'executed': True, 'application_code_executed': bool(observed),
@@ -103,9 +106,10 @@ def verify(inputs, candidate, prepared):
             'matrix': rows, 'regression_demonstrated': rows[0]['status'] == 'failed' and rows[0]['tests'] > 0 and passed,
             'source_observation': {'changed_files': sorted(changed), 'executed_files': sorted(observed),
                                    'all_changed_files_observed': source_observed,
-                                   'scope': 'File-level execution observation only; not branch coverage or a tamper-proof oracle.'},
-            'reason': 'Candidate checks passed and every changed file was observed executing.' if passed else
-                      'Candidate checks failed, were incomplete, or did not execute every changed application file. Inspect counts, logs and source observation.',
+                                   'missing_call_lines': missing,
+                                   'scope': 'Call-line execution observation only; not branch coverage or a tamper-proof oracle.'},
+            'reason': 'Candidate checks passed and each declared call line was observed.' if passed else
+                      'Candidate checks failed, were incomplete, or did not reach every declared call line. Inspect counts, logs and source observation.',
             'scope': 'These results cover supplied offline unittest checks in qualified Linux isolation. Coverage and assertions are supplied by the operator; this is not proof of production correctness.',
             'limitations': ['No sockets, subprocesses or threads.', 'No packages beyond standard library and bundled HTTPX.',
                            'Per-process resource limits; no cgroup aggregate accounting.',

@@ -1,5 +1,7 @@
 # API Migration Agent — Migration Studio 1.6
 
+**Development branch** · [Optional Codebase Explorer and testing guide](migration-studio/EXPLORER.md). The linked 1.6 release downloads predate the explorer.
+
 A local, human-reviewed Python API migration assistant. Compare old/new OpenAPI 3.0 JSON, inspect a bounded patch, approve a maintained test plan, run qualified isolated checks, and export evidence. This is not a general autonomous coding agent.
 
 Version 1.6 redesigns the product interface: a clear project-first flow, organized file review, searchable history, explicit workflow states and focused verification/export pages. The shared-helper support introduced in 1.5 provides safe call-site expansion of pure shared payload helpers and a narrow literal-base HTTPX Client profile. Shared helper definitions, other callers and existing tests are preserved. The existing synthetic invoice project now has a complete isolated migration walkthrough.
