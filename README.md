@@ -1,3 +1,44 @@
+# Migration Studio 1.2.0 — architecture improvements
+
+The current application is in [migration-studio/](migration-studio/).
+Download [the portable Windows 1.2 ZIP](downloads/API_Migration_Agent_1_2_Windows.zip),
+extract it, and run `migration-studio/Start.cmd`. From Git with Python 3.12+:
+
+```sh
+cd migration-studio
+python server.py --open
+```
+
+Version 1.2 adds guarded local payload aliases; a reviewed stable-operationId
+GET/query to POST/JSON move; declared API origin checks; protected tests;
+compile/symbol/evidence gates; developer comments; retained rejected diffs;
+opt-in model-validator retries; per-file state and downloadable activity traces.
+Only the registered sample executes. Custom candidates remain review/export-only;
+response-unit conversions and required business values remain manual.
+
+Validation: **90 automated tests passed**, plus an actual Gemini browser journey
+with real HTTPX verification **4/4 → 0/4 → 4/4**. In the 18-case labeled synthetic
+comparison, exact intended automatic edits improved from 3/8 to 8/8; manual
+no-edit outcomes improved from 8/10 to 10/10; cases with unrelated edits fell
+from 3 to 0. These are corpus-specific results, not generalized accuracy claims.
+
+- [Architecture review and comparison HTML](migration-studio/ARCHITECTURE_REVIEW.html)
+- [Research verification](docs/architecture-review/RESEARCH_VERIFICATION.md)
+- [Application instructions](migration-studio/README.md)
+- [Comparison data](migration-studio/evidence/architecture-benchmark.json)
+- [Regression summary](migration-studio/evidence/v1-2-tests-summary.json)
+- [Source 1.2 ZIP](downloads/API_Migration_Agent_1_2_Source.zip)
+
+To reproduce: run `tests_engine.py`, `test_workflow.py`, `tests_model.py`,
+`tests_feedback.py`, `tests_guards.py`, `tests_benchmark.py`, then
+`benchmark_architecture.py` from migration-studio/. The exact 1.1 comparison
+baseline is bundled in benchmarks/. Provider unit tests use mocks; live evidence
+is labeled separately. No keys or private run history are included.
+
+Earlier 1.1 instructions and the separate 0.8 CLI are preserved below as history.
+
+---
+
 # API Migration Agent — Migration Studio 1.1.0
 
 The current browser application is in [migration-studio/](migration-studio/).

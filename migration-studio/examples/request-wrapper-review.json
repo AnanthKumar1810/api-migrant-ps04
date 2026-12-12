@@ -111,7 +111,7 @@
     },
     {
       "path": "service/batch.py",
-      "content": "\"\"\"Synthetic wrapper with payload aliasing outside the repair profile.\"\"\"\nimport httpx\n\n\ndef create_batch_customer(user_id):\n    payload = {\"user_id\": user_id}\n    return httpx.post(\"https://service.example.test/customers\", json=payload)\n"
+      "content": "\"\"\"Synthetic wrapper with payload mutation outside the repair profile.\"\"\"\nimport httpx\n\n\ndef create_batch_customer(user_id):\n    payload = {\"user_id\": user_id}\n    payload.update({\"extra\": True})\n    return httpx.post(\"https://service.example.test/customers\", json=payload)\n"
     }
   ]
 }

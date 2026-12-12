@@ -18,6 +18,9 @@ import threading
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path, PurePosixPath
 from urllib.parse import urlsplit
+from alias_analysis import resolve_payload
+from candidate_validation import protected_path, validate_candidate, ValidationError
+from transport_migration import transport_finding
 
 ROOT = Path(__file__).resolve().parent
 MAX_SOURCE_BYTES = 256_000
@@ -303,6 +306,40 @@ def _operations(spec):
     return result
 
 
+def _other_parameters(spec, operation, path_item, base):
+    result = {}
+    for owner, pointer in ((path_item, base.rsplit('/', 1)[0]), (operation, base)):
+        for index, parameter in enumerate(owner.get('parameters', [])):
+            parameter, declaration = _resolved_pointer(parameter, spec, pointer + '/parameters/' + str(index))
+            if parameter.get('in') != 'query':
+                result[(parameter.get('in'), parameter.get('name'))] = (parameter, declaration)
+    return result
+
+
+def _response_snapshot(operation, spec):
+    """Compare referenced response declarations, with a bounded expansion.
+
+    Recursive or excessively shared schemas require manual review rather than
+    being assumed equal merely because their $ref strings are unchanged.
+    """
+    budget = [MAX_CONTRACT_NODES]
+    def expand(value, depth=0, refs=()):
+        budget[0] -= 1
+        if depth > 35 or budget[0] < 0:
+            raise EngineError('Response schema expansion exceeds the supported bound.')
+        if isinstance(value, dict):
+            if '$ref' in value:
+                ref = value['$ref']
+                if ref in refs:
+                    raise EngineError('Recursive response schemas require manual review.')
+                return expand(_resolve(value, spec), depth + 1, refs + (ref,))
+            return {key: expand(child, depth + 1, refs) for key, child in value.items()}
+        if isinstance(value, list):
+            return [expand(child, depth + 1, refs) for child in value]
+        return value
+    return expand(operation.get('responses', {}))
+
+
 def _literal_url(node):
     if isinstance(node, ast.Constant) and isinstance(node.value, str):
         return urlsplit(node.value).path
@@ -454,9 +491,57 @@ class _Bindings(ast.NodeVisitor):
         return None
 
 
-def _locate(files, method, path, old_field, keyword):
+def _origin_policy(spec, operation, path_item):
+    servers = operation.get("servers", path_item.get("servers", spec.get("servers")))
+    if servers is None:
+        return {"declared": False, "origins": [], "reason": None}
+    if not isinstance(servers, list) or not servers:
+        return {"declared": True, "origins": [], "reason": "Declared API server origins are empty or invalid; manual provider binding is required."}
+    origins = []
+    for server in servers:
+        url = server.get("url") if isinstance(server, dict) else None
+        try:
+            parsed = urlsplit(url) if isinstance(url, str) else None
+        except ValueError:
+            parsed = None
+        if not parsed or "{" in url or parsed.scheme not in {"http", "https"} or not parsed.netloc or parsed.username or parsed.password:
+            return {"declared": True, "origins": [], "reason": "Relative or variable API server origins cannot be established automatically."}
+        origins.append((parsed.scheme.lower(), parsed.netloc.lower()))
+    return {"declared": True, "origins": origins, "reason": None}
+
+
+def _absolute_url(node, tree):
+    if isinstance(node, ast.Constant) and isinstance(node.value, str):
+        return node.value
+    if isinstance(node, ast.JoinedStr) and len(node.values) == 2 and isinstance(node.values[0], ast.FormattedValue) and isinstance(node.values[0].value, ast.Name) and isinstance(node.values[1], ast.Constant):
+        name = node.values[0].value.id
+        assignments = [s for s in tree.body if isinstance(s, ast.Assign) and len(s.targets) == 1 and isinstance(s.targets[0], ast.Name) and s.targets[0].id == name]
+        stores = [n for n in ast.walk(tree) if isinstance(n, ast.Name) and n.id == name and isinstance(n.ctx, (ast.Store, ast.Del))]
+        shadow = any(isinstance(n, ast.arg) and n.arg == name for n in ast.walk(tree))
+        if len(assignments) == len(stores) == 1 and not shadow and isinstance(assignments[0].value, ast.Constant) and isinstance(assignments[0].value.value, str):
+            return assignments[0].value.value + str(node.values[1].value)
+    return None
+
+
+def _origin_check(node, tree, policy):
+    if not policy or not policy["declared"]:
+        return None
+    if policy["reason"]:
+        return policy["reason"]
+    url = _absolute_url(node, tree)
+    parsed = urlsplit(url) if url else None
+    if not parsed or parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        return "Call origin is unresolved; cannot establish that this is the declared API provider."
+    if (parsed.scheme.lower(), parsed.netloc.lower()) not in policy["origins"]:
+        return "Call targets a different origin from the declared API servers; it is excluded from automatic edits."
+    return None
+
+
+def _locate(files, method, path, old_field, keyword, origin_policy=None):
     usages, unresolved = [], []
     for file in files:
+        if protected_path(file["path"]):
+            continue
         source = file["content"]
         tree = ast.parse(source)
         bindings = _Bindings(tree)
@@ -479,9 +564,14 @@ def _locate(files, method, path, old_field, keyword):
                 if detected_path is None:
                     unresolved.append({"path": file["path"], "line": node.lineno, "reason": "Dynamic URL could not be associated with this operation."})
                 continue
+            origin_error = _origin_check(url, tree, origin_policy)
+            if origin_error:
+                unresolved.append({"path": file["path"], "line": node.lineno, "reason": origin_error})
+                continue
             payload = next((k.value for k in node.keywords if k.arg == keyword), None)
-            if not isinstance(payload, ast.Dict):
-                unresolved.append({"path": file["path"], "line": node.lineno, "reason": f"{keyword} is not a direct literal dictionary; aliases and wrappers need manual review."})
+            payload, provenance, alias_error = resolve_payload(tree, node, payload)
+            if alias_error:
+                unresolved.append({"path": file["path"], "line": node.lineno, "reason": alias_error})
                 continue
             keys = [k.value if isinstance(k, ast.Constant) and isinstance(k.value, str) else None for k in payload.keys]
             if None in keys or len(keys) != len(set(keys)):
@@ -496,7 +586,8 @@ def _locate(files, method, path, old_field, keyword):
             usages.append({"path": file["path"], "line": key.lineno, "column": key.col_offset + 1,
                            "end_line": key.end_lineno, "end_column": key.end_col_offset,
                            "keys": keys, "context": source.splitlines()[key.lineno - 1].strip(),
-                           "match_basis": "HTTP method and path only; API host/origin binding is not established. Review the complete call context."})
+                           "provenance": provenance, "call_line": node.lineno,
+                           "match_basis": "HTTP method/path and declared origin matched." if origin_policy and origin_policy["declared"] else "HTTP method and path only; API host/origin binding is not established. Review the complete call context."})
     return usages, unresolved
 
 
@@ -509,12 +600,30 @@ def analyze(value):
         operation = f"{method.upper()} {path}"
         pointer = f"/paths/{_ptr(path)}/{method}"
         if (method, path) not in new_ops:
+            transport = transport_finding(value, (method, path), old_ops, new_ops)
+            if transport is not None:
+                findings.append(transport)
+                unresolved.extend(transport.get("unresolved", []))
+                continue
             findings.append({"id": digest([operation, "operation_removed"])[:16], "operation": operation,
                              "kind": "operation_removed", "old_field": None, "new_field": None,
                              "evidence": {"old": pointer, "new": "/paths"}, "usages": [],
                              "repair_supported": False, "inferred": False, "reason": "Removed operations require a reviewed replacement and manual migration."})
             continue
         new_op, new_path = new_ops[(method, path)]
+        old_other = _other_parameters(value['old_spec'], old_op, old_path, pointer)
+        new_other = _other_parameters(value['new_spec'], new_op, new_path, pointer)
+        for identity in sorted(old_other.keys() | new_other.keys()):
+            old_parameter, old_pointer = old_other.get(identity, ({}, pointer + '/parameters'))
+            new_parameter, new_pointer = new_other.get(identity, ({}, pointer + '/parameters'))
+            if old_parameter != new_parameter:
+                findings.append({'id': digest([operation, identity, 'parameter_requirement'])[:16],
+                    'operation': operation, 'kind': 'parameter_requirement_changed',
+                    'old_field': old_parameter.get('name'), 'new_field': new_parameter.get('name'),
+                    'evidence': {'old': old_pointer, 'new': new_pointer, 'location': identity[0],
+                                 'old_parameter': old_parameter, 'new_parameter': new_parameter},
+                    'usages': [], 'repair_supported': False, 'inferred': False,
+                    'reason': 'Header/path/cookie requirements changed. Review descriptions and supply business or credential values explicitly; no values are invented.'})
         old_security = old_op.get("security", value["old_spec"].get("security", []))
         new_security = new_op.get("security", value["new_spec"].get("security", []))
         if old_security != new_security:
@@ -534,7 +643,7 @@ def analyze(value):
             new_required = _required_fields(new_op, value["new_spec"], new_path, keyword)
             for old_name in removed:
                 new_name = added[0] if len(removed) == len(added) == 1 else None
-                usages, gaps = _locate(value["files"], method, path, old_name, keyword)
+                usages, gaps = _locate(value["files"], method, path, old_name, keyword, _origin_policy(value["old_spec"], old_op, old_path))
                 unresolved.extend(gaps)
                 compatible = bool(new_name and _primitive_compatible(old_fields[old_name], new_fields[new_name])
                                   and (old_name in old_required) == (new_name in new_required))
@@ -565,16 +674,22 @@ def analyze(value):
                                                   "new": _field_pointer(value["new_spec"], new_op, new_path, method, path, keyword, field)},
                                      "usages": [], "repair_supported": False,
                                      "inferred": False, "reason": "Field schema or requiredness changed; automatic repair is not supported."})
-        if old_op.get("responses", {}) != new_op.get("responses", {}):
+        response_note = None
+        try:
+            response_changed = _response_snapshot(old_op, value['old_spec']) != _response_snapshot(new_op, value['new_spec'])
+        except EngineError as error:
+            response_changed, response_note = True, str(error)
+        if response_changed:
             findings.append({"id": digest([operation, "responses"])[:16], "operation": operation,
                              "kind": "response_changed", "old_field": None, "new_field": None,
                              "evidence": {"old": pointer + "/responses", "new": pointer + "/responses"}, "usages": [],
                              "repair_supported": False, "inferred": False,
-                             "reason": "Response contract changed; inspect downstream parsing manually. This release does not repair responses."})
-    return {"findings": findings, "coverage": {"files_scanned": len(value["files"]), "unresolved": unresolved,
-            "limitations": ["Only direct requests/httpx module calls and imported HTTP functions with literal json/params dictionaries are matched.",
-                            "Call-site matching uses HTTP method and path, not a proved API host/origin. Review whether each call belongs to the intended provider.",
-                            "Client instances, wrappers, aliases of payloads, dynamic paths, response data flow, auth and deployment behavior are not analyzed completely.",
+                             "reason": (response_note or "Response contract changed, including referenced schemas; inspect downstream parsing manually.") + " This release does not repair responses."})
+    return {"findings": findings, "coverage": {"files_scanned": sum(not protected_path(f["path"]) for f in value["files"]), "unresolved": unresolved,
+            "protected_test_files": [f["path"] for f in value["files"] if protected_path(f["path"])],
+            "limitations": ["Direct requests/httpx calls with literal json/params dictionaries or sole-use straight-line local dictionary aliases up to two assignments are matched.",
+                            "Declared absolute API origins are checked. When no API servers are declared, matches remain method/path candidates requiring provider review.",
+                            "Client instances, cross-function wrappers, escaping or mutated aliases, dynamic paths, response data flow, auth and deployment behavior are not analyzed completely.",
                             "Contract comparison covers top-level request/query fields and raw response changes; it is not a complete OpenAPI breaking-change detector. Auth, requiredness, nested schemas and SDK behavior need separate review.",
                             "Analysis findings do not establish that the entire application is unaffected or migrated."]},
             "summary": {"contract_changes": len(findings), "candidate_call_sites": sum(len(f["usages"]) for f in findings),
@@ -598,15 +713,43 @@ def _replace_key(source, usage, new_name):
     return "".join(lines)
 
 
+def _span(source, usage):
+    lines = source.splitlines(keepends=True)
+    if usage["line"] != usage["end_line"]:
+        raise EngineError("Only single-line edit spans are supported.")
+    return lines[usage["line"] - 1].encode("utf-8")[usage["column"] - 1:usage["end_column"]].decode("utf-8")
+
+
+def _apply_edit(source, edit):
+    if _span(source, edit) != edit["before"]:
+        raise EngineError("Source edit span no longer matches its analyzed evidence.")
+    lines = source.splitlines(keepends=True)
+    raw = lines[edit["line"] - 1].encode("utf-8")
+    lines[edit["line"] - 1] = (raw[:edit["column"] - 1] + edit["after"].encode("utf-8") + raw[edit["end_column"]:]).decode("utf-8")
+    return "".join(lines)
+
+
 def build_candidate(value, finding_id):
     report = analyze(value)
     finding = next((f for f in report["findings"] if f["id"] == finding_id), None)
     if not finding or not finding["repair_supported"]:
         raise EngineError("This finding has no supported automatic patch. Review its evidence manually.")
     files = copy.deepcopy(value["files"])
+    edits = copy.deepcopy(finding.get("transport_edits", []))
     for file in files:
-        for usage in sorted((u for u in finding["usages"] if u["path"] == file["path"]), key=lambda u: (u["line"], u["column"]), reverse=True):
-            file["content"] = _replace_key(file["content"], usage, finding["new_field"])
+        usages = [] if finding["kind"] == "operation_transport_mapping" else [u for u in finding["usages"] if u["path"] == file["path"]]
+        for usage in usages:
+            before = _span(file["content"], usage)
+            # The changed token's length can differ; derive it from the same
+            # quote-preserving rule, not from the old endpoint column.
+            after = "'" + finding["new_field"] + "'" if before.startswith("'") and all(c not in finding["new_field"] for c in "'\\\r\n\t") else json.dumps(finding["new_field"], ensure_ascii=False)
+            edits.append({"path": file["path"], "line": usage["line"], "column": usage["column"],
+                          "end_line": usage["end_line"], "end_column": usage["end_column"],
+                          "before": before, "after": after, "kind": "request_key_rename",
+                          "finding_id": finding_id, "spec_sources": {"old": finding["evidence"]["old"], "new": finding["evidence"]["new"]},
+                          "call_line": usage.get("call_line", usage["line"]), "provenance": usage.get("provenance")})
+        for edit in sorted((e for e in edits if e["path"] == file["path"]), key=lambda e: (e["line"], e["column"]), reverse=True):
+            file["content"] = _apply_edit(file["content"], edit)
         ast.parse(file["content"], filename=file["path"])
     diffs = []
     for old, new in zip(value["files"], files):
@@ -616,11 +759,18 @@ def build_candidate(value, finding_id):
     diff = "".join(diffs)
     if not diff:
         raise EngineError("The candidate made no source changes.")
+    try:
+        checks = validate_candidate(value["files"], files, edits)
+    except ValidationError as error:
+        raise EngineError(str(error)) from error
     return {"files": files, "diff": diff, "finding_id": finding_id, "source_hash": digest(value),
-            "candidate_hash": digest(files), "checks": [{"name": "Python AST parsing", "status": "passed"},
-            {"name": "Edits constrained to selected literal dictionary keys", "status": "passed"},
+            "candidate_hash": digest(files), "checks": checks + [
+            {"name": "Edits constrained to selected contract-linked spans", "status": "passed"},
             {"name": "Behavioral verification", "status": "not_run"}],
-            "rationale": f"Replace the {finding['keyword']} key {finding['old_field']} with {finding['new_field']} at {len(finding['usages'])} located call site(s), preserving each value. Mapping meaning requires developer confirmation.",
+            "edits": sorted(edits, key=lambda edit: (edit["path"], edit["line"], edit["column"])),
+            "blast_radius": {"files": len({e["path"] for e in edits}),
+                             "call_sites": len({(e["path"], e["call_line"]) for e in edits}), "edits": len(edits)},
+            "rationale": finding["reason"] if finding["kind"] == "operation_transport_mapping" else f"Replace the {finding['keyword']} key {finding['old_field']} with {finding['new_field']} at {len(finding['usages'])} located call site(s), preserving each value. Mapping meaning requires developer confirmation.",
             "mode": "deterministic", "model_used": False}
 
 

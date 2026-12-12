@@ -1,0 +1,25 @@
+test_added_required_field_is_reported_without_invented_value (__main__.EngineTests.test_added_required_field_is_reported_without_invented_value) ... ok
+test_arbitrary_source_never_executes (__main__.EngineTests.test_arbitrary_source_never_executes) ... ok
+test_auth_change_is_unresolved_finding (__main__.EngineTests.test_auth_change_is_unresolved_finding) ... ok
+test_changed_primitive_constraints_block_mapping (__main__.EngineTests.test_changed_primitive_constraints_block_mapping) ... ok
+test_collision_blocked (__main__.EngineTests.test_collision_blocked) ... ok
+test_contract_size_and_source_path_limits (__main__.EngineTests.test_contract_size_and_source_path_limits) ... ok
+test_custom_source_verification_unsupported (__main__.EngineTests.test_custom_source_verification_unsupported) ... ok
+test_duplicate_and_dynamic_keys_blocked (__main__.EngineTests.test_duplicate_and_dynamic_keys_blocked) ... ok
+test_exact_local_ref_property_evidence (__main__.EngineTests.test_exact_local_ref_property_evidence) ... ok
+test_external_reference_rejected (__main__.EngineTests.test_external_reference_rejected) ... ok
+test_invalid_source_rejected (__main__.EngineTests.test_invalid_source_rejected) ... ok
+test_local_ref_and_unicode_crlf_preserved (__main__.EngineTests.test_local_ref_and_unicode_crlf_preserved) ... ok
+test_malformed_contracts_are_actionable_errors (__main__.EngineTests.test_malformed_contracts_are_actionable_errors) ... ok
+test_mapping_ambiguous (__main__.EngineTests.test_mapping_ambiguous) ... ok
+test_real_http_behavior_comparison (__main__.EngineTests.test_real_http_behavior_comparison) ... ok
+test_realistic_review_only_examples (__main__.EngineTests.test_realistic_review_only_examples) ... ok
+test_rebound_or_shadowed_http_imports_are_not_patchable (__main__.EngineTests.test_rebound_or_shadowed_http_imports_are_not_patchable) ... ok
+test_requiredness_change_is_not_simple_rename (__main__.EngineTests.test_requiredness_change_is_not_simple_rename) ... ok
+test_sample_analysis_and_constrained_patch (__main__.EngineTests.test_sample_analysis_and_constrained_patch) ... ok
+test_valid_import_alias_and_function_import_are_patchable (__main__.EngineTests.test_valid_import_alias_and_function_import_are_patchable) ... ok
+
+----------------------------------------------------------------------
+Ran 20 tests in 29.698s
+
+OK

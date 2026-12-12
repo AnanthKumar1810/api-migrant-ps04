@@ -1,0 +1,85 @@
+{
+  "name": "unique_endpoint_method_transport",
+  "old_spec": {
+    "openapi": "3.0.3",
+    "info": {
+      "title": "Synthetic benchmark API",
+      "version": "1"
+    },
+    "servers": [
+      {
+        "url": "https://api.example.test"
+      }
+    ],
+    "paths": {
+      "/v1/orders": {
+        "get": {
+          "operationId": "searchOrders",
+          "responses": {
+            "200": {
+              "description": "Synthetic successful response"
+            }
+          },
+          "parameters": [
+            {
+              "name": "user_id",
+              "in": "query",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            }
+          ]
+        }
+      }
+    }
+  },
+  "new_spec": {
+    "openapi": "3.0.3",
+    "info": {
+      "title": "Synthetic benchmark API",
+      "version": "1"
+    },
+    "servers": [
+      {
+        "url": "https://api.example.test"
+      }
+    ],
+    "paths": {
+      "/v2/orders/search": {
+        "post": {
+          "operationId": "searchOrders",
+          "responses": {
+            "200": {
+              "description": "Synthetic successful response"
+            }
+          },
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "user_id"
+                  ],
+                  "properties": {
+                    "user_id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "client.py",
+      "content": "import httpx\n\ndef search(user_id):\n    return httpx.get(\"https://api.example.test/v1/orders\", params={\"user_id\": user_id})\n"
+    }
+  ]
+}

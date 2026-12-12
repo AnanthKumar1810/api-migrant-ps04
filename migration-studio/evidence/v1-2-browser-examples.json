@@ -1,0 +1,26 @@
+[
+  {
+    "id": "local-json-alias",
+    "proposal_available": true,
+    "expected_manual_review": false,
+    "passed": true
+  },
+  {
+    "id": "unique-endpoint-method-transport",
+    "proposal_available": true,
+    "expected_manual_review": false,
+    "passed": true
+  },
+  {
+    "id": "nested-response-and-unit-change",
+    "proposal_available": false,
+    "expected_manual_review": true,
+    "passed": true
+  },
+  {
+    "id": "new-required-field-without-value",
+    "proposal_available": false,
+    "expected_manual_review": true,
+    "passed": true
+  }
+]

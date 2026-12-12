@@ -1,0 +1,14 @@
+test_exact_supported_edit_for_each_provider (__main__.ModelTests.test_exact_supported_edit_for_each_provider) ... ok
+test_explanation_must_be_present_and_bounded (__main__.ModelTests.test_explanation_must_be_present_and_bounded) ... ok
+test_extra_files_are_rejected (__main__.ModelTests.test_extra_files_are_rejected) ... ok
+test_malformed_envelopes_are_rejected (__main__.ModelTests.test_malformed_envelopes_are_rejected) ... ok
+test_malformed_message_is_rejected_for_each_provider (__main__.ModelTests.test_malformed_message_is_rejected_for_each_provider) ... ok
+test_no_credential_causes_no_network (__main__.ModelTests.test_no_credential_causes_no_network) ... ok
+test_out_of_scope_source_changes_are_rejected (__main__.ModelTests.test_out_of_scope_source_changes_are_rejected) ... ok
+test_oversized_response_is_rejected (__main__.ModelTests.test_oversized_response_is_rejected) ... ok
+test_provider_failures_are_actionable_and_do_not_leak_credentials (__main__.ModelTests.test_provider_failures_are_actionable_and_do_not_leak_credentials) ... ok
+
+----------------------------------------------------------------------
+Ran 9 tests in 0.245s
+
+OK

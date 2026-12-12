@@ -1,0 +1,51 @@
+{
+  "recorded_at": "2026-12-12T10:23:50.261090+00:00",
+  "python": "3.12.10",
+  "total_tests": 90,
+  "all_passed": true,
+  "suites": [
+    {
+      "suite": "tests_engine",
+      "tests": 20,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 30.484
+    },
+    {
+      "suite": "test_workflow",
+      "tests": 23,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 68.813
+    },
+    {
+      "suite": "tests_model",
+      "tests": 9,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 1.203
+    },
+    {
+      "suite": "tests_feedback",
+      "tests": 13,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 1.688
+    },
+    {
+      "suite": "tests_guards",
+      "tests": 19,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 0.781
+    },
+    {
+      "suite": "tests_benchmark",
+      "tests": 6,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 1.234
+    }
+  ],
+  "note": "Model and feedback provider tests are mocked; actual live provider evidence is recorded separately."
+}

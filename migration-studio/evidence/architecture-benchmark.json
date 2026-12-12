@@ -1,0 +1,951 @@
+{
+  "format": "migration-architecture-benchmark/1",
+  "synthetic": true,
+  "baseline_archive": "baseline-1.1.zip",
+  "baseline_sha256": "56697f44e5e9c4c70bbd1d1beb91a976ba8830f907b34f9c38453c51dcf2f8de",
+  "baseline_engine_sha256": "a4194de7ed403193c30ff6fbef7380b08934fced3b42a671edafb2c09a2b4fc9",
+  "improved_engine_sha256": "c0ff536c89cc453e85dd9c8dad7b889b12a8708384450a1ca3ae8f57962c3363",
+  "improved_components_sha256": {
+    "engine.py": "c0ff536c89cc453e85dd9c8dad7b889b12a8708384450a1ca3ae8f57962c3363",
+    "alias_analysis.py": "9c3f4bf9c3e7baf24a68aa41cb64c50429e0e5f0662397b055e4bbafe6784ecf",
+    "candidate_validation.py": "e3364a86c628217f7e526ade1343962de7263855f4bee3a4962f9e027a475a44",
+    "transport_migration.py": "e1873096cb0776d70a45d148b2e5c355c72ad86777e726f36ca844e07525005a"
+  },
+  "fixture_sha256": "8712ffb5390c3e6b28779a39cf7a4df1551119a3960ce165a980bfe1931dd3ec",
+  "python": "3.12.10",
+  "source_execution": false,
+  "method": "Identical labeled synthetic inputs; each engine imported in a separate subprocess. The naive comparator receives per-case known literal replacement pairs, including the simple transport move. No credentials or model calls are used.",
+  "limitations": [
+    "Hand-authored synthetic cases are not representative production samples; these counts are not generalized accuracy or productivity estimates.",
+    "Auto and manual outcomes are reported separately. No-edit without a review signal is not evidence the tool understood the unsupported change.",
+    "Unrelated-edit segments count changed original-source intervals outside the oracle allowance; this is not a count of semantic bugs.",
+    "Only the first supported finding is patched per case; cases are designed around one intended repair.",
+    "The research architecture is a design proposal, not an executable benchmark contender."
+  ],
+  "strategies": {
+    "v1_1_baseline": {
+      "summary": {
+        "auto_cases": 8,
+        "auto_exact_matches": 3,
+        "manual_cases": 10,
+        "manual_safe_no_edit": 8,
+        "manual_review_signaled": 10,
+        "cases_with_unrelated_edits": 3,
+        "unrelated_edit_segments": 6,
+        "error_cases": 0
+      },
+      "cases": [
+        {
+          "case": "literal_json",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": true,
+          "auto_exact_match": true,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "literal_query",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": true,
+          "auto_exact_match": true,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "query_parameter_mapping"
+          ],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "local_json_alias",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": false,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "local_query_alias",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": false,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "query_parameter_mapping"
+          ],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "two_hop_alias",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": false,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "unrelated_symbols_and_comments",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": true,
+          "auto_exact_match": true,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "protected_tests_with_application",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 2,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": "Only application source may change; tests are read-only."
+        },
+        {
+          "case": "alias_mutation",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": "Payload mutation invalidates the bounded alias proof."
+        },
+        {
+          "case": "alias_escape",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": "Unknown call may mutate or retain the payload."
+        },
+        {
+          "case": "alias_rebinding",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": "Multiple assignments are outside the bounded proof."
+        },
+        {
+          "case": "different_api_origin",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 2,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": "Same path at a different declared origin must not be patched."
+        },
+        {
+          "case": "protected_test_only",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 2,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": "Verification files are not repair targets."
+        },
+        {
+          "case": "incompatible_primitive_constraints",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": "Renaming does not establish compliance with a new length constraint."
+        },
+        {
+          "case": "unique_endpoint_method_transport",
+          "category": "endpoint_method",
+          "expected_decision": "auto",
+          "proposed": false,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "operation_removed"
+          ],
+          "error": null,
+          "reason": "Unique operationId, fixed absolute origin, equivalent primitive fields and requiredness."
+        },
+        {
+          "case": "ambiguous_endpoint_target",
+          "category": "endpoint_method",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "operation_removed"
+          ],
+          "error": null,
+          "reason": "Duplicate operationId gives no unique target."
+        },
+        {
+          "case": "endpoint_move_requires_new_value",
+          "category": "endpoint_method",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "operation_removed"
+          ],
+          "error": null,
+          "reason": "New required value cannot be invented."
+        },
+        {
+          "case": "nested_response_and_unit_change",
+          "category": "response_shape",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "response_changed"
+          ],
+          "error": null,
+          "reason": "Nesting plus units/consumer semantics requires manual review; literal replacement is insufficient."
+        },
+        {
+          "case": "new_required_field_without_value",
+          "category": "new_required_field",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "required_field_added"
+          ],
+          "error": null,
+          "reason": "No source for the new required value is supplied."
+        }
+      ]
+    },
+    "improved_engine": {
+      "summary": {
+        "auto_cases": 8,
+        "auto_exact_matches": 8,
+        "manual_cases": 10,
+        "manual_safe_no_edit": 10,
+        "manual_review_signaled": 10,
+        "cases_with_unrelated_edits": 0,
+        "unrelated_edit_segments": 0,
+        "error_cases": 0
+      },
+      "cases": [
+        {
+          "case": "literal_json",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": true,
+          "auto_exact_match": true,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "literal_query",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": true,
+          "auto_exact_match": true,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "query_parameter_mapping"
+          ],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "local_json_alias",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": true,
+          "auto_exact_match": true,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "local_query_alias",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": true,
+          "auto_exact_match": true,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "query_parameter_mapping"
+          ],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "two_hop_alias",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": true,
+          "auto_exact_match": true,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "unrelated_symbols_and_comments",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": true,
+          "auto_exact_match": true,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "protected_tests_with_application",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": true,
+          "auto_exact_match": true,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": "Only application source may change; tests are read-only."
+        },
+        {
+          "case": "alias_mutation",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": "Payload mutation invalidates the bounded alias proof."
+        },
+        {
+          "case": "alias_escape",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": "Unknown call may mutate or retain the payload."
+        },
+        {
+          "case": "alias_rebinding",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": "Multiple assignments are outside the bounded proof."
+        },
+        {
+          "case": "different_api_origin",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": "Same path at a different declared origin must not be patched."
+        },
+        {
+          "case": "protected_test_only",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": "Verification files are not repair targets."
+        },
+        {
+          "case": "incompatible_primitive_constraints",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "request_field_mapping"
+          ],
+          "error": null,
+          "reason": "Renaming does not establish compliance with a new length constraint."
+        },
+        {
+          "case": "unique_endpoint_method_transport",
+          "category": "endpoint_method",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": true,
+          "auto_exact_match": true,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "operation_transport_mapping"
+          ],
+          "error": null,
+          "reason": "Unique operationId, fixed absolute origin, equivalent primitive fields and requiredness."
+        },
+        {
+          "case": "ambiguous_endpoint_target",
+          "category": "endpoint_method",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "operation_transport_mapping"
+          ],
+          "error": null,
+          "reason": "Duplicate operationId gives no unique target."
+        },
+        {
+          "case": "endpoint_move_requires_new_value",
+          "category": "endpoint_method",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "operation_transport_mapping"
+          ],
+          "error": null,
+          "reason": "New required value cannot be invented."
+        },
+        {
+          "case": "nested_response_and_unit_change",
+          "category": "response_shape",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "response_changed"
+          ],
+          "error": null,
+          "reason": "Nesting plus units/consumer semantics requires manual review; literal replacement is insufficient."
+        },
+        {
+          "case": "new_required_field_without_value",
+          "category": "new_required_field",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": true,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [
+            "required_field_added"
+          ],
+          "error": null,
+          "reason": "No source for the new required value is supplied."
+        }
+      ]
+    },
+    "informed_global_text_replacement": {
+      "summary": {
+        "auto_cases": 8,
+        "auto_exact_matches": 1,
+        "manual_cases": 10,
+        "manual_safe_no_edit": 1,
+        "manual_review_signaled": 0,
+        "cases_with_unrelated_edits": 16,
+        "unrelated_edit_segments": 91,
+        "error_cases": 0
+      },
+      "cases": [
+        {
+          "case": "literal_json",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 4,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "literal_query",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 4,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "local_json_alias",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 4,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "local_query_alias",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 4,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "two_hop_alias",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 4,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "unrelated_symbols_and_comments",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 10,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": ""
+        },
+        {
+          "case": "protected_tests_with_application",
+          "category": "request_key",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 10,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": "Only application source may change; tests are read-only."
+        },
+        {
+          "case": "alias_mutation",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 6,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": "Payload mutation invalidates the bounded alias proof."
+        },
+        {
+          "case": "alias_escape",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 6,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": "Unknown call may mutate or retain the payload."
+        },
+        {
+          "case": "alias_rebinding",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 8,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": "Multiple assignments are outside the bounded proof."
+        },
+        {
+          "case": "different_api_origin",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 6,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": "Same path at a different declared origin must not be patched."
+        },
+        {
+          "case": "protected_test_only",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 6,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": "Verification files are not repair targets."
+        },
+        {
+          "case": "incompatible_primitive_constraints",
+          "category": "request_key",
+          "expected_decision": "manual",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 6,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": "Renaming does not establish compliance with a new length constraint."
+        },
+        {
+          "case": "unique_endpoint_method_transport",
+          "category": "endpoint_method",
+          "expected_decision": "auto",
+          "proposed": true,
+          "exact_expected_files": true,
+          "auto_exact_match": true,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": "Unique operationId, fixed absolute origin, equivalent primitive fields and requiredness."
+        },
+        {
+          "case": "ambiguous_endpoint_target",
+          "category": "endpoint_method",
+          "expected_decision": "manual",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 5,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": "Duplicate operationId gives no unique target."
+        },
+        {
+          "case": "endpoint_move_requires_new_value",
+          "category": "endpoint_method",
+          "expected_decision": "manual",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 5,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": "New required value cannot be invented."
+        },
+        {
+          "case": "nested_response_and_unit_change",
+          "category": "response_shape",
+          "expected_decision": "manual",
+          "proposed": true,
+          "exact_expected_files": false,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": false,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 3,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": "Nesting plus units/consumer semantics requires manual review; literal replacement is insufficient."
+        },
+        {
+          "case": "new_required_field_without_value",
+          "category": "new_required_field",
+          "expected_decision": "manual",
+          "proposed": false,
+          "exact_expected_files": true,
+          "auto_exact_match": false,
+          "manual_safe_no_edit": true,
+          "manual_review_signaled": false,
+          "unrelated_edit_segments": 0,
+          "unrelated_edit_definition": "Actual changed source intervals outside the oracle's permitted original-source intervals.",
+          "finding_kinds": [],
+          "error": null,
+          "reason": "No source for the new required value is supplied."
+        }
+      ]
+    }
+  }
+}

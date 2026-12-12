@@ -86,7 +86,9 @@ class WorkflowTests(unittest.TestCase):
                       data=None if data is None else json.dumps(data).encode(),
                       headers=request_headers)
         try:
-            response = urlopen(req, timeout=30)
+            # The real runner has three separately bounded 15-second stages.
+            # Allow their combined bound and teardown on a busy Windows host.
+            response = urlopen(req, timeout=65)
         except HTTPError as error:
             response = error
         with response:
