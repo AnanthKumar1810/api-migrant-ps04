@@ -1,0 +1,73 @@
+{
+  "recorded_at": "2026-12-12T12:19:25.674598+00:00",
+  "python": "3.12.10",
+  "total_tests": 139,
+  "all_passed": true,
+  "suites": [
+    {
+      "suite": "tests_engine",
+      "tests": 20,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 11.031
+    },
+    {
+      "suite": "test_workflow",
+      "tests": 23,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 24.953
+    },
+    {
+      "suite": "tests_model",
+      "tests": 9,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 0.422
+    },
+    {
+      "suite": "tests_feedback",
+      "tests": 13,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 0.61
+    },
+    {
+      "suite": "tests_guards",
+      "tests": 19,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 0.297
+    },
+    {
+      "suite": "tests_benchmark",
+      "tests": 6,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 0.5
+    },
+    {
+      "suite": "tests_semantics",
+      "tests": 22,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 14.64
+    },
+    {
+      "suite": "tests_response_workflow",
+      "tests": 13,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 16.594
+    },
+    {
+      "suite": "tests_isolation",
+      "tests": 14,
+      "exit_code": 0,
+      "passed": true,
+      "seconds": 27.689
+    }
+  ],
+  "note": "Model and feedback provider tests are mocked; actual live provider evidence is recorded separately.",
+  "final_targeted_recheck": "14 real isolation tests passed after file-execution observation and identical-environment guards; eight unchanged suites previously passed."
+}

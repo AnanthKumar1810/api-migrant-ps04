@@ -1,4 +1,4 @@
-"""Extract and exercise a Migration Studio 1.3 release without provider keys.
+"""Extract and exercise a Migration Studio 1.4 release without provider keys.
 
 Run with Python 3.12+: python tools/verify_migration_release.py --archives DIR --workdir NEW_DIRECTORY
 The work directory is kept for inspection; an existing directory is never overwritten.
@@ -23,7 +23,7 @@ def main():
     args.workdir.mkdir(parents=True, exist_ok=False)
     results = []
     for kind in ('Windows', 'Source'):
-        archive_path = args.archives / ('API_Migration_Agent_1_3_' + kind + '.zip')
+        archive_path = args.archives / ('API_Migration_Agent_1_4_' + kind + '.zip')
         target = (args.workdir / kind.lower()).resolve()
         target.mkdir()
         with zipfile.ZipFile(archive_path) as archive:
@@ -52,7 +52,7 @@ def main():
                 with urlopen(url + route, timeout=120) as response:
                     return json.load(response)
             status = get('/api/status')
-            assert status['version'] == '1.3.0'
+            assert status['version'] == '1.4.0'
             token = status['csrf_token']
             def post(route, payload):
                 request = Request(url + route, data=json.dumps(payload).encode(),
@@ -63,7 +63,7 @@ def main():
                 return post('/api/runs/' + run['id'] + '/candidate', {'revision': run['revision'], 'finding_id': finding, 'mapping_confirmed': True})
             def approve(run):
                 return post('/api/runs/' + run['id'] + '/approve', {'revision': run['revision'], 'reviewed': True,
-                    'candidate_hash': run['candidate']['candidate_hash'], 'semantic_mapping_hash': run['candidate'].get('semantic_mapping_hash')})
+                    'candidate_hash': run['candidate']['candidate_hash'], 'semantic_mapping_hash': run['candidate'].get('semantic_mapping_hash'), 'verification_plan_hash': run.get('verification_plan_hash')})
             run = post('/api/analyze', {'input': get('/api/sample')})
             run = approve(candidate(run, next(f['id'] for f in run['analysis']['findings'] if f['repair_supported'])))
             run = post('/api/runs/' + run['id'] + '/verify', {'revision': run['revision'], 'execute_confirmed': True})
@@ -99,13 +99,23 @@ def main():
             exported = get('/api/runs/' + run['id'] + '/export')
             assert exported['verification_status'] == 'passed_mapping_examples_only'
             assert not exported['application_code_verified'] and not run['verification']['executed']
-            result.update(custom_source_execution='refused', custom_response_examples='passed_without_code_execution',
+            example = get('/api/custom-example')
+            custom = response_candidate(example['input'])
+            custom = post('/api/runs/' + custom['id'] + '/verification-plan', {'revision': custom['revision'], 'plan': example['plan'], 'tests_reviewed': True})
+            custom = approve(custom)
+            custom = post('/api/runs/' + custom['id'] + '/verify-custom', {'revision': custom['revision'], 'execute_confirmed': True, 'verification_plan_hash': custom['verification_plan_hash']})
+            assert custom['verification']['status'] == 'passed', custom['verification']
+            assert custom['verification']['regression_demonstrated']
+            assert [r['passed'] for r in custom['verification']['matrix']] == [0, 3]
+            assert get('/api/runs/' + custom['id'] + '/export')['verification_status'] == 'passed_supplied_isolated_checks'
+            result['custom_isolated_workflow'] = 'original 0/3; candidate 3/3; real boundary qualified'
+            result.update(custom_source_execution_without_plan='refused', custom_response_examples='passed_without_code_execution',
                           bundled_runtime_startup='passed', provider_credentials_required=False)
         finally:
             process.terminate()
             process.wait(timeout=10)
         results.append(result)
-    (args.archives / 'API_Migration_Agent_1_3_Package_Check.json').write_text(json.dumps(results, indent=2), encoding='utf-8')
+    (args.archives / 'API_Migration_Agent_1_4_Package_Check.json').write_text(json.dumps(results, indent=2), encoding='utf-8')
     print(json.dumps(results, indent=2))
 
 

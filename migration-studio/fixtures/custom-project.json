@@ -1,0 +1,132 @@
+{
+  "input": {
+    "name": "Custom billing project \u00b7 isolated maintained tests",
+    "old_spec": {
+      "openapi": "3.0.3",
+      "info": {
+        "title": "Registered synthetic invoice API",
+        "version": "1.0"
+      },
+      "servers": [
+        {
+          "url": "https://invoice.example.test"
+        }
+      ],
+      "paths": {
+        "/invoice": {
+          "get": {
+            "operationId": "getInvoice",
+            "parameters": [
+              {
+                "name": "customer_id",
+                "in": "query",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            ],
+            "responses": {
+              "200": {
+                "description": "Invoice response",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "total"
+                      ],
+                      "properties": {
+                        "total": {
+                          "type": "number",
+                          "description": "Invoice amount in major USD units; legacy client returns a float."
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "new_spec": {
+      "openapi": "3.0.3",
+      "info": {
+        "title": "Registered synthetic invoice API",
+        "version": "2.0"
+      },
+      "servers": [
+        {
+          "url": "https://invoice.example.test"
+        }
+      ],
+      "paths": {
+        "/invoice": {
+          "get": {
+            "operationId": "getInvoice",
+            "parameters": [
+              {
+                "name": "customer_id",
+                "in": "query",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            ],
+            "responses": {
+              "200": {
+                "description": "Invoice response",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "required": [
+                        "billing"
+                      ],
+                      "properties": {
+                        "billing": {
+                          "type": "object",
+                          "required": [
+                            "amount_cents"
+                          ],
+                          "properties": {
+                            "amount_cents": {
+                              "type": "integer",
+                              "description": "Invoice amount in integer USD cents."
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "files": [
+      {
+        "path": "client.py",
+        "content": "\"\"\"Custom billing application; maintained checks are supplied separately.\"\"\"\nimport httpx\n\nAPI_BASE_URL = \"https://invoice.example.test\"\n\n\ndef get_total(customer_id):\n    response = httpx.get(f\"{API_BASE_URL}/invoice\", params={\"customer_id\": customer_id})\n    response.raise_for_status()\n    data = response.json()\n    return data[\"total\"]\n"
+      },
+      {
+        "path": "service.py",
+        "content": "\"\"\"Custom downstream consumer; its public result shape must stay stable.\"\"\"\nfrom client import get_total\n\n\ndef invoice_summary(customer_id):\n    amount = get_total(customer_id)\n    return {\"amount\": amount, \"display\": f\"USD {amount:.2f}\"}\n"
+      }
+    ]
+  },
+  "plan": {
+    "files": [
+      {
+        "path": "test_billing.py",
+        "content": "import unittest\nfrom unittest.mock import patch\nimport httpx\nfrom client import get_total\nfrom service import invoice_summary\n\nclass BillingTests(unittest.TestCase):\n    def check_amount(self, cents, expected):\n        def new_api(url, params):\n            self.assertEqual(params['customer_id'], 'Customer \\u2713')\n            return httpx.Response(200, json={'billing': {'amount_cents': cents}},\n                                  request=httpx.Request('GET', url, params=params))\n        with patch('httpx.get', side_effect=new_api):\n            self.assertEqual(get_total('Customer \\u2713'), expected)\n            self.assertIsInstance(get_total('Customer \\u2713'), float)\n            self.assertEqual(invoice_summary('Customer \\u2713'),\n                             {'amount': expected, 'display': f'USD {expected:.2f}'})\n\n    def test_fractional(self): self.check_amount(12345, 123.45)\n    def test_zero(self): self.check_amount(0, 0.0)\n    def test_negative(self): self.check_amount(-125, -1.25)\n"
+      }
+    ],
+    "timeout_seconds": 10
+  }
+}

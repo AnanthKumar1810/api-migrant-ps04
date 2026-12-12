@@ -1,0 +1,18 @@
+test_extra_test_file_never_enters_accepted_candidate (__main__.RetryTests.test_extra_test_file_never_enters_accepted_candidate) ... ok
+test_invalid_budget_has_no_network_call (__main__.RetryTests.test_invalid_budget_has_no_network_call) ... ok
+test_invalid_then_valid_uses_exact_feedback_and_review_comment (__main__.RetryTests.test_invalid_then_valid_uses_exact_feedback_and_review_comment) ... ok
+test_provider_authentication_failure_does_not_retry (__main__.RetryTests.test_provider_authentication_failure_does_not_retry) ... ok
+test_retry_budget_stops_after_three_invalid_proposals (__main__.RetryTests.test_retry_budget_stops_after_three_invalid_proposals) ... ok
+test_comment_requires_bounded_text_and_existing_candidate (__main__.ReviewLifecycleTests.test_comment_requires_bounded_text_and_existing_candidate) ... ok
+test_comment_revokes_approval_and_blocks_stale_action (__main__.ReviewLifecycleTests.test_comment_revokes_approval_and_blocks_stale_action) ... ok
+test_failed_generation_persists_trace_and_requires_reload (__main__.ReviewLifecycleTests.test_failed_generation_persists_trace_and_requires_reload) ... ok
+test_failed_verification_remains_failed_without_model_repair (__main__.ReviewLifecycleTests.test_failed_verification_remains_failed_without_model_repair) ... ok
+test_model_receives_review_context_and_explicit_attempt_budget (__main__.ReviewLifecycleTests.test_model_receives_review_context_and_explicit_attempt_budget) ... ok
+test_rejection_preserves_diff_comment_and_new_attempt_needs_approval (__main__.ReviewLifecycleTests.test_rejection_preserves_diff_comment_and_new_attempt_needs_approval) ... ok
+test_review_history_tampering_is_detected (__main__.ReviewLifecycleTests.test_review_history_tampering_is_detected) ... ok
+test_trace_rejects_altered_event_and_truncation (__main__.ReviewLifecycleTests.test_trace_rejects_altered_event_and_truncation) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 0.232s
+
+OK

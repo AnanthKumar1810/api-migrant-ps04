@@ -1,0 +1,38 @@
+{
+  "profile": "linux-bwrap-offline-unittest/1",
+  "qualified": true,
+  "checks": {
+    "non_root": true,
+    "pid_namespace": true,
+    "clean_environment": true,
+    "windows_mount_hidden": true,
+    "host_home_hidden": true,
+    "host_canary_hidden": true,
+    "readonly_source": true,
+    "source_write_blocked": true,
+    "tests_write_blocked": true,
+    "root_write_blocked": true,
+    "proc_write_blocked": true,
+    "fork_blocked": true,
+    "exec_blocked": true,
+    "socket_family_2_blocked": true,
+    "socket_family_10_blocked": true,
+    "socket_family_1_blocked": true,
+    "socket_family_40_blocked": true,
+    "scratch_available": true,
+    "memory_limit": true,
+    "cpu_limit": true,
+    "seccomp_active": true,
+    "capabilities_dropped": true
+  },
+  "kernel": "6.18.58.1-microsoft-standard-WSL2",
+  "python": "3.14.4",
+  "runner_sha256": "f72767da213172eee5394f6615d0e68ffa0db75e287addba713c0e72a62dc089",
+  "limits": {
+    "memory_mib": 384,
+    "cpu_seconds": 5,
+    "scratch_mib": 32,
+    "output_bytes": 128000
+  },
+  "checked_at_unix": 1797087376.6063147
+}

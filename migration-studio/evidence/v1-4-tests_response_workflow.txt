@@ -1,0 +1,18 @@
+test_01_semantic_confirmation_is_required_and_invalid_input_preserves_revision (__main__.ResponseWorkflowTests.test_01_semantic_confirmation_is_required_and_invalid_input_preserves_revision) ... ok
+test_02_data_only_pass_never_claims_application_verification (__main__.ResponseWorkflowTests.test_02_data_only_pass_never_claims_application_verification) ... ok
+test_03_wrong_conversion_fails_data_checks (__main__.ResponseWorkflowTests.test_03_wrong_conversion_fails_data_checks) ... ok
+test_04_changing_mapping_clears_candidate_approval_and_results (__main__.ResponseWorkflowTests.test_04_changing_mapping_clears_candidate_approval_and_results) ... ok
+test_05_rejection_preserves_mapping_and_diff_but_requires_new_approval (__main__.ResponseWorkflowTests.test_05_rejection_preserves_mapping_and_diff_but_requires_new_approval) ... ok
+test_06_approval_is_bound_to_mapping_hash (__main__.ResponseWorkflowTests.test_06_approval_is_bound_to_mapping_hash) ... ok
+test_07_custom_source_can_check_data_but_never_execute (__main__.ResponseWorkflowTests.test_07_custom_source_can_check_data_but_never_execute) ... ok
+test_08_malformed_duplicate_and_nonfinite_examples_do_not_mutate_state (__main__.ResponseWorkflowTests.test_08_malformed_duplicate_and_nonfinite_examples_do_not_mutate_state) ... ok
+test_09_data_checks_require_separate_review_confirmation (__main__.ResponseWorkflowTests.test_09_data_checks_require_separate_review_confirmation) ... ok
+test_10_registered_profile_runs_real_two_file_checks_and_exports_junit (__main__.ResponseWorkflowTests.test_10_registered_profile_runs_real_two_file_checks_and_exports_junit) ... ok
+test_11_mapping_and_trace_survive_restart_and_detect_tampering (__main__.ResponseWorkflowTests.test_11_mapping_and_trace_survive_restart_and_detect_tampering) ... ok
+test_12_data_only_checks_do_not_offer_junit_application_tests (__main__.ResponseWorkflowTests.test_12_data_only_checks_do_not_offer_junit_application_tests) ... ok
+test_13_formulas_and_unrelated_mapping_fields_are_rejected (__main__.ResponseWorkflowTests.test_13_formulas_and_unrelated_mapping_fields_are_rejected) ... ok
+
+----------------------------------------------------------------------
+Ran 13 tests in 16.328s
+
+OK

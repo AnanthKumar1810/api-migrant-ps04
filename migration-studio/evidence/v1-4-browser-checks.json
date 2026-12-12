@@ -1,0 +1,24 @@
+{
+  "run_id": "run-3d2b4155c77e4ac6f86fe266",
+  "version": "1.4.0",
+  "observed_ui_flow": [
+    "load custom project and maintained tests",
+    "analyze contracts",
+    "confirm nested response paths and division by 100",
+    "prepare and review patch",
+    "save separate maintained tests",
+    "missing isolation blocked without fallback",
+    "resume saved review after server restart",
+    "22 qualification checks passed",
+    "approve candidate and test plan",
+    "separate execution consent",
+    "original 0/3; candidate 3/3",
+    "editing test draft clears execution consent",
+    "handoff shows exact scope and download links"
+  ],
+  "console_errors_after_reload": [],
+  "artifact_routes": "review JSON, patch and trace returned HTTP 200 with attachment headers",
+  "browser_download_observation": "Browser download automation did not complete; artifact responses were independently verified through HTTP.",
+  "screenshot": "v1-4-custom-handoff.jpg",
+  "scope": "Local synthetic custom billing project; no real customer repository or live external API."
+}

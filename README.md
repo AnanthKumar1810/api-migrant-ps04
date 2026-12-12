@@ -1,3 +1,13 @@
+# Current app: Migration Studio 1.4
+
+Custom Python migration verification now runs supplied offline unittest files in qualified Linux isolation. Review the patch and test plan before execution; no custom code runs on the Windows host. [Run guide and limits](migration-studio/README.md) · [Qualification](migration-studio/QUALIFICATION.html).
+
+Download [Windows 1.4](downloads/API_Migration_Agent_1_4_Windows.zip) or [Source 1.4](downloads/API_Migration_Agent_1_4_Source.zip). The Windows app bundles Python; custom execution additionally requires WSL2 Ubuntu with Python and bubblewrap. Registered demos, review and JSON-only checks remain available without WSL.
+
+---
+
+Historical release information follows.
+
 # Migration Studio 1.3.0 — explicit response semantics
 
 The latest application adds reviewed nested response mappings and two clearly

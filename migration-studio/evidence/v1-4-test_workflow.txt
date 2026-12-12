@@ -1,0 +1,28 @@
+test_01_initial_export_cannot_claim_verification (__main__.WorkflowTests.test_01_initial_export_cannot_claim_verification) ... ok
+test_02_mapping_confirmation_is_required (__main__.WorkflowTests.test_02_mapping_confirmation_is_required) ... ok
+test_03_exact_candidate_review_is_required (__main__.WorkflowTests.test_03_exact_candidate_review_is_required) ... ok
+test_04_execution_requires_approval_and_explicit_intent (__main__.WorkflowTests.test_04_execution_requires_approval_and_explicit_intent) ... ok
+test_05_stale_screen_cannot_approve (__main__.WorkflowTests.test_05_stale_screen_cannot_approve) ... ok
+test_06_fixture_runs_real_red_to_green_checks (__main__.WorkflowTests.test_06_fixture_runs_real_red_to_green_checks) ... ok
+test_07_custom_source_is_never_executed_as_registered_sample (__main__.WorkflowTests.test_07_custom_source_is_never_executed_as_registered_sample) ... ok
+test_08_source_paths_cannot_escape_workspace (__main__.WorkflowTests.test_08_source_paths_cannot_escape_workspace) ... ok
+test_09_mutation_requires_csrf (__main__.WorkflowTests.test_09_mutation_requires_csrf) ... ok
+test_10_invalid_contract_has_actionable_error (__main__.WorkflowTests.test_10_invalid_contract_has_actionable_error) ... ok
+test_11_rejected_finding_id_does_not_mutate_run (__main__.WorkflowTests.test_11_rejected_finding_id_does_not_mutate_run) ... ok
+test_12_history_and_review_survive_server_restart (__main__.WorkflowTests.test_12_history_and_review_survive_server_restart) ... ok
+test_13_reject_requires_a_candidate_and_clears_approval (__main__.WorkflowTests.test_13_reject_requires_a_candidate_and_clears_approval) ... ok
+test_14_changed_candidate_cannot_be_approved_executed_or_exported (__main__.WorkflowTests.test_14_changed_candidate_cannot_be_approved_executed_or_exported) ... ok
+test_15_inconsistent_persisted_pass_is_not_exported_as_evidence (__main__.WorkflowTests.test_15_inconsistent_persisted_pass_is_not_exported_as_evidence) ... ok
+test_16_model_generation_requires_separate_data_consent (__main__.WorkflowTests.test_16_model_generation_requires_separate_data_consent) ... ok
+test_17_malformed_contract_shapes_are_actionable_input_errors (__main__.WorkflowTests.test_17_malformed_contract_shapes_are_actionable_input_errors) ... ok
+test_18_source_bounds_and_duplicate_names_are_rejected (__main__.WorkflowTests.test_18_source_bounds_and_duplicate_names_are_rejected) ... ok
+test_19_input_identity_is_checked_when_loading_and_exporting (__main__.WorkflowTests.test_19_input_identity_is_checked_when_loading_and_exporting) ... ok
+test_20_regeneration_clears_prior_approval_and_verification (__main__.WorkflowTests.test_20_regeneration_clears_prior_approval_and_verification) ... ok
+test_21_unapproved_patch_export_remains_explicitly_unverified (__main__.WorkflowTests.test_21_unapproved_patch_export_remains_explicitly_unverified) ... ok
+test_22_display_name_does_not_change_registered_execution_identity (__main__.WorkflowTests.test_22_display_name_does_not_change_registered_execution_identity) ... ok
+test_23_shadowed_module_is_not_an_automatic_repair (__main__.WorkflowTests.test_23_shadowed_module_is_not_an_automatic_repair) ... ok
+
+----------------------------------------------------------------------
+Ran 23 tests in 24.679s
+
+OK

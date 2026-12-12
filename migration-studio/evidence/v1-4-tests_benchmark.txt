@@ -1,0 +1,11 @@
+test_exact_expected_edit_has_no_unrelated_segments (__main__.BenchmarkTests.test_exact_expected_edit_has_no_unrelated_segments) ... ok
+test_global_replacement_records_unrelated_identifier_edits (__main__.BenchmarkTests.test_global_replacement_records_unrelated_identifier_edits) ... ok
+test_manual_no_edit_and_review_signal_are_separate (__main__.BenchmarkTests.test_manual_no_edit_and_review_signal_are_separate) ... ok
+test_naive_does_not_mutate_shared_fixtures (__main__.BenchmarkTests.test_naive_does_not_mutate_shared_fixtures) ... ok
+test_oracles_have_unique_ids_and_valid_source (__main__.BenchmarkTests.test_oracles_have_unique_ids_and_valid_source) ... ok
+test_worker_parses_but_never_executes_source (__main__.BenchmarkTests.test_worker_parses_but_never_executes_source) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.266s
+
+OK

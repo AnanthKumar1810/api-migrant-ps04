@@ -19,6 +19,7 @@ ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import engine
 import model
+import isolated_verification
 
 
 def now():
@@ -76,6 +77,8 @@ class Workflow:
         fields = ('candidate_history', 'review_feedback', 'generation_failures', 'file_states')
         if run.get('state_binding_version') == 2:
             fields += ('semantic_mapping', 'semantic_mapping_history', 'semantic_mapping_preview')
+        if 'verification_plan' in run:
+            fields += ('verification_plan', 'verification_plan_history')
         return {k: run.get(k) for k in fields}
 
     def event(self, run, action, details=None):
@@ -141,10 +144,17 @@ class Workflow:
             raise RuntimeError('Stored approval no longer matches the candidate. Review again.')
         if run.get('approved') and run['approval'].get('semantic_mapping_hash') != run['candidate'].get('semantic_mapping_hash'):
             raise RuntimeError('Stored approval no longer matches the semantic mapping. Review again.')
+        plan_hash = digest(run['verification_plan']) if run.get('verification_plan') else None
+        if run.get('verification_plan_hash') != plan_hash:
+            raise RuntimeError('Stored verification plan identity changed.')
+        if run.get('approved') and run['approval'].get('verification_plan_hash') != plan_hash:
+            raise RuntimeError('Stored approval no longer matches the verification plan. Review again.')
         if run.get('verification') and (digest(run['verification']) != run.get('verification_hash') or run['verification'].get('candidate_hash') != run['candidate']['candidate_hash']):
             raise RuntimeError('Stored verification changed or no longer matches this candidate. Run verification again.')
         if run.get('verification') and run['verification'].get('semantic_mapping_hash') != run['candidate'].get('semantic_mapping_hash'):
             raise RuntimeError('Stored checks no longer match this semantic mapping. Verify again.')
+        if run.get('verification', {}) and run['verification'].get('mode') == 'isolated_custom_unittest' and run['verification'].get('verification_plan_hash') != plan_hash:
+            raise RuntimeError('Stored custom checks no longer match the test plan.')
         return run
 
     def analyze(self, inputs):
@@ -157,7 +167,7 @@ class Workflow:
                'verification': None, 'stage': 'impact', 'revision': 1, 'events': [],
                'verification_supported': engine.verification_profile(inputs) is not None,
                'verification_profile': engine.verification_profile(inputs),
-               'verification_reason': 'Only exact registered first-party profiles execute. Custom response mappings can check paired JSON examples without executing uploaded code.',
+               'verification_reason': 'Custom source requires a reviewed offline unittest plan and qualified Linux isolation. JSON-only mapping checks are also available.',
                'trace_version': 1, 'candidate_history': [], 'review_feedback': [], 'generation_failures': [],
                'state_binding_version': 2, 'semantic_mapping': None, 'semantic_mapping_history': [], 'semantic_mapping_preview': None}
         self.file_states(run, 'DISCOVERED')
@@ -172,7 +182,21 @@ class Workflow:
         run = copy.deepcopy(current)
         if digest(run['input']) != run['input_hash']:
             raise RuntimeError('The stored source changed; start a new analysis before continuing.')
-        if action == 'map-response':
+        if action == 'verification-plan':
+            if body.get('tests_reviewed') is not True:
+                raise ValueError('Review the maintained tests and offline execution limits before saving.')
+            if len(run.get('verification_plan_history', [])) >= 20:
+                raise ValueError('This migration reached 20 test plan changes. Start a new analysis.')
+            value = json.loads(body['plan_json'], object_pairs_hook=pairs_unique) if isinstance(body.get('plan_json'), str) else body.get('plan')
+            prepared = isolated_verification.plan(value, run['input']['files'])
+            run.update(verification_plan=prepared, verification_plan_hash=digest(prepared), approved=False, approval=None, verification=None,
+                       verification_hash=None, stage='review' if run.get('candidate') else 'impact')
+            run.setdefault('verification_plan_history', []).append({'at': now(), 'plan_hash': digest(prepared)})
+            attempt = self.active_attempt(run)
+            if attempt:
+                attempt.update(decision='awaiting_approval', verification=None)
+            self.file_states(run, 'AWAITING_APPROVAL')
+        elif action == 'map-response':
             if body.get('semantics_confirmed') is not True:
                 raise ValueError('Confirm the field meaning and conversion rule before saving the semantic mapping.')
             if len(run.get('semantic_mapping_history', [])) >= 20:
@@ -236,9 +260,14 @@ class Workflow:
                 raise ValueError('Review and approve the exact candidate displayed.')
             if candidate.get('semantic_mapping_hash') != body.get('semantic_mapping_hash'):
                 raise ValueError('Review and approve the exact semantic mapping bound to this candidate.')
+            plan_hash = digest(run['verification_plan']) if run.get('verification_plan') else None
+            if body.get('verification_plan_hash') != plan_hash:
+                raise ValueError('Review and approve the saved verification plan with this candidate.')
             run['approved'] = True
             run['approval'] = {'candidate_hash': candidate['candidate_hash'], 'at': now(), 'scope': 'This exact candidate for verification; no repository apply or merge.', 'actor': 'Local operator (not authenticated identity)'}
             run['approval']['semantic_mapping_hash'] = candidate.get('semantic_mapping_hash')
+            if plan_hash:
+                run['approval']['verification_plan_hash'] = plan_hash
             run['stage'] = 'approved'
             attempt = self.active_attempt(run)
             if attempt:
@@ -273,14 +302,20 @@ class Workflow:
             if attempt:
                 attempt.update(decision='awaiting_approval', review_comment=comment, verification=None)
             self.file_states(run, 'AWAITING_APPROVAL')
-        elif action in ('verify', 'verify-examples'):
+        elif action in ('verify', 'verify-examples', 'verify-custom'):
             if not run['candidate'] or not run['approved'] or not run['approval']:
                 raise ValueError('Approve the candidate before verification.')
             if run['approval']['candidate_hash'] != run['candidate']['candidate_hash']:
                 raise RuntimeError('Candidate changed since approval. Review it again.')
             if run['approval'].get('semantic_mapping_hash') != run['candidate'].get('semantic_mapping_hash'):
                 raise RuntimeError('Mapping changed since approval. Review it again.')
-            if action == 'verify-examples':
+            if action == 'verify-custom':
+                if body.get('execute_confirmed') is not True or not run.get('verification_plan'):
+                    raise ValueError('Save a maintained test plan, approve it with the patch, and explicitly confirm isolated execution.')
+                if body.get('verification_plan_hash') != digest(run['verification_plan']):
+                    raise ValueError('Execution must match the exact approved test plan.')
+                verification = isolated_verification.verify(run['input'], run['candidate'], run['verification_plan'])
+            elif action == 'verify-examples':
                 if body.get('examples_confirmed') is not True or not run['candidate'].get('semantic_mapping'):
                     raise ValueError('Review the explicit response mapping and confirm its paired expected JSON examples.')
                 if 'examples_json' in body:
@@ -297,14 +332,14 @@ class Workflow:
             elif body.get('execute_confirmed') is not True:
                 raise ValueError('Explicitly confirm running the registered sample checks.')
             elif engine.verification_profile(run['input']) is None:
-                raise ValueError('Execution is unavailable for custom projects. Download an unverified patch and run your own checks in a qualified environment.')
+                raise ValueError('For custom projects, save an offline unittest plan and use isolated custom verification. No host execution fallback is allowed.')
             else:
                 verification = engine.verify(run['input'], run['candidate'])
             run.update(verification=verification, verification_hash=digest(verification), stage='results')
             attempt = self.active_attempt(run)
             if attempt:
                 attempt['verification'] = copy.deepcopy(verification)
-            self.file_states(run, 'TESTS_PASSED_DECLARED_FIXTURE' if verification['status'] == 'passed' else
+            self.file_states(run, ('TESTS_PASSED_SUPPLIED_ISOLATED_CHECKS' if verification.get('mode') == 'isolated_custom_unittest' else 'TESTS_PASSED_DECLARED_FIXTURE') if verification['status'] == 'passed' else
                              'MAPPING_EXAMPLES_PASSED_CODE_UNVERIFIED' if verification['status'] == 'data_passed' else 'CHECKS_FAILED')
         else:
             raise LookupError('Action was not found.')
@@ -313,7 +348,8 @@ class Workflow:
             'review_comment': run.get('review_feedback', [])[-1:] if action in ('comment', 'reject') else [],
             'attempt': self.active_attempt(run) if action == 'candidate' else None,
             'semantic_mapping': run.get('semantic_mapping') if action == 'map-response' else None,
-            'verification': run.get('verification') if action in ('verify', 'verify-examples') else None})
+            'verification': run.get('verification') if action in ('verify', 'verify-examples', 'verify-custom') else None,
+            'verification_plan_hash': digest(run['verification_plan']) if run.get('verification_plan') else None})
         self.save(run)
         return run
 
@@ -322,7 +358,7 @@ class Workflow:
         verified = bool(run.get('approved') and run.get('verification') and run['verification'].get('status') == 'passed' and run['verification'].get('executed'))
         data_passed = bool(run.get('approved') and run.get('verification') and run['verification'].get('status') == 'data_passed')
         return {'format': 'migration-studio-review/1', 'exported_at': now(),
-                'verification_status': 'passed_declared_sample_checks' if verified else 'passed_mapping_examples_only' if data_passed else 'not_verified',
+                'verification_status': ('passed_supplied_isolated_checks' if run['verification'].get('mode') == 'isolated_custom_unittest' else 'passed_declared_sample_checks') if verified else 'passed_mapping_examples_only' if data_passed else 'not_verified',
                 'application_code_verified': verified, 'mapping_examples_passed': data_passed,
                 'production_readiness': 'Not established. Only declared checks are covered; review rollout and untested behavior separately.',
                 'source_repository_modified': False, 'run': run,
@@ -330,7 +366,7 @@ class Workflow:
 
 
 class Handler(BaseHTTPRequestHandler):
-    server_version = 'MigrationStudio/1.3'
+    server_version = 'MigrationStudio/1.4'
 
     def log_message(self, fmt, *args):
         pass
@@ -365,7 +401,9 @@ class Handler(BaseHTTPRequestHandler):
                 if route == '/api/status':
                     recent = sorted(workflow.runs.values(), key=lambda r: r['updated_at'], reverse=True)
                     runs = [{'id': r['id'], 'name': r['name'], 'stage': r['stage'], 'updated_at': r['updated_at']} for r in recent]
-                    return self.reply({'version': '1.3.0', 'csrf_token': workflow.token, 'model': model.status(), 'execution': {'sample_only': True, 'data_only_response_checks': True}, 'runs': runs})
+                    return self.reply({'version': '1.4.0', 'csrf_token': workflow.token, 'model': model.status(), 'execution': {'sample_only': False, 'custom_offline_unittest': True, 'qualification_required': True, 'data_only_response_checks': True}, 'runs': runs})
+                if route == '/api/custom-example':
+                    return self.reply(json.loads((ROOT / 'fixtures' / 'custom-project.json').read_text(encoding='utf-8')))
                 if route == '/api/sample':
                     return self.reply(engine.sample_input())
                 if route == '/api/response-sample':
@@ -441,7 +479,9 @@ class Handler(BaseHTTPRequestHandler):
             with self.server.workflow.lock:
                 if route == '/api/analyze':
                     return self.reply(self.server.workflow.analyze(body.get('input')))
-                match = re.fullmatch(r'/api/runs/(run-[a-f0-9]{24})/(candidate|approve|verify|reject|comment|map-response|verify-examples)', route)
+                if route == '/api/isolation/doctor':
+                    return self.reply(isolated_verification.doctor())
+                match = re.fullmatch(r'/api/runs/(run-[a-f0-9]{24})/(candidate|approve|verify|reject|comment|map-response|verify-examples|verification-plan|verify-custom)', route)
                 if not match:
                     raise LookupError('Action was not found.')
                 return self.reply(self.server.workflow.act(*match.groups(), body))

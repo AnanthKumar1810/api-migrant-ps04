@@ -1,0 +1,24 @@
+test_alias_reused_after_call_is_not_rewritten (__main__.GuardTests.test_alias_reused_after_call_is_not_rewritten) ... ok
+test_compile_gate_detects_invalid_control_flow_without_execution (__main__.GuardTests.test_compile_gate_detects_invalid_control_flow_without_execution) ... ok
+test_conditional_alias_cannot_dominate_call (__main__.GuardTests.test_conditional_alias_cannot_dominate_call) ... ok
+test_endpoint_conversion_does_not_bundle_changed_response (__main__.GuardTests.test_endpoint_conversion_does_not_bundle_changed_response) ... ok
+test_endpoint_conversion_rejects_new_credentials (__main__.GuardTests.test_endpoint_conversion_rejects_new_credentials) ... ok
+test_endpoint_conversion_rejects_server_path_prefix (__main__.GuardTests.test_endpoint_conversion_rejects_server_path_prefix) ... ok
+test_endpoint_conversion_rejects_unresolved_imported_function (__main__.GuardTests.test_endpoint_conversion_rejects_unresolved_imported_function) ... ok
+test_endpoint_conversion_requires_explicit_origins (__main__.GuardTests.test_endpoint_conversion_requires_explicit_origins) ... ok
+test_extra_non_target_edit_is_rejected (__main__.GuardTests.test_extra_non_target_edit_is_rejected) ... ok
+test_global_alias_is_not_local_provenance (__main__.GuardTests.test_global_alias_is_not_local_provenance) ... ok
+test_multiple_application_files_are_changed_but_tests_are_preserved (__main__.GuardTests.test_multiple_application_files_are_changed_but_tests_are_preserved) ... ok
+test_required_header_is_visible_without_inventing_value (__main__.GuardTests.test_required_header_is_visible_without_inventing_value) ... ok
+test_shadowed_base_url_cannot_establish_declared_origin (__main__.GuardTests.test_shadowed_base_url_cannot_establish_declared_origin) ... ok
+test_test_edit_is_refused_even_with_declared_span (__main__.GuardTests.test_test_edit_is_refused_even_with_declared_span) ... ok
+test_test_path_patterns_are_protected (__main__.GuardTests.test_test_path_patterns_are_protected) ... ok
+test_third_alias_hop_requires_manual_review (__main__.GuardTests.test_third_alias_hop_requires_manual_review) ... ok
+test_unchanged_response_ref_does_not_hide_changed_schema (__main__.GuardTests.test_unchanged_response_ref_does_not_hide_changed_schema) ... ok
+test_validator_rejects_cosmetic_and_empty_changes (__main__.GuardTests.test_validator_rejects_cosmetic_and_empty_changes) ... ok
+test_validator_rejects_silent_symbol_truncation (__main__.GuardTests.test_validator_rejects_silent_symbol_truncation) ... ok
+
+----------------------------------------------------------------------
+Ran 19 tests in 0.021s
+
+OK

@@ -1,12 +1,1 @@
-Migration Studio 1.3 — 125/125 tests passed
-
-tests_engine: 20 passed (10.953 seconds)
-test_workflow: 23 passed (25.797 seconds)
-tests_model: 9 passed (0.468 seconds)
-tests_feedback: 13 passed (0.641 seconds)
-tests_guards: 19 passed (0.312 seconds)
-tests_benchmark: 6 passed (0.594 seconds)
-tests_semantics: 22 passed (14.875 seconds)
-tests_response_workflow: 13 passed (17.016 seconds)
-
-Real browser: wrong units 6/0/0; corrected mapping 6/0/6; rejection, re-approval, data-only malformed/fail/pass, no uploaded-code execution, four downloads, desktop/mobile handoff. See SEMANTIC_MAPPINGS.html and evidence/v1-3-*.
+Migration Studio 1.4: 139/139 tests passed. Real Linux qualification: 22/22 checks passed. Custom migration: original 0/3, candidate 3/3. See QUALIFICATION.html and evidence/v1-4-* for exact scope and limits.
