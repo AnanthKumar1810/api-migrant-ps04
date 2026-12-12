@@ -1,0 +1,85 @@
+{
+  "name": "Synthetic billing lookup \u2014 query parameter review",
+  "files": [
+    {
+      "path": "billing/client.py",
+      "content": "\"\"\"Synthetic integration example. This is not a third-party validated client.\"\"\"\nimport requests as transport\n\n\ndef lookup_customer(customer_id):\n    response = transport.get(\n        \"https://billing.example.test/customers\",\n        params={\"user_id\": customer_id, \"include\": \"balance\"},\n        timeout=10,\n    )\n    response.raise_for_status()\n    return response.json()\n"
+    }
+  ],
+  "old_spec": {
+    "openapi": "3.0.3",
+    "info": {
+      "title": "Synthetic Billing API",
+      "version": "1.0"
+    },
+    "paths": {
+      "/customers": {
+        "get": {
+          "parameters": [
+            {
+              "name": "user_id",
+              "in": "query",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "include",
+              "in": "query",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "balance"
+                ]
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Customer balance"
+            }
+          }
+        }
+      }
+    }
+  },
+  "new_spec": {
+    "openapi": "3.0.3",
+    "info": {
+      "title": "Synthetic Billing API",
+      "version": "2.0"
+    },
+    "paths": {
+      "/customers": {
+        "get": {
+          "parameters": [
+            {
+              "name": "customer_id",
+              "in": "query",
+              "required": true,
+              "schema": {
+                "type": "string"
+              }
+            },
+            {
+              "name": "include",
+              "in": "query",
+              "schema": {
+                "type": "string",
+                "enum": [
+                  "balance"
+                ]
+              }
+            }
+          ],
+          "responses": {
+            "200": {
+              "description": "Customer balance"
+            }
+          }
+        }
+      }
+    }
+  }
+}

@@ -1,3 +1,87 @@
+# API Migration Agent — Migration Studio 1.1.0
+
+The current browser application is in [migration-studio/](migration-studio/).
+It compares supported OpenAPI 3.0 JSON contracts, finds direct Python client
+usages, prepares a constrained request/query key rename, asks for mapping and
+patch approval, verifies the registered sample, and exports patch/evidence files.
+Optional Gemini/OpenAI assistance requires explicit source-sharing consent and
+is checked against the same allowed edit. Deterministic mode needs no provider.
+
+## Run the current application
+
+**Windows x64:** download [the portable Windows ZIP](downloads/API_Migration_Agent_1_1_Windows.zip)
+(use GitHub's **Download raw file** button), extract it, and double-click
+`migration-studio/Start.cmd`. Python and real HTTPX dependencies are included.
+Keep the server window open and visit **http://127.0.0.1:8765**.
+
+**From this Git checkout:** use Python 3.12 or newer:
+
+```sh
+cd migration-studio
+python server.py --open
+```
+
+The Git source directory includes the vendored HTTPX dependencies; it omits the
+portable Python runtime. The downloadable Windows ZIP includes that runtime.
+Do not open static/index.html directly. No npm or Docker setup is required.
+
+## Test the complete sample workflow
+
+1. **Load registered sample** → **Analyze inputs**.
+2. Review `user_id` → `customer_id`; confirm the mapping.
+3. **Prepare candidate patch**; inspect the exact diff.
+4. Confirm review → **Approve exact patch**.
+5. Separately consent to fixture execution → **Run verification**.
+6. Expect original/old **4/4**, original/new **0/4**, candidate/new **4/4**.
+   The middle comparison reproduces the expected API break.
+7. **Prepare handoff** → download the candidate patch and review evidence JSON.
+8. Reload and reopen the task under **Recent migrations** to inspect saved work.
+
+Run the automated suites from migration-studio/:
+
+```sh
+python tests_engine.py
+python test_workflow.py
+python tests_model.py
+```
+
+Recorded validation: **52 tests passed** (20 engine, 23 HTTP workflow, 9 mocked
+model-contract checks), plus a separate actual Gemini browser run using real
+HTTPX 0.28.1. Freshly extracted Windows startup and the full deterministic
+workflow passed without provider credentials. These are recorded results from
+December 12, 2026, not a claim that all environments are qualified.
+
+- [App instructions and supported scope](migration-studio/README.md)
+- [Completion report source](migration-studio/RELEASE_1_1.html)
+- [QA results](migration-studio/QA_RESULTS.txt)
+- [Actual live AI review record](migration-studio/evidence/v1-1-live-ai-review.json)
+- [Package check](downloads/API_Migration_Agent_1_1_Package_Check.json)
+- [Download source ZIP](downloads/API_Migration_Agent_1_1_Source.zip)
+
+![Actual completed sample workflow](migration-studio/evidence/v1-1-handoff.jpg)
+
+## Scope and repository layout
+
+This version supports bounded top-level request/query key renames. Custom
+source supports analysis, candidate review and export; **custom-code execution
+is unsupported**. Automatic execution is limited to the registered first-party
+sample and its reconstructed candidate. It is controlled host execution against
+local fixtures, not a sandbox. Four cases do not establish production correctness.
+The app is local and single-user. It does not modify the source repository,
+create pull requests, merge or deploy.
+
+Migration Studio is a separately authored application, not a version upgrade or
+replacement of the earlier 0.8 CLI. The earlier `src/`, tests, schemas and
+qualified Linux verification implementation are preserved below and retain
+their own capabilities and instructions. Do not transfer their isolation,
+SARIF or signed-receipt claims to Migration Studio.
+
+Private `.state/` histories, credentials and API keys are excluded from Git and
+the downloads. Runtime and third-party dependencies carry their included
+licenses; no project-wide open-source license has been selected.
+
+---
+
 # API Migration Agent - local release 0.8.0
 
 Start with [RELEASE_START_HERE.md](RELEASE_START_HERE.md). The local review workflow now includes a semantic CI gate, trusted shared-key export receipts, SARIF and Git handoff, backup/restore, security qualification and a measured reliability harness. Read [the implementation walkthrough](docs/PHASE_7_8_WALKTHROUGH.md) and [operations guide](docs/RELEASE_OPERATIONS.md).

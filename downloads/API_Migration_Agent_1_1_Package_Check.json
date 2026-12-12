@@ -1,0 +1,25 @@
+[
+  {
+    "distribution": "Windows",
+    "archive": "API_Migration_Agent_1_1_Windows.zip",
+    "manifest_hashes": "passed",
+    "private_state_excluded": true,
+    "runtime_included": true,
+    "extracted_bundled_runtime_startup": "passed",
+    "workflow": "passed",
+    "provider_credentials_required": false,
+    "httpx": "0.28.1",
+    "matrix": [
+      "4/4",
+      "0/4",
+      "4/4"
+    ]
+  },
+  {
+    "distribution": "Source",
+    "archive": "API_Migration_Agent_1_1_Source.zip",
+    "manifest_hashes": "passed",
+    "private_state_excluded": true,
+    "runtime_included": false
+  }
+]

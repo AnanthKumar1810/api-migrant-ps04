@@ -1,0 +1,84 @@
+Independent API workflow QA — December 12, 2026
+
+Runtime: Python 3.12.10 embedded Windows runtime.
+Command: python test_workflow.py
+Result: 23 HTTP workflow tests passed (final recorded run: 43.891 seconds).
+Additional model-contract suite: 9 tests passed (0.120 seconds).
+
+Verified through real local HTTP API actions:
+- New analysis and unverified evidence export.
+- Mapping confirmation is required before candidate preparation.
+- Approval requires explicit review and the exact candidate hash.
+- Execution requires approval and a separate explicit execution decision.
+- A stale screen revision cannot approve the candidate.
+- The registered fixture actually executes three comparisons:
+  original / old API: 4 passed, 0 failed;
+  original / new API: 0 passed, 4 failed;
+  candidate / new API: 4 passed, 0 failed.
+- Original input content is preserved.
+- A modified customer source snapshot cannot execute as the registered sample.
+- Traversal source paths, missing CSRF, invalid contracts and invented findings
+  are rejected without creating misleading state.
+- Run history, candidate identity and approval survive server restart.
+- Rejecting a missing candidate is refused; rejecting a real candidate clears
+  its candidate and approval, so an old candidate cannot be re-approved.
+- Patch download and evidence export are available after verification.
+- Modified persisted candidate source, displayed diff or hash cannot be
+  approved, executed or exported after restart.
+- An invented inconsistent passed result cannot be exported as evidence.
+- AI generation requires separate explicit code-sharing consent; absent consent
+  preserves analysis, original inputs and revision without a candidate.
+- Malformed contract versions, operations, properties, parameters and responses
+  produce actionable input errors without silently creating a run.
+- Source count/size bounds and case-colliding filenames are rejected.
+- Altered persisted original source cannot be loaded or exported as current.
+- Regeneration clears previous approval and verification.
+- Unapproved candidate exports remain explicitly unverified.
+- Changing the sample display name preserves its registered identity; changing
+  the source path changes execution eligibility.
+- A locally shadowed HTTP module is not treated as an automatic repair target.
+
+Mocked model-provider checks (tests_model.py):
+- OpenAI and Gemini response formats accept the exact supported edit.
+- Malformed JSON and incomplete envelopes are rejected.
+- Out-of-scope source edits and extra test/source files are rejected.
+- Missing credentials cause no network call.
+- Provider HTTP, connection and timeout failures have bounded messages that
+  exclude credentials.
+- Explanation and provider response sizes are bounded.
+- Only synthetic keys and mocked HTTP responses are used by these tests.
+
+Defects found and resolved during QA:
+1. Embedded Python omitted the registered runner directory from sys.path, so
+   genuine verification reported failure. The trusted fixture runner now adds
+   its own directory before importing its first-party sample client.
+2. Reject could previously move an analysis-only run into an impossible review
+   state. Reject now requires an existing candidate.
+3. Contract shape validation previously allowed some malformed structures to
+   produce generic server errors or be ignored. New structural guards reject
+   them as input errors.
+4. On Windows, refusing an otherwise bounded request before reading its body
+   could reset the connection and hide its JSON access error. Bounded bodies
+   are now consumed before access checks; the final HTTP suite passes.
+
+Boundaries:
+- These are API interaction checks; they do not establish browser layout,
+  keyboard navigation, screen-reader operation or customer usability.
+- Custom customer code is analyzed and patched as text, not executed.
+- The fixture is first-party controlled code, not an isolation platform for
+  arbitrary repository execution.
+- Live provider service availability is not established by the mocked
+  model-contract suite; any real-provider result is documented separately.
+- A passing fixture demonstrates only the four declared behavior cases.
+
+Test sources: test_workflow.py, tests_model.py
+
+Final release verification:
+- Engine: 20/20 passed (21.697 seconds).
+- HTTP workflow: 23/23 passed (43.891 seconds).
+- Model contract: 9/9 passed (0.120 seconds). Total: 52/52.
+- Final browser journey used actual Gemini generation and HTTPX 0.28.1:
+  original/old 4/4, original/new 0/4, approved candidate/new 4/4.
+- Browser checks also exercised edited-draft restoration and stale-tab approval
+  recovery after a second tab rejected the same candidate.
+- Final logs, live-provider review JSON and screenshot are in evidence/v1-1-*.

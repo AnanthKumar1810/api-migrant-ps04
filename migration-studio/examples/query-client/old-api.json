@@ -1,0 +1,38 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "Synthetic Billing API",
+    "version": "1.0"
+  },
+  "paths": {
+    "/customers": {
+      "get": {
+        "parameters": [
+          {
+            "name": "user_id",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "balance"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Customer balance"
+          }
+        }
+      }
+    }
+  }
+}

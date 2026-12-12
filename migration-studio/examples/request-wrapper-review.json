@@ -1,0 +1,117 @@
+{
+  "name": "Synthetic service wrapper \u2014 manual coverage review",
+  "old_spec": {
+    "openapi": "3.0.3",
+    "info": {
+      "title": "Customer API",
+      "version": "1.0"
+    },
+    "paths": {
+      "/customers": {
+        "post": {
+          "operationId": "createCustomer",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "user_id"
+                  ],
+                  "properties": {
+                    "user_id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Customer created",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "customer_id": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "new_spec": {
+    "openapi": "3.0.3",
+    "info": {
+      "title": "Customer API",
+      "version": "2.0"
+    },
+    "paths": {
+      "/customers": {
+        "post": {
+          "operationId": "createCustomer",
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "customer_id"
+                  ],
+                  "properties": {
+                    "customer_id": {
+                      "type": "string"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "200": {
+              "description": "Customer created",
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "properties": {
+                      "customer_id": {
+                        "type": "string"
+                      },
+                      "status": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "files": [
+    {
+      "path": "service/client.py",
+      "content": "\"\"\"Synthetic customer service integration for static review only.\"\"\"\nimport httpx\n\n\ndef create_customer(user_id):\n    return httpx.post(\"https://service.example.test/customers\", json={\"user_id\": user_id})\n"
+    },
+    {
+      "path": "service/batch.py",
+      "content": "\"\"\"Synthetic wrapper with payload aliasing outside the repair profile.\"\"\"\nimport httpx\n\n\ndef create_batch_customer(user_id):\n    payload = {\"user_id\": user_id}\n    return httpx.post(\"https://service.example.test/customers\", json=payload)\n"
+    }
+  ]
+}
