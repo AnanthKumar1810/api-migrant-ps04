@@ -38,13 +38,15 @@ The local server sends only change kind, support status, field names, response J
 
 ## Prepare and train
 
+**Using free credits only** — Check the promotional balance, the job estimate and any automatic billing in your account first. Run a hosted operation only if you can confirm the credits cover it without a charge. The CLI can limit iterations and requests. It cannot distinguish free and paid credits in the account. You can run the preparation step and offline checks without either account.
+
 ```bash
 python adaption_lab.py prepare
 ```
 
 This offline command writes `.adaption/migration-review.jsonl` with 450 synthetic instruction pairs. Each has the same prompt format as the runtime and a JSON completion. There are 30 training domains and five reserved domains with 75 evaluation cases. These are template variations. Their scores measure consistency on that task and cannot establish general accuracy on external projects. The original 18 migration cases stay outside training.
 
-With the SDK environment active, check the cost and credit balance before starting a job. The next command uses credits. It creates fresh synthetic data, uploads the training split and starts one AutoScientist iteration. It never reads a user's project or local edits to the generated JSONL.
+With the SDK environment active, use `python adaption_lab.py training-models` to see eligible base models and their supported methods. The `models` command lists hosted inference models separately. The training command uses credits. It creates fresh synthetic data, uploads the training split and starts one AutoScientist iteration. It never reads a user's project or local edits to the generated JSONL.
 
 ```bash
 python adaption_lab.py train --confirm-credits
@@ -52,7 +54,13 @@ python adaption_lab.py status RUN_ID
 python adaption_lab.py download RUN_ID
 ```
 
-Replace `RUN_ID` with the returned `id`. AutoScientist chooses the base model unless you pass `--base-model` with a supported training model. A dataset ID prints before training and the latest run summary is stored in `.adaption/latest-run.json`. After an interruption, inspect the Adaption dashboard for an existing job first. If the dataset is ready and no run started, resume with `train --dataset-id DATASET_ID --confirm-credits`. Starting again can incur new charges.
+Replace `RUN_ID` with the returned `id`. AutoScientist chooses the base model unless you pass `--base-model` with a supported training model. Use a specific model when your estimate depends on that choice.
+
+The CLI creates `.adaption/latest-run.json` before uploading. While that file exists, a second launch from the same folder stops before making another upload or training request. The file stays in place after a timeout. This protection is local to one checkout.
+
+1. If interrupted, inspect the file and check the Adaption dashboard. A `launch_requested` phase means the service may already have accepted the job.
+2. If a job exists, use its ID with `status`. If the outcome is unclear, wait for confirmation from the service.
+3. Only after confirming that no job started, move the file to an archive name and use `python adaption_lab.py train --dataset-id DATASET_ID --confirm-credits` with your original synthetic upload. Confirm that it is the correct dataset on the dashboard. The CLI checks its ID and row count, which cannot verify the contents of a preexisting dataset. Recheck the free balance first.
 
 ## Compare a checkpoint with the hosted model
 
@@ -75,7 +83,7 @@ python adaption_lab.py evaluate --limit 75 --confirm-requests
 python server.py --open --port 0
 ```
 
-The local setting takes precedence. It sends no Adaption key to the local server. Remove it and restart Studio to switch back. Compare `.adaption/evaluation-hosted.json` and `.adaption/evaluation-local.json`. Check exact decisions including paths and conversion, correct manual referrals, and invalid responses. Free-text reasoning is excluded from exact scoring. Only enable the checkpoint for review after measuring it and inspecting exceptions.
+The local setting takes precedence. It sends no Adaption key to the local server. Remove it and restart Studio to switch back. Compare `.adaption/evaluation-hosted.json` and `.adaption/evaluation-local.json`. Check exact decisions including paths and conversion, correct manual referrals, and invalid responses. Pay particular attention to `false_suggestions`, the number of cases that required manual review but received a valid actionable recommendation. Invalid outputs are counted separately. Free-text reasoning is excluded from exact scoring. The app also checks the full schema and source reads before displaying a proposed mapping.
 
 ## Use OxCode for a development task
 
@@ -90,7 +98,7 @@ python oxcode_review.py --confirm-run
 git show --stat HEAD
 ```
 
-The preview prints the [task](../tasks/oxcode-review.md) without launching an agent. The confirmed run asks OxCode to add an exact metadata preview, test it and make one commit. The launcher checks the branch, clean tree, commit parent, scope and tests. It leaves publishing to you. Review the actual run, commit and diff before using `git push origin feature/adaption-migration-review`. A prepared task or installed CLI alone is no evidence of an agent commit.
+The preview prints the [task](../tasks/oxcode-review.md) without launching an agent. Check your remaining included runs on the OxCode dashboard before `--confirm-run`. The launcher checks sign-in, but it cannot verify the account's remaining allowance. The confirmed run asks OxCode to add an exact metadata preview, test it and make one commit. The launcher checks the branch, clean tree, commit parent, changed paths and tests. The path check happens after the commit. Review the actual run, commit and diff before using `git push origin feature/adaption-migration-review`. A prepared task or installed CLI alone is no evidence of an agent commit.
 
 ## Reproduce the offline checks
 

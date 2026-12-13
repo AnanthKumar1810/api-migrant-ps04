@@ -128,11 +128,21 @@ def validate(data, result):
     if action == 'map_response' and data['kind'] == 'response_changed':
         allowed.append(action)
         fields.update(('old_path', 'new_path', 'transform'))
+        selected = {}
         for side in ('old', 'new'):
-            if not any(f['required'] and f['path'] == result.get(side + '_path') for f in data[side]):
+            matches = [f for f in data[side] if f['path'] == result.get(side + '_path')]
+            if len(matches) != 1 or matches[0]['required'] is not True:
                 raise ValueError('The proposed response field is optional or missing.')
-        if result.get('transform') not in tuple(response_mappings.TRANSFORMS):
+            selected[side] = matches[0]['type']
+        transform = result.get('transform')
+        if transform not in tuple(response_mappings.TRANSFORMS):
             raise ValueError('The proposed conversion is unsupported.')
+        minor_units = selected['old'] == 'number' and selected['new'] == 'integer'
+        if transform == 'divide_by_100' and not minor_units:
+            raise ValueError('Divide by 100 requires an integer source and a legacy number.')
+        if transform == 'identity' and (result['old_path'] == result['new_path'] or
+                                        (selected['old'] != selected['new'] and not minor_units)):
+            raise ValueError('Identity requires different paths with compatible field types.')
     if action not in allowed or set(result) != fields:
         raise ValueError('The model exceeded the allowed scope for this finding. Review manually.')
     return result

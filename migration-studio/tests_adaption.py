@@ -6,6 +6,7 @@ import json
 import os
 from pathlib import Path
 import tempfile
+from types import SimpleNamespace
 import unittest
 from unittest.mock import Mock, patch
 from urllib.error import HTTPError
@@ -111,6 +112,15 @@ class ReviewTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             advisor.validate(data, dict(MAPPING, decision='manual_review'))
 
+    def test_evaluator_rejects_impossible_mappings_without_source(self):
+        data = advisor.metadata(engine.analyze(response_verification.sample())['findings'][0])
+        for field, transform in [(lab.field('billing/amount_cents', 'string'), 'divide_by_100'),
+                                 (lab.field('billing/amount_cents', 'string'), 'identity'),
+                                 (lab.field('billing/amount_cents', 'integer', False), 'divide_by_100'),
+                                 (lab.field('total', 'number'), 'identity')]:
+            with self.subTest(field=field, transform=transform), self.assertRaises(ValueError):
+                advisor.validate(dict(data, new=[field]), dict(MAPPING, transform=transform, new_path=field['path']))
+
 
 class ReviewWorkflowTests(unittest.TestCase):
     def setUp(self):
@@ -161,6 +171,7 @@ class TrainingTests(unittest.TestCase):
         client = Mock()
         client.datasets.upload_file.return_value.dataset_id = 'synthetic'
         client.datasets.wait_for_completion.return_value.status = 'succeeded'
+        client.datasets.wait_for_completion.return_value.dataset_id = 'synthetic'
         client.datasets.wait_for_completion.return_value.row_count = 450
         seen = []
         def capture(path, **kwargs):
@@ -182,6 +193,47 @@ class TrainingTests(unittest.TestCase):
         client.autoscientist.create.assert_not_called()
         client.datasets.upload_file.assert_not_called()
 
+    def test_unexpected_dataset_blocks_training_even_when_counts_match(self):
+        client = Mock()
+        client.datasets.wait_for_completion.return_value = Mock(status='succeeded', dataset_id='other', row_count=450)
+        with contextlib.redirect_stdout(io.StringIO()), self.assertRaises(ValueError):
+            lab.train(client, dataset_id='expected')
+        client.autoscientist.create.assert_not_called()
+
+    def test_launch_record_blocks_repeated_runs_after_success_or_lost_response(self):
+        for lost in (False, True):
+            with self.subTest(lost=lost), tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
+                client = Mock()
+                client.datasets.upload_file.return_value.dataset_id = 'synthetic'
+                client.datasets.wait_for_completion.return_value = Mock(
+                    status='succeeded', dataset_id='synthetic', row_count=450)
+                launch = client.autoscientist.create
+                if lost:
+                    launch.side_effect = TimeoutError('lost response')
+                    with self.assertRaises(TimeoutError):
+                        lab.start_once(client, Path(tmp))
+                else:
+                    launch.return_value = SimpleNamespace(id='one', dataset_id='synthetic')
+                    self.assertEqual(lab.start_once(client, Path(tmp))['id'], 'one')
+                saved = json.loads((Path(tmp) / 'latest-run.json').read_text(encoding='utf-8'))
+                self.assertEqual(saved['dataset_id'], 'synthetic')
+                self.assertEqual(saved.get('phase') if lost else saved.get('id'), 'launch_requested' if lost else 'one')
+                for dataset in (None, 'synthetic'):
+                    with self.assertRaisesRegex(ValueError, 'already recorded'):
+                        lab.start_once(client, Path(tmp), dataset_id=dataset)
+                client.datasets.upload_file.assert_called_once()
+                launch.assert_called_once()
+
+    def test_evaluation_request_ceiling_and_false_suggestions(self):
+        with patch.dict(os.environ, CONFIG, clear=True), patch.object(advisor, 'infer', return_value=RENAME) as call:
+            for limit in (True, 0, -1, 76):
+                with self.assertRaises(ValueError):
+                    lab.evaluate(limit)
+            call.assert_not_called()
+            score = lab.evaluate(75)
+            self.assertEqual(call.call_count, 75)
+            self.assertEqual(score['false_suggestions'], 10)
+
     def test_evaluator_counts_invalid_and_wrong_decisions(self):
         with patch.dict(os.environ, CONFIG, clear=True), patch.object(advisor, 'infer', return_value={'oops':True}):
             result = lab.evaluate(5)
@@ -198,6 +250,8 @@ class AgentLauncherTests(unittest.TestCase):
     def test_no_commit_wrong_parent_and_outside_project_are_rejected(self):
         import oxcode_review as agent
         for state in [[agent.BRANCH, 'old parent'], [agent.BRANCH, 'new old', 'other/file.py'],
+                      [agent.BRANCH, 'new old', 'migration-studio/.adaption/latest-run.json'],
+                      [agent.BRANCH, 'new old', 'migration-studio/server.py\nmigration-studio/oxcode_review.py'],
                       [agent.BRANCH, 'new old parent']]:
             with self.subTest(state=state), patch.object(agent, 'git', side_effect=state), self.assertRaises(ValueError):
                 agent.check_commit('old')
@@ -208,3 +262,34 @@ class AgentLauncherTests(unittest.TestCase):
              patch.object(agent.subprocess, 'run') as execute, contextlib.redirect_stdout(io.StringIO()):
             agent.main()
         execute.assert_not_called()
+
+    def test_failed_login_prevents_agent_run_and_strips_unrelated_credentials(self):
+        import oxcode_review as agent
+        env = dict(CONFIG, GITHUB_TOKEN='test-token', OXCODE_API_KEY='test-login')
+        with patch.dict(os.environ, env, clear=True), patch.object(agent, 'preflight', return_value='old'), \
+             patch.object(agent.shutil, 'which', return_value='oxcode'), \
+             patch.object(agent.sys, 'argv', ['launcher', '--confirm-run']), \
+             patch.object(agent.subprocess, 'run', return_value=SimpleNamespace(returncode=4)) as execute, \
+             self.assertRaisesRegex(ValueError, 'sign-in'):
+            agent.main()
+        execute.assert_called_once()
+        self.assertEqual(execute.call_args.args[0], ['oxcode', 'whoami'])
+        self.assertEqual(execute.call_args.kwargs['env'], {'OXCODE_API_KEY': 'test-login'})
+
+    def test_authorized_run_checks_one_commit_and_runs_tests(self):
+        import oxcode_review as agent
+        with patch.object(agent, 'preflight', side_effect=['old', 'new']), \
+             patch.object(agent.shutil, 'which', return_value='oxcode'), \
+             patch.object(agent.sys, 'argv', ['launcher', '--confirm-run']), \
+             patch.object(agent, 'git', side_effect=[agent.BRANCH, 'new old', 'migration-studio/static/app.js', '']), \
+             patch.object(agent.subprocess, 'run', return_value=SimpleNamespace(returncode=0)) as execute, \
+             contextlib.redirect_stdout(io.StringIO()):
+            agent.main()
+        commands = [call.args[0] for call in execute.call_args_list]
+        self.assertEqual(len(commands), 4)
+        self.assertIn('--task-file', commands[1])
+        self.assertIn('--no-mcp', commands[1])
+        self.assertNotIn('--full-access', commands[1])
+        self.assertNotIn('--no-attribution', commands[1])
+        self.assertEqual(commands[2][1:], ['-m', 'unittest', 'tests_adaption'])
+        self.assertEqual(commands[3], ['node', '--check', 'static/app.js'])

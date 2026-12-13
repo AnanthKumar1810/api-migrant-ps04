@@ -82,7 +82,7 @@ def prepare(path):
     return dict(training_rows=len(train), held_out=len(held), sha256=hashlib.sha256(content).hexdigest())
 
 
-def train(client, base_model=None, dataset_id=None):
+def train(client, base_model=None, dataset_id=None, *, record=None):
     if not dataset_id:
         # Generate a fresh private file so a local edit cannot upload a user's data.
         with tempfile.TemporaryDirectory() as folder:
@@ -91,14 +91,41 @@ def train(client, base_model=None, dataset_id=None):
             upload = client.datasets.upload_file(path, processing_mode='raw', column_mapping=COLUMNS)
             dataset_id = upload.dataset_id
     print('Dataset', dataset_id, flush=True)
+    if record:
+        record('checking_dataset', dataset_id)
     state = client.datasets.wait_for_completion(dataset_id, timeout=600)
-    if state.status != 'succeeded' or state.row_count != len(rows()):
+    if state.status != 'succeeded' or state.dataset_id != dataset_id or state.row_count != len(rows()):
         raise ValueError('Dataset incomplete or unexpected row count. No training started.')
     options = {'model': base_model} if base_model else {}
+    if record:
+        record('launch_requested', dataset_id)
     experiment = client.autoscientist.create(
         dataset_id=dataset_id, training_method='instruction', data_format='instruction',
         column_mapping=COLUMNS, max_iterations=1, idempotency_key='migration-review-v1', **options)
     return summary(experiment)
+
+
+def start_once(client, folder, base_model=None, dataset_id=None):
+    """Reserve the local launch before upload, even if a remote response gets lost."""
+    receipt = folder / 'latest-run.json'
+    try:
+        with receipt.open('x', encoding='utf-8') as stream:
+            json.dump(dict(phase='preparing', dataset_id=dataset_id, model=base_model), stream)
+    except FileExistsError:
+        raise ValueError('A training attempt is already recorded in .adaption/latest-run.json. '
+                         'Check the dashboard and archive that file before intentionally starting another.') from None
+
+    def save(data):
+        pending = receipt.with_suffix('.tmp')
+        pending.write_text(json.dumps(data, indent=2), encoding='utf-8')
+        pending.replace(receipt)
+
+    def record(phase, dataset):
+        save(dict(phase=phase, dataset_id=dataset, model=base_model))
+
+    result = train(client, base_model, dataset_id, record=record)
+    save(result)
+    return result
 
 
 def summary(run):
@@ -111,6 +138,8 @@ def evaluate(limit=None):
     if not config['configured']:
         raise ValueError('Configure a hosted model or a local checkpoint before evaluation.')
     samples = list(cases(HOLDOUT))
+    if limit is not None and (type(limit) is not int or not 1 <= limit <= len(samples)):
+        raise ValueError(f'Choose between 1 and {len(samples)} requests.')
     random.Random(42).shuffle(samples)
     records = []
     for data, expected in samples[:limit]:
@@ -127,9 +156,11 @@ def evaluate(limit=None):
         records.append(dict(expected=gold, predicted=decision, exact=gold == decision,
                             prompt_sha256=hashlib.sha256(reviewer.prompt(data).encode()).hexdigest()))
     manual = [r for r in records if r['expected']['decision'] == 'manual_review']
+    false_suggestions = sum(r['predicted']['decision'] not in ('manual_review', 'invalid') for r in manual)
     return dict(model=config['model'], local=config['local'], cases=len(records),
                 exact=sum(r['exact'] for r in records), manual_cases=len(manual),
                 manual_correct=sum(r['exact'] for r in manual),
+                false_suggestions=false_suggestions,
                 invalid=sum(r['predicted']['decision'] == 'invalid' for r in records), results=records)
 
 
@@ -138,6 +169,7 @@ def main():
     sub = parser.add_subparsers(dest='command', required=True)
     sub.add_parser('prepare')
     sub.add_parser('models')
+    sub.add_parser('training-models')
     job = sub.add_parser('train')
     job.add_argument('--base-model')
     job.add_argument('--dataset-id', help='Resume after upload using the printed dataset ID.')
@@ -165,10 +197,12 @@ def main():
         from adaption import Adaption
         with Adaption(base_url=reviewer.API, max_retries=0) as client:
             if args.command == 'train':
-                result = train(client, args.base_model, args.dataset_id)
-                (folder/'latest-run.json').write_text(json.dumps(result, indent=2), encoding='utf-8')
+                result = start_once(client, folder, args.base_model, args.dataset_id)
             elif args.command == 'models':
                 result = [item.id for item in client.models.list(type='hosted').data]
+            elif args.command == 'training-models':
+                result = [dict(id=item.id, size=item.api_model_size, methods=item.methods)
+                          for item in client.autoscientist.list_models().models]
             else:
                 run = client.autoscientist.get(args.run_id)
                 result = summary(run)
