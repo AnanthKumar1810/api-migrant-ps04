@@ -97,6 +97,9 @@
     if (!all.some(f => f.id === selectedFinding)) selectedFinding = all.find(f => f.repair_supported)?.id || null;
   }
   function updateButtons() {
+    document.querySelectorAll('.advisor').forEach(panel => {
+      panel.querySelector('[data-action="adaption-review"]').disabled = pending || !panel.querySelector('[data-review-consent]').checked;
+    });
     $('#city-open').hidden = step === 'inputs' && !draft.files.length;
     const proposal = $('#build-candidate');
     if (proposal) proposal.disabled = pending || !selectedFinding || !$('#mapping-confirm')?.checked || !finding()?.repair_supported || ($('#use-model')?.checked && !$('#model-consent')?.checked);
@@ -154,6 +157,9 @@
     $('#provider-help').textContent = status.model?.configured
       ? `${status.model.provider || 'Selected provider'} is configured for ${status.model.model || 'the selected model'}. Configuration does not establish successful connectivity. Source is sent only after you select AI assistance and confirm the provider disclosure during proposal preparation.`
       : 'AI assistance is optional. Rules-based proposals work without an account. To enable AI, configure MIGRATION_PROVIDER (gemini or openai), its API key, and optionally MIGRATION_MODEL in the server environment before startup. Never paste keys into project files or this browser.';
+    $('#provider-help').textContent += status.adaption?.configured
+      ? ' Optional mapping advice is available from '+status.adaption.provider+' on individual findings. Each request needs your consent.'
+      : ' For optional Adaption mapping advice, set ADAPTION_API_KEY and ADAPTION_MODEL on the server or configure ADAPTION_LOCAL_MODEL for a locally served checkpoint.';
     renderHistory();
   }
 
@@ -202,9 +208,43 @@
   function evidenceHTML(f) {
     return `<details class="detail"><summary>View contract and source evidence</summary><pre>${esc(pretty(f.evidence || {old_field:f.old_field,new_field:f.new_field,operation:f.operation}))}</pre>${usageHTML(f.usages || [])}</details>`;
   }
+  function advisorHTML(f) {
+    const config = status.adaption;
+    if (!config?.configured) return '';
+    return `<details class="detail advisor"><summary>Get mapping advice · ${esc(config.provider)}</summary>
+      <p class="tiny">Model · ${esc(config.model)}. One request per click. Your source, URLs, examples and review notes stay local.</p>
+      <label class="selection"><input type="checkbox" data-review-consent><span>Share this change’s field names, JSON paths, types, requirements, HTTP methods and support status with ${esc(config.provider)}.</span></label>
+      <button class="secondary" data-action="adaption-review" data-finding="${esc(f.id)}" disabled>Review this change</button>
+      <div aria-live="polite" data-review-output></div></details>`;
+  }
+  async function askAdvisor(button) {
+    const panel = button.closest('.advisor');
+    const consent = panel.querySelector('[data-review-consent]');
+    const output = panel.querySelector('[data-review-output]');
+    output.replaceChildren();
+    const body = {revision:run.revision, finding_id:button.dataset.finding, review_consent:consent.checked};
+    consent.checked = false;
+    const review = await api(runURL()+'/adaption-review', body);
+    const advice = review.advice;
+    const labels = {review_rename:'Check the rename', review_transport:'Check the HTTP change',
+      map_response:'Possible response mapping', manual_review:'Manual review recommended'};
+    const mapping = advice.decision === 'map_response';
+    output.innerHTML = `<div class="callout"><strong>${esc(labels[advice.decision])}</strong>
+      <p>${esc(advice.reason)}</p>
+      ${mapping ? `<code>${esc(advice.old_path)} → ${esc(advice.new_path)} · ${esc(advice.transform)}</code>
+      <button type="button" class="secondary" data-fill-mapping>Use in draft</button>` : ''}
+      <p class="tiny">Model suggestion only. Check the contract before you approve anything.</p></div>`;
+    if (mapping) output.querySelector('[data-fill-mapping]').onclick = () => {
+      semanticDraft = {run_id:run.id, finding_id:review.finding_id, old_path:advice.old_path,
+        new_path:advice.new_path, transform:advice.transform, rationale:''};
+      render();
+      focusField('semantic-rationale');
+      say('Draft filled. Check the fields and units, then explain the business rule in your own words.');
+    };
+  }
   function findingHTML(f) {
     const supported = Boolean(f.repair_supported), chosen = f.id === selectedFinding;
-    return `<article class="finding ${chosen ? 'selected' : ''}"><div class="finding-head"><span class="badge ${supported ? 'pending' : 'review'}">${supported ? 'Candidate available' : f.kind === 'response_changed' ? 'Explicit mapping needed' : 'Manual review'}</span><small class="tiny">${f.usages?.length ? f.usages.length+' located' : 'Review needed'}</small></div><h3>${esc(f.title || (f.kind||'Contract finding').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()))}</h3><div class="operation">${esc(f.operation || 'API operation')}</div>${f.old_field || f.new_field ? `<div class="mapping"><div><small>OLD FIELD</small><code>${esc(f.old_field || '—')}</code></div><b aria-label="to">→</b><div><small>PROPOSED NEW FIELD</small><code>${esc(f.new_field || '—')}</code></div></div>` : ''}<p>${esc(f.reason || f.description || 'Inspect the contract evidence before deciding what needs to change.')}</p>${supported ? `<label class="selection"><input type="radio" name="finding" value="${esc(f.id)}" ${chosen ? 'checked' : ''}><span>Review this mapping<small>Replacement meaning requires your confirmation.</small></span></label>` : ''}${f.usages?.length ? `<button class="map-link" data-map-id="${esc(f.id)}">${icon('branch')} View ${f.usages.length} call site${f.usages.length===1?'':'s'} on map</button>` : ''}${evidenceHTML(f)}</article>`;
+    return `<article class="finding ${chosen ? 'selected' : ''}"><div class="finding-head"><span class="badge ${supported ? 'pending' : 'review'}">${supported ? 'Candidate available' : f.kind === 'response_changed' ? 'Explicit mapping needed' : 'Manual review'}</span><small class="tiny">${f.usages?.length ? f.usages.length+' located' : 'Review needed'}</small></div><h3>${esc(f.title || (f.kind||'Contract finding').replace(/_/g,' ').replace(/^./,c=>c.toUpperCase()))}</h3><div class="operation">${esc(f.operation || 'API operation')}</div>${f.old_field || f.new_field ? `<div class="mapping"><div><small>OLD FIELD</small><code>${esc(f.old_field || '—')}</code></div><b aria-label="to">→</b><div><small>PROPOSED NEW FIELD</small><code>${esc(f.new_field || '—')}</code></div></div>` : ''}<p>${esc(f.reason || f.description || 'Inspect the contract evidence before deciding what needs to change.')}</p>${supported ? `<label class="selection"><input type="radio" name="finding" value="${esc(f.id)}" ${chosen ? 'checked' : ''}><span>Review this mapping<small>Replacement meaning requires your confirmation.</small></span></label>` : ''}${f.usages?.length ? `<button class="map-link" data-map-id="${esc(f.id)}">${icon('branch')} View ${f.usages.length} call site${f.usages.length===1?'':'s'} on map</button>` : ''}${evidenceHTML(f)}${advisorHTML(f)}</article>`;
   }
   function semanticValue() {
     return {version:1,finding_id:$('#semantic-finding')?.value,old_path:$('#semantic-old')?.value,
@@ -379,6 +419,7 @@
   async function acceptRun(value,target) { run = value.run || value; semanticDraft = null; customDraft = null; loadDraft(run.input || draft); selection(); navigate(target); await refreshStatus(); }
   async function action(name,target) {
     switch (name) {
+      case 'adaption-review': return perform('Reviewing contract metadata…', () => askAdvisor(target));
       case 'open-help': $('#help-dialog').showModal(); return;
       case 'close-help': $('#help-dialog').close(); return;
       case 'shared-helper-example': return perform('Loading the shared invoice helper project…',async () => { parkEditedInputs(); const value = await api('/api/shared-helper-example'); run = null; selectedFinding = null; loadDraft(value.input); customDraft = {run_id:null,text:pretty(value.plan)}; step = 'inputs'; render(); say('Existing synthetic invoice project loaded with its original test and three added new-contract behavior tests. Analyze and review the customer_name → customer_display_name mapping. Only the HTTP call site is expanded; the shared helper stays unchanged.'); });

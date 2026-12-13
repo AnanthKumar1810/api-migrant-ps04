@@ -14,6 +14,10 @@ python server.py --open --port 0
 
 Open the printed loopback address if the browser does not launch. For a disposable history, add `--state-dir` followed by a fresh private directory outside your checkout. Packaged Windows builds include Python and start with `Start.cmd`. The 1.6 release archives predate Codebase Explorer.
 
+## Optional model review
+
+[Set up Adaption or a local checkpoint](docs/ADAPTION.md) to request advice on a single finding. Model suggestions require a separate confirmation before any change can be prepared.
+
 ## Before running custom tests
 
 Analysis, patch review, JSON-only examples and registered demos do not require Linux. **Custom execution requires Linux x86-64 or WSL2 Ubuntu on Windows.** Windows users without Ubuntu can first run `wsl --install -d Ubuntu` and complete setup. In Ubuntu, run `sudo apt update` and `sudo apt install python3 bubblewrap util-linux`.

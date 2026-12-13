@@ -45,3 +45,8 @@ html {scroll-behavior:auto}
 #ready-progress::-webkit-progress-bar{background:#e2ebef;border-radius:5px}
 #ready-progress::-webkit-progress-value{background:#087b80;border-radius:5px}
 #ready-progress::-moz-progress-bar{background:#087b80;border-radius:5px}
+
+.advisor {margin-top:12px;overflow-wrap:anywhere}
+.advisor summary {color:var(--purple);font-weight:600}
+.advisor .callout {margin:12px 0 0}
+.advisor code {display:block;margin:8px 0 12px;white-space:normal}

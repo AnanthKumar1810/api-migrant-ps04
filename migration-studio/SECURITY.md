@@ -8,6 +8,7 @@ Read alongside [the shipped architecture](ARCHITECTURE.md). This describes the l
 | Source analysis | Bounded snapshot, strict relative paths, parse-only AST; protected test paths | Static subset cannot establish arbitrary dynamic Python behavior |
 | Shared helper | Exact supplied definition, pure dict and binding checks; expand only selected call site | Computed helpers, escaping functions, dynamic mutation and general clients need manual review |
 | Generated candidate | Independent exact-span reconstruction, protected tests, signatures and compile-only validation | Passing static checks is not behavioral verification |
+| Optional mapping advice | Explicit per-finding consent, allowlisted metadata, no redirects, schema and source validation, no automatic save or approval | Field names and JSON paths can be sensitive. Use only a trusted local checkpoint server. |
 | Optional model | Separate consent; selected provider receives code/context; bounded attempts, exact expected-source comparison | Provider is external; do not include secrets in supplied context |
 | Custom execution | Fresh actual qualification; bubblewrap + namespaces + seccomp + limits before imports; no host fallback | Kernel and trusted runtime remain trusted; not public multi-tenant isolation |
 | Test verdict | Same separate maintained tests; nonempty complete pass, changed-file and declared call-line observation, bound approval | Assertions may be weak; tests and application share a process; malicious oracle evasion is not prevented |

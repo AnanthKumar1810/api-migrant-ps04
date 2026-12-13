@@ -6,3 +6,7 @@ runtime/
 *.key
 
 node_modules/
+
+.adaption/
+.venv-adaption/
+.oxcode/

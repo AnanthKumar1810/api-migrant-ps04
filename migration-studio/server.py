@@ -20,6 +20,7 @@ sys.path.insert(0, str(ROOT))
 import engine
 import model
 import isolated_verification
+import adaption_review
 
 
 def now():
@@ -195,6 +196,25 @@ class Workflow:
         self.event(run, 'analysis_completed', {'summary': result.get('summary'), 'source_hash': result.get('source_hash')})
         self.save(run)
         return run
+
+    def advise(self, run_id, body):
+        if body.get('review_consent') is not True:
+            raise ValueError('Confirm sharing the selected contract metadata for this review.')
+        with self.lock:
+            current = self.get(run_id)
+            revision = body.get('revision')
+            if type(revision) is not int or revision != current['revision']:
+                raise RuntimeError('This view is stale. Reload the migration before requesting advice.')
+            inputs = copy.deepcopy(current['input'])
+        # Recompute the finding from the saved snapshot. Never relay arbitrary client prompts.
+        finding = next((f for f in engine.analyze(inputs)['findings'] if f['id'] == body.get('finding_id')), None)
+        if not finding:
+            raise ValueError('Select an existing finding to review.')
+        result = adaption_review.review(inputs, finding)
+        with self.lock:
+            if self.get(run_id)['revision'] != revision:
+                raise RuntimeError('This view is stale. The review was discarded.')
+        return result
 
     def act(self, run_id, action, body):
         current = self.get(run_id)
@@ -422,7 +442,7 @@ class Handler(BaseHTTPRequestHandler):
                 if route == '/api/status':
                     recent = sorted(workflow.runs.values(), key=lambda r: r['updated_at'], reverse=True)
                     runs = [{'id': r['id'], 'name': r['name'], 'stage': r['stage'], 'updated_at': r['updated_at']} for r in recent]
-                    return self.reply({'version': '1.6.0', 'csrf_token': workflow.token, 'model': model.status(), 'execution': {'sample_only': False, 'custom_offline_unittest': True, 'qualification_required': True, 'data_only_response_checks': True}, 'runs': runs})
+                    return self.reply({'version': '1.6.0', 'csrf_token': workflow.token, 'model': model.status(), 'adaption': adaption_review.status(), 'execution': {'sample_only': False, 'custom_offline_unittest': True, 'qualification_required': True, 'data_only_response_checks': True}, 'runs': runs})
                 if route == '/api/shared-helper-example':
                     return self.reply(json.loads((ROOT / 'fixtures' / 'shared-helper-project.json').read_text(encoding='utf-8')))
                 if route == '/api/custom-example':
@@ -499,6 +519,9 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body, dict):
                 raise ValueError('Request must be a JSON object.')
             route = urlsplit(self.path).path
+            advice = re.fullmatch(r'/api/runs/(run-[a-f0-9]{24})/adaption-review', route)
+            if advice:
+                return self.reply(self.server.workflow.advise(advice.group(1), body))
             if route == '/api/explorer/summary':
                 from explorer import summarize
                 return self.reply(summarize(body))

@@ -36,7 +36,7 @@ The amount stays intact. The helper and metadata stay untouched. The trade-off i
 For this branch, including Codebase Explorer, use Python 3.12 or newer. The app includes its runtime dependencies. From a terminal with Git installed, run
 
 ```bash
-git clone --branch feature/codebase-explorer --single-branch https://github.com/AnanthKumar1810/api-migration-agent.git
+git clone --branch feature/adaption-migration-review --single-branch https://github.com/AnanthKumar1810/api-migration-agent.git
 cd api-migration-agent/migration-studio
 python server.py --open --port 0
 ```
@@ -46,6 +46,12 @@ On Windows you can substitute `py -3.12` for `python`. If the browser stays clos
 **Windows without Python** — Download the [packaged 1.6 release](downloads/API_Migration_Agent_1_6_Windows.zip), extract it and run `Start.cmd`. That package predates the explorer. Use the source commands above for the screens shown here.
 
 No Linux setup is needed to analyze files, inspect a diff or explore dependencies. Running custom application tests requires qualified Linux isolation. [Setup and troubleshooting](migration-studio/README.md)
+
+## Optional mapping advice
+
+[Configure Adaption, train a reviewer and compare results](migration-studio/docs/ADAPTION.md) · [Run the OxCode development task](migration-studio/docs/ADAPTION.md#use-oxcode-for-a-development-task)
+
+With a configured model, open **Get mapping advice** on a finding. You authorize one request for selected contract metadata. Studio checks suggestions against the current finding. For a nested response you can copy a suggestion into a draft, check its units and explain the business rule yourself. You still control every mapping, patch approval and test run.
 
 ## Try two examples
 
