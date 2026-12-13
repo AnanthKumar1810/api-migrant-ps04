@@ -339,11 +339,30 @@
     document.querySelectorAll('[data-source-path]').forEach(el => { draft.files[Number(el.dataset.sourcePath)].path = el.value; });
     document.querySelectorAll('[data-source-content]').forEach(el => { draft.files[Number(el.dataset.sourceContent)].content = el.value; });
   }
+  function parseContract(text) {
+    // JSON.parse validates syntax but silently discards repeated keys. Check
+    // each object's original key tokens before re-serializing for the server.
+    const value = JSON.parse(text);
+    const scopes = [];
+    const tokens = /"(?:[^"\\]|\\.)*"(\s*:)?|[{}]/g;
+    for (const token of text.matchAll(tokens)) {
+      if (token[0] === '{') scopes.push(new Set());
+      else if (token[0] === '}') scopes.pop();
+      else if (token[1]) {
+        const key = JSON.parse(token[0].slice(0, -token[1].length));
+        const names = scopes[scopes.length - 1];
+        if (names.has(key)) throw new Error('Duplicate contract field: ' + key.slice(0, 80));
+        names.add(key);
+      }
+    }
+    return value;
+  }
+
   function parseInput() {
     syncInputs();
     let oldSpec,newSpec;
-    try { oldSpec = JSON.parse(oldText); } catch (error) { const invalid = new Error('Current contract is not valid JSON. Correct it or choose an OpenAPI JSON file. ' + error.message); invalid.fieldId = 'old-spec'; throw invalid; }
-    try { newSpec = JSON.parse(newText); } catch (error) { const invalid = new Error('Replacement contract is not valid JSON. Correct it or choose an OpenAPI JSON file. ' + error.message); invalid.fieldId = 'new-spec'; throw invalid; }
+    try { oldSpec = parseContract(oldText); } catch (error) { const invalid = new Error('Current contract is not valid JSON. Correct it or choose an OpenAPI JSON file. ' + error.message); invalid.fieldId = 'old-spec'; throw invalid; }
+    try { newSpec = parseContract(newText); } catch (error) { const invalid = new Error('Replacement contract is not valid JSON. Correct it or choose an OpenAPI JSON file. ' + error.message); invalid.fieldId = 'new-spec'; throw invalid; }
     if (!draft.name.trim()) throw new Error('Give this migration a name so you can identify it in history.');
     if (!draft.files.length || draft.files.some(file => !file.path.trim() || !file.content.trim())) throw new Error('Provide a relative Python file path and source content for each file, or remove empty files.');
     return {...clone(draft),old_spec:oldSpec,new_spec:newSpec};
@@ -430,7 +449,7 @@
         const files = await Promise.all(selected.map(async file => ({path:file.name,content:await file.text()}))); draft.files = files;
       } else if (el.files[0]) {
         if (el.files[0].size > 1000000) throw new Error('Choose a JSON contract smaller than 1 MB. The previous contract is preserved.');
-        const text = await el.files[0].text(); try { JSON.parse(text); } catch (error) { throw new Error(`${el.id === 'old-file' ? 'Old' : 'New'} contract file is not valid JSON: ${error.message}. The previous contract is preserved.`); } if (el.id === 'old-file') { oldText = text; contractNames.old = el.files[0].name; } else { newText = text; contractNames.new = el.files[0].name; }
+        const text = await el.files[0].text(); try { parseContract(text); } catch (error) { throw new Error(`${el.id === 'old-file' ? 'Old' : 'New'} contract file is not valid JSON: ${error.message}. The previous contract is preserved.`); } if (el.id === 'old-file') { oldText = text; contractNames.old = el.files[0].name; } else { newText = text; contractNames.new = el.files[0].name; }
       }
       dirty = true; render(); say('Files loaded locally. Analyze inputs to create a new recorded migration.');
     });
