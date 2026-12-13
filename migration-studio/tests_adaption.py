@@ -146,6 +146,55 @@ class ReviewWorkflowTests(unittest.TestCase):
             self.assertNotIn('not-a-real-prompt', str(call.call_args))
         self.assertEqual(self.workflow.get(original['id']), original)
 
+    def test_preview_is_local_read_only_and_excludes_sensitive_context(self):
+        inputs = response_verification.sample()
+        schema = inputs['new_spec']['paths']['/invoice']['get']['responses']['200']['content']['application/json']['schema']
+        schema['properties']['billing']['properties']['note'] = {
+            'type': 'string', 'example': 'private-example', 'description': 'private-description'}
+        inputs['files'][0]['content'] += '\n# private-source\n'
+        run = self.workflow.analyze(inputs)
+        original = copy.deepcopy(run)
+        finding = run['analysis']['findings'][0]
+        body = dict(revision=run['revision'], finding_id=finding['id'], metadata={'extra': 'private-client-data'},
+                    review_consent=True)
+        with patch.object(advisor, 'infer') as call:
+            preview = self.workflow.preview_advice(run['id'], body)
+            call.assert_not_called()
+        self.assertEqual(self.workflow.get(run['id']), original)
+        self.assertEqual(set(preview), {'finding_id', 'metadata', 'prompt_sha256'})
+        self.assertEqual(preview['metadata'], dict(
+            kind='response_changed', repair_supported=False,
+            old=[lab.field('total', 'number')],
+            new=[lab.field('billing/amount_cents', 'integer'), lab.field('billing/note', required=False)]))
+        for token in ('private-', 'https://', 'invoice.example.test', 'client.py', 'test-only-secret', 'httpx'):
+            self.assertNotIn(token, json.dumps(preview))
+        with patch.dict(os.environ, {}, clear=True):
+            self.assertEqual(self.workflow.preview_advice(run['id'], body), preview)
+
+    def test_preview_matches_sent_prompt_and_stale_preview_stops_before_inference(self):
+        run_id = self.run_data['id']
+        with patch.object(advisor, 'infer', return_value=RENAME) as call:
+            preview = self.workflow.preview_advice(run_id, self.body)
+            for change in (dict(revision=0), dict(revision=True), dict(finding_id='unknown')):
+                with self.assertRaises((RuntimeError, ValueError)):
+                    self.workflow.preview_advice(run_id, {**self.body, **change})
+            with self.assertRaisesRegex(RuntimeError, 'stale'):
+                self.workflow.advise(run_id, dict(self.body, prompt_sha256='wrong'))
+            with self.assertRaises(ValueError):
+                self.workflow.advise(run_id, dict(self.body, review_consent=False, prompt_sha256=preview['prompt_sha256']))
+            call.assert_not_called()
+            result = self.workflow.advise(run_id, dict(self.body, prompt_sha256=preview['prompt_sha256']))
+            call.assert_called_once()
+            self.assertEqual(preview['metadata'], call.call_args.args[0])
+            self.assertEqual(preview['prompt_sha256'], result['prompt_sha256'])
+
+    def test_changed_revision_during_preview_is_rejected(self):
+        def changed(finding):
+            self.run_data['revision'] += 1
+            return {}
+        with patch.object(advisor, 'preview', side_effect=changed), self.assertRaisesRegex(RuntimeError, 'stale'):
+            self.workflow.preview_advice(self.run_data['id'], self.body)
+
     def test_concurrent_revision_discards_advice(self):
         def changed(*args):
             self.run_data['revision'] += 1

@@ -51,7 +51,9 @@ No Linux setup is needed to analyze files, inspect a diff or explore dependencie
 
 [Configure Adaption, train a reviewer and compare results](migration-studio/docs/ADAPTION.md) · [Run the OxCode development task](migration-studio/docs/ADAPTION.md#use-oxcode-for-a-development-task)
 
-With a configured model, open **Get mapping advice** on a finding. You authorize one request for selected contract metadata. Studio checks suggestions against the current finding. For a nested response you can copy a suggestion into a draft, check its units and explain the business rule yourself. You still control every mapping, patch approval and test run.
+You can inspect the proposed model input without an account. After analysis, open **View contract and source evidence → Preview shared fields**. Studio shows the current and replacement fields side by side. Expand **Exact metadata JSON** to inspect every field the reviewer would receive. This preview stays on your computer.
+
+With a model configured, the preview is under **Get mapping advice**. You authorize one request for selected contract metadata. Studio checks suggestions against the current finding. For a nested response you can copy a suggestion into a draft, check its units and explain the business rule yourself. You still control every mapping, patch approval and test run.
 
 ## Try two examples
 

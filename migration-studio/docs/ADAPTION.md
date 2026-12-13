@@ -7,11 +7,18 @@ An identifier rename can change which person a request refers to. A new integer 
 | Step | Studio or the model | Developer |
 | --- | --- | --- |
 | Detect | Studio locates changes and Python call sites locally. | Inspect the affected operation. |
-| Ask | The model receives the selected finding’s metadata once. | Check that the field names are safe to share and authorize the request. |
+| Preview | Studio builds a local comparison using the saved contract. | Check the field names, types, required flags and exact metadata JSON. |
+| Ask | The model receives the selected finding’s metadata once. | Authorize one request if the fields are safe to share. |
 | Interpret | The advisor can recommend a rename review, HTTP transport review, explicit response mapping or manual review. Studio checks the answer against the allowed fields and conversions. | Verify the business meaning and units. A response suggestion can populate an editable draft. |
 | Decide | Studio prepares a patch only after confirmation. | Enter a rationale for response changes, save the mapping, inspect the diff and approve the exact patch. Give separate permission to execute checks. |
 
 Suggestions are temporary. Requesting advice leaves the saved run, patch, approval and verification untouched. A provider error leaves manual review available. The app has no automatic model fallback or retry for this action.
+
+## Try the preview without an account
+
+Open **Try a guided example → Nested response change → Analyze changes**. Expand **View contract and source evidence → Preview shared fields**. Check the required number at `/total` and the required integer at `/billing/amount_cents`. The field names suggest a unit change. Confirm the actual units with the API owner.
+
+The preview runs locally without a model or credits. **Exact metadata JSON** shows the contract data included alongside the review instructions. If you viewed the preview, Studio checks its prompt fingerprint before requesting advice. A mismatch or stale revision stops the request. Reload the saved migration and inspect the current finding before trying again.
 
 ## Start with a hosted model
 
@@ -30,7 +37,7 @@ $env:ADAPTION_MODEL = Read-Host "Enter a hosted chat model ID from the list"
 On Linux use `python3 -m venv .venv-adaption` and `source .venv-adaption/bin/activate`, then use `python` in place of `& $python`. Set the same environment variables in the server process. Keep credentials out of project files, screenshots, chat and commits. Clear the key when finished using `Remove-Item Env:ADAPTION_API_KEY` in PowerShell or `unset ADAPTION_API_KEY` in Bash.
 
 1. Select **Try a guided example → Nested response change**. Select **Analyze changes**.
-2. Expand **Get mapping advice** on a finding. Check the provider and model. Each request may use credits. Consent to one request and select **Review this change**.
+2. Expand **Get mapping advice → Preview shared fields** on a finding. Check the provider, model and contract data. Each hosted request may use credits. Consent to one request and select **Review this change**.
 3. For the invoice example, check whether the new integer cents actually represent the legacy decimal amount. An appropriate suggestion would map `/total` to `/billing/amount_cents` with `divide_by_100`. A model may also ask for manual review.
 4. **Use in draft** fills the fields and conversion. Supply your own explanation and confirmation. Validate and save before preparing or approving a patch.
 
@@ -98,7 +105,7 @@ python oxcode_review.py --confirm-run
 git show --stat HEAD
 ```
 
-The preview prints the [task](../tasks/oxcode-review.md) without launching an agent. Check your remaining included runs on the OxCode dashboard before `--confirm-run`. The launcher checks sign-in, but it cannot verify the account's remaining allowance. The confirmed run asks OxCode to add an exact metadata preview, test it and make one commit. The launcher checks the branch, clean tree, commit parent, changed paths and tests. The path check happens after the commit. Review the actual run, commit and diff before using `git push origin feature/adaption-migration-review`. A prepared task or installed CLI alone is no evidence of an agent commit.
+The preview prints the [task](../tasks/oxcode-review.md) without launching an agent. Check your remaining included runs on the OxCode dashboard before `--confirm-run`. The launcher checks sign-in, but it cannot verify the account's remaining allowance. This branch already includes the field preview. The next agent task is to extend its regression coverage and commit the tested change. The launcher checks the branch, clean tree, commit parent, changed paths and tests. The path check happens after the commit. Review the actual run, commit and diff before using `git push origin feature/adaption-migration-review`. A prepared task or installed CLI alone is no evidence of an agent commit.
 
 ## Reproduce the offline checks
 

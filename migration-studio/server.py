@@ -197,9 +197,7 @@ class Workflow:
         self.save(run)
         return run
 
-    def advise(self, run_id, body):
-        if body.get('review_consent') is not True:
-            raise ValueError('Confirm sharing the selected contract metadata for this review.')
+    def _advisor_snapshot(self, run_id, body):
         with self.lock:
             current = self.get(run_id)
             revision = body.get('revision')
@@ -210,7 +208,21 @@ class Workflow:
         finding = next((f for f in engine.analyze(inputs)['findings'] if f['id'] == body.get('finding_id')), None)
         if not finding:
             raise ValueError('Select an existing finding to review.')
-        result = adaption_review.review(inputs, finding)
+        return inputs, finding, revision
+
+    def preview_advice(self, run_id, body):
+        _, finding, revision = self._advisor_snapshot(run_id, body)
+        result = adaption_review.preview(finding)
+        with self.lock:
+            if self.get(run_id)['revision'] != revision:
+                raise RuntimeError('This view is stale. Reload the migration to preview the current fields.')
+        return result
+
+    def advise(self, run_id, body):
+        if body.get('review_consent') is not True:
+            raise ValueError('Confirm sharing the selected contract metadata for this review.')
+        inputs, finding, revision = self._advisor_snapshot(run_id, body)
+        result = adaption_review.review(inputs, finding, expected_prompt=body.get('prompt_sha256'))
         with self.lock:
             if self.get(run_id)['revision'] != revision:
                 raise RuntimeError('This view is stale. The review was discarded.')
@@ -519,8 +531,10 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body, dict):
                 raise ValueError('Request must be a JSON object.')
             route = urlsplit(self.path).path
-            advice = re.fullmatch(r'/api/runs/(run-[a-f0-9]{24})/adaption-review', route)
+            advice = re.fullmatch(r'/api/runs/(run-[a-f0-9]{24})/adaption-(review|preview)', route)
             if advice:
+                if advice.group(2) == 'preview':
+                    return self.reply(self.server.workflow.preview_advice(advice.group(1), body))
                 return self.reply(self.server.workflow.advise(advice.group(1), body))
             if route == '/api/explorer/summary':
                 from explorer import summarize

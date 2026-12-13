@@ -55,7 +55,7 @@ with ExitStack() as stack:
     pw = stack.enter_context(sync_playwright())
     browser = pw.chromium.launch(executable_path=shutil.which('chromium'))
     stack.callback(browser.close)
-    for width in (1440, 390):
+    for width in (1440, 820, 390):
         page = browser.new_page(viewport={'width': width, 'height': 860})
         page.set_default_timeout(8000)
         errors = []
@@ -64,12 +64,25 @@ with ExitStack() as stack:
         page.click('#guided-examples summary')
         page.click('[data-action=response-sample]')
         page.click('#analyze')
-        page.click('.advisor summary')
+        page.click('.advisor > summary')
         button = page.locator('[data-action=adaption-review]')
         assert button.is_disabled()
+        before = len(requests)
+        with page.expect_response('**/adaption-preview') as response:
+            page.get_by_text('Preview shared fields', exact=True).click()
+        preview = response.value.json()
+        page.wait_for_selector('[data-field-preview][data-state=ready]')
+        assert page.locator('.preview-sides small').all_text_contents() == ['number · Required', 'integer · Required']
+        page.get_by_text('Exact metadata JSON', exact=True).click()
+        assert json.loads(page.locator('[data-field-preview] pre').inner_text()) == preview['metadata']
+        assert button.is_disabled() and not page.is_checked('[data-review-consent]')
+        assert len(requests) == before and page.evaluate('document.body.scrollWidth <= innerWidth')
         page.check('[data-review-consent]')
-        button.click()
+        with page.expect_request('**/adaption-review') as review:
+            button.click()
         page.wait_for_selector('[data-fill-mapping]')
+        assert review.value.post_data_json['prompt_sha256'] == preview['prompt_sha256']
+        assert len(requests) == before + 1 and requests[-1] == adaption_review.prompt(preview['metadata'])
         assert button.is_disabled() and page.locator('[data-review-output] b').count() == 0
         assert '<b>currency</b>' in page.locator('[data-review-output]').inner_text()
         assert page.evaluate('document.body.scrollWidth <= innerWidth')
@@ -79,7 +92,7 @@ with ExitStack() as stack:
         assert page.input_value('#semantic-new') == '/billing/amount_cents'
         assert page.input_value('#semantic-rationale') == ''
         assert page.is_disabled('#save-semantic') and not page.is_checked('#semantic-confirm')
-        page.click('.advisor summary')
+        page.click('.advisor > summary')
         page.check('[data-review-consent]')
         button.click()
         page.wait_for_selector('#error')
@@ -89,4 +102,30 @@ with ExitStack() as stack:
         assert not errors, errors
         page.close()
         print(f'Passed mapping advice and error recovery at {width}px')
-    assert len(requests) == 4
+    assert len(requests) == 6
+
+    with patch.dict('os.environ', {}, clear=True):
+        page = browser.new_page(viewport={'width': 390, 'height': 860})
+        page.set_default_timeout(8000)
+        page.goto(url)
+        page.click('#guided-examples summary')
+        page.click('[data-action=response-sample]')
+        page.wait_for_selector('#ready-progress[value="3"]', state='attached')
+        editor = page.locator('#new-spec')
+        contract = json.loads(editor.input_value())
+        schema = contract['paths']['/invoice']['get']['responses']['200']['content']['application/json']['schema']
+        name = '<b>markup</b>' + 'x' * 80
+        schema['properties'][name] = {'type': 'string', 'description': 'hidden-description'}
+        editor.evaluate('el => el.closest("details").open = true')
+        editor.fill(json.dumps(contract))
+        page.click('#analyze')
+        page.get_by_text('View contract and source evidence', exact=True).first.click()
+        page.get_by_text('Preview shared fields', exact=True).first.click()
+        page.wait_for_selector('[data-field-preview][data-state=ready]')
+        panel = page.locator('[data-field-preview]').first
+        assert 'string · Optional' in panel.inner_text() and 'hidden-description' not in panel.inner_text()
+        assert '<b>markup' in panel.inner_text() and panel.locator('b').count() == 0
+        assert page.locator('[data-action=adaption-review]').count() == 0 and len(requests) == 6
+        assert page.evaluate('document.body.scrollWidth <= innerWidth')
+        page.close()
+        print('Passed local preview without credentials at 390px')

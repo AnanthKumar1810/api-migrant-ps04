@@ -148,15 +148,24 @@ def validate(data, result):
     return result
 
 
-def review(inputs, finding):
+def preview(finding):
+    data = metadata(finding)
+    return {'finding_id': finding['id'], 'metadata': data,
+            'prompt_sha256': hashlib.sha256(prompt(data).encode()).hexdigest()}
+
+
+def review(inputs, finding, *, expected_prompt=None):
     config = status()
     if not config['configured']:
         raise ValueError('Configure an Adaption model and server key or a local checkpoint first.')
-    data = metadata(finding)
+    request = preview(finding)
+    if expected_prompt is not None and expected_prompt != request['prompt_sha256']:
+        raise RuntimeError('The preview is stale. Reload the migration before sharing fields.')
+    data = request['metadata']
     result = validate(data, infer(data, config))
     if result['decision'] == 'map_response':
         mapping = {k: result[k] for k in ('old_path', 'new_path', 'transform')}
         # Recheck schema compatibility and source reads with the real mapping validator.
         response_mappings.plan(inputs, finding, dict(mapping, rationale=result['reason']))
     return {**config, 'finding_id': finding['id'], 'advice': result,
-            'prompt_sha256': hashlib.sha256(prompt(data).encode()).hexdigest()}
+            'prompt_sha256': request['prompt_sha256']}

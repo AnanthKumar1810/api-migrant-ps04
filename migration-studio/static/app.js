@@ -98,7 +98,9 @@
   }
   function updateButtons() {
     document.querySelectorAll('.advisor').forEach(panel => {
-      panel.querySelector('[data-action="adaption-review"]').disabled = pending || !panel.querySelector('[data-review-consent]').checked;
+      const preview = panel.querySelector('[data-field-preview]');
+      panel.querySelector('[data-action="adaption-review"]').disabled = pending ||
+        ['loading','failed'].includes(preview.dataset.state) || !panel.querySelector('[data-review-consent]').checked;
     });
     $('#city-open').hidden = step === 'inputs' && !draft.files.length;
     const proposal = $('#build-candidate');
@@ -206,13 +208,58 @@
     return usages.map(u => `<div class="usage"><strong>${esc(u.path || u.file || 'source')}:${esc(u.line || u.lineno || '?')}</strong>${u.code || u.context || u.snippet ? `<pre>${esc(u.code || u.context || u.snippet)}</pre>` : ''}<p>${esc(u.reason || u.description || 'Candidate usage located by source analysis.')}</p></div>`).join('');
   }
   function evidenceHTML(f) {
-    return `<details class="detail"><summary>View contract and source evidence</summary><pre>${esc(pretty(f.evidence || {old_field:f.old_field,new_field:f.new_field,operation:f.operation}))}</pre>${usageHTML(f.usages || [])}</details>`;
+    return `<details class="detail"><summary>View contract and source evidence</summary><pre>${esc(pretty(f.evidence || {old_field:f.old_field,new_field:f.new_field,operation:f.operation}))}</pre>${usageHTML(f.usages || [])}
+      ${status.adaption?.configured ? '' : fieldPreviewHTML(f)}</details>`;
   }
+  function fieldPreviewHTML(f) {
+    return `<details class="shared-fields" data-field-preview="${esc(f.id)}">
+      <summary>Preview shared fields</summary>
+      <p class="tiny">${status.adaption?.configured ? 'Local preview. Opening it makes no model request.' : 'No model configured. These fields would be included if you enabled mapping advice.'}</p>
+      <div data-preview-content aria-live="polite"></div></details>`;
+  }
+  function previewSide(label, value) {
+    const rows = Array.isArray(value)
+      ? value.map(field => `<li><code>${esc(field.path)}</code><small>${esc(field.type)} · ${field.required ? 'Required' : 'Optional'}</small></li>`).join('')
+      : value == null ? '' : `<li><code>${esc(value)}</code></li>`;
+    return `<section><strong>${label}</strong><ul>${rows || '<li>None</li>'}</ul></section>`;
+  }
+  async function loadFieldPreview(section) {
+    if (!section.open || !section.isConnected || ['loading','ready'].includes(section.dataset.state)) return;
+    const output = section.querySelector('[data-preview-content]');
+    section.dataset.state = 'loading';
+    output.textContent = 'Reading the saved contract…';
+    updateButtons();
+    try {
+      const preview = await api(runURL()+'/adaption-preview', {
+        revision:run.revision, finding_id:section.dataset.fieldPreview
+      });
+      if (!section.isConnected) return;
+      const data = preview.metadata;
+      output.innerHTML = `<p class="tiny">${esc(data.kind.replaceAll('_',' '))} · ${data.repair_supported ? 'Direct repair supported' : 'Manual decision needed'}</p>
+        <div class="preview-sides">${previewSide('Current',data.old)}${previewSide('Replacement',data.new)}</div>
+        <details><summary>Exact metadata JSON</summary><pre>${esc(pretty(data))}</pre></details>`;
+      section.dataset.prompt = preview.prompt_sha256;
+      section.dataset.state = 'ready';
+    } catch (error) {
+      if (!section.isConnected) return;
+      section.dataset.state = 'failed';
+      output.textContent = 'Preview unavailable. Reopen to retry.';
+      const consent = section.closest('.advisor')?.querySelector('[data-review-consent]');
+      if (consent) consent.checked = false;
+      fail(error);
+    } finally {
+      if (section.isConnected) updateButtons();
+    }
+  }
+  document.addEventListener('toggle', event => {
+    if (event.target.matches?.('[data-field-preview]')) loadFieldPreview(event.target);
+  }, true);
   function advisorHTML(f) {
     const config = status.adaption;
     if (!config?.configured) return '';
     return `<details class="detail advisor"><summary>Get mapping advice · ${esc(config.provider)}</summary>
-      <p class="tiny">Model · ${esc(config.model)}. One request per click. Your source, URLs, examples and review notes stay local.</p>
+      <p class="tiny">Model · ${esc(config.model)}. ${config.local ? 'Runs on this computer.' : 'Each review may use credits.'} Source files, endpoint URLs, examples and review notes stay local.</p>
+      ${fieldPreviewHTML(f)}
       <label class="selection"><input type="checkbox" data-review-consent><span>Share this change’s field names, JSON paths, types, requirements, HTTP methods and support status with ${esc(config.provider)}.</span></label>
       <button class="secondary" data-action="adaption-review" data-finding="${esc(f.id)}" disabled>Review this change</button>
       <div aria-live="polite" data-review-output></div></details>`;
@@ -223,6 +270,8 @@
     const output = panel.querySelector('[data-review-output]');
     output.replaceChildren();
     const body = {revision:run.revision, finding_id:button.dataset.finding, review_consent:consent.checked};
+    const fingerprint = panel.querySelector('[data-field-preview]').dataset.prompt;
+    if (fingerprint) body.prompt_sha256 = fingerprint;
     consent.checked = false;
     const review = await api(runURL()+'/adaption-review', body);
     const advice = review.advice;

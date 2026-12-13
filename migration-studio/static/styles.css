@@ -50,3 +50,14 @@ html {scroll-behavior:auto}
 .advisor summary {color:var(--purple);font-weight:600}
 .advisor .callout {margin:12px 0 0}
 .advisor code {display:block;margin:8px 0 12px;white-space:normal}
+.shared-fields {margin:12px 0;padding:12px 14px;background:#f4f8fa;border:1px solid var(--line);border-radius:8px;overflow-wrap:anywhere}
+.shared-fields summary {color:#245268;cursor:pointer}
+.shared-fields .tiny {margin:8px 0}
+.shared-fields pre {background:white;margin-bottom:0;white-space:pre-wrap;overflow-wrap:anywhere}
+.preview-sides {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(160px,100%),1fr));gap:10px;margin:12px 0}
+.preview-sides section {min-width:0;background:white;border:1px solid var(--line);border-radius:6px;padding:10px 12px}
+.preview-sides strong {font-size:12px}
+.preview-sides ul {list-style:none;margin:0;padding:0}
+.preview-sides li {border-top:1px solid var(--line);margin-top:7px;padding-top:7px}
+.preview-sides code {display:block;margin:0;color:#125862;font-size:12px;white-space:pre-wrap;overflow-wrap:anywhere}
+.preview-sides small {display:block;margin-top:3px;color:var(--muted)}
