@@ -2,7 +2,7 @@
 
 **Migration Studio helps Python developers trace an OpenAPI change to a specific HTTP request, review a proposed patch and check it before touching their repository.**
 
-[Run locally](#run-locally) · [Try two examples](#try-two-examples) · [How it works](#how-it-works) · [Results](#results) · [Project map](#project-map)
+[Who does what](#who-does-what) · [Matching rules](#what-gets-matched-and-by-whom) · [Run locally](#run-locally) · [Try two examples](#try-two-examples) · [How it works](#how-it-works) · [Results](#results) · [Project map](#project-map)
 
 Python 3.12+ · OpenAPI 3.0 JSON · Local browser UI · No model key required
 
@@ -65,30 +65,62 @@ The new contract requires `region`. The request has only `user_id`. A developer 
 
 [Browse all examples and expected decisions](migration-studio/examples/README.md) · [Reproduce the two demonstrations](migration-studio/docs/DEMO.md)
 
+## Who does what
+
+**The agent finds structural matches. You decide what they mean.** Here, “agent” means Studio’s analysis, patch and verification code. The optional language model has a smaller role, explained below.
+
+| Studio screen | What the agent does | What you do |
+| --- | --- | --- |
+| **1 · Project files** | Reads the two contracts and the supplied Python snapshot. | Identify the current API and its replacement. Include the client and relevant helpers. Keep test files separate. |
+| **2 · Changes** | Compares operations and fields, traces supported HTTP calls and lists unresolved references. | Inspect the provider, file and line. Select one finding. Confirm a rename, define a response mapping or leave the finding for manual work. |
+| **3 · Review** | Builds the exact diff and checks syntax, permitted edit locations, signatures and protected tests. | Read the changed lines and check what should stay untouched. For custom execution, review and save your test plan. Reject the patch or approve that specific version. |
+| **4 · Verification** | Checks that approval still matches the patch, mapping and any saved plan. Runs the selected checks only after confirmation. | Choose the evidence you need. Supply expected values for JSON examples or authorize isolated tests. Inspect failures and missing coverage. |
+| **5 · Export** | Packages the patch, review record and activity trace with the recorded outcome. | Download and inspect the artifacts, apply the patch in your own branch, run broader tests and decide whether to merge or deploy. |
+
+### What gets matched and by whom
+
+| Match | How Studio finds a candidate | What requires your judgment |
+| --- | --- | --- |
+| Old operation → new operation | First compares HTTP method and path. For a supported endpoint move, checks for a unique shared `operationId`, explicit origins and compatible fields. | Confirm that the replacement performs the same business operation. Ambiguous or unsupported moves need manual migration. |
+| Operation → Python call | Traces supported Requests and HTTPX calls by method and path. Checks the old contract’s declared server origin when available. | If no server is declared, verify the provider yourself. Two services can both expose `POST /invoices`. Inspect unresolved calls separately. |
+| Old request key → new key | Looks for one removed and one added field in the same request body or query. Checks primitive compatibility, required status, traceable uses and key collisions. | Confirm that both keys carry the same information. Matching types alone cannot establish that a customer name is a display name. |
+| Old response → new response | Lists supported primitive paths and validates the selected mapping. | Choose both paths, the conversion and the expected result. Confirm the units with the API owner if they are unclear. |
+| Original code → proposed code | Compares the candidate with the allowed edit. For isolated custom checks, runs the same reviewed tests against both snapshots. | Decide whether the assertions cover the behavior you rely on. If both versions pass, the tests have not demonstrated a fix. |
+
+**Example — who supplies the expected answer?** In the [billing example](migration-studio/fixtures/custom-project.json), you choose old path `/total`, new path `/billing/amount_cents` and division by 100. For a paired JSON check, you might supply these values.
+
+```json
+[
+  {
+    "name": "Invoice with fractional units",
+    "old_response": {"total": 12.5},
+    "new_response": {"billing": {"amount_cents": 1250}},
+    "expected": 12.5
+  }
+]
+```
+
+Studio compares the old value and the converted new value **separately** against your expected value. If you choose the identity conversion instead, the new value is 1250 and fails that comparison. This check evaluates data only. Running the client requires a separate execution path.
+
 ## How it works
 
 ```mermaid
 flowchart TD
-    A["Old and new OpenAPI contracts"] --> C["Compare operations and fields"]
-    B["Python source snapshot"] --> D["Trace requests and helpers"]
-    C --> E{"Supported change with enough evidence?"}
-    D --> E
-    E -->|No| F["Report for manual review"]
-    E -->|Yes| G["Developer confirms the mapping"]
-    G --> H["Build and validate the exact diff"]
-    H --> I{"Approve patch and test plan?"}
-    I -->|Revise| G
-    I -->|Approve| J["Run authorized checks"]
-    J --> K["Export patch and scoped results"]
+    A["You supply contracts and Python files"] --> B["Studio traces affected calls"]
+    B --> C{"Enough evidence for a supported edit?"}
+    C -->|No| D["Report the gap for manual review"]
+    C -->|Yes| E["You confirm the mapping"]
+    E --> F["Studio builds and validates the diff"]
+    F --> G{"Do you approve this version?"}
+    G -->|Reject| H["Revise the decision or stop"]
+    G -->|Approve| I["You choose and authorize checks"]
+    I --> J["Studio records the outcome"]
+    J --> K["You review the evidence and decide whether to apply"]
 ```
 
-| Question | Who decides |
-| --- | --- |
-| Which requests might be affected? | The analyzer compares contracts and examines Python syntax. Dynamic calls may remain unresolved. |
-| Do the old and new fields mean the same thing? | The developer confirms the relationship and any supported conversion. |
-| What is allowed to change? | Rules define the edit. A separate validator checks source spans, syntax, signatures and protected tests. |
-| Can a model override these rules? | No. Optional provider proposals must match the deterministic candidate. |
-| Is it safe to ship? | The maintainer decides after examining the evidence and testing behavior outside the supplied checks. |
+**Three separate decisions** matter here. Confirming a mapping allows Studio to prepare a patch. Approving that patch records the exact version you reviewed. Running custom tests requires separate consent and a qualified environment. Changing the mapping, rebuilding the patch or editing the saved plan requires fresh approval.
+
+**Where AI fits.** The [rules engine](migration-studio/engine.py) constructs the supported edit first. If you opt in and consent to sending the selected code and finding to a provider, the [model](migration-studio/model.py) can propose and explain an edit. Studio rejects a proposal that differs from the allowed source change. The model cannot approve the patch, change the expected test result or authorize execution. [Review and approval implementation](migration-studio/server.py)
 
 ### Explore the code behind a finding
 
