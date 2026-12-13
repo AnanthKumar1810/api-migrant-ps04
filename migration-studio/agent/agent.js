@@ -27,9 +27,18 @@ function classify(request) {
   // In this small catalog an unknown noun may name a different resource.
   // Ask for clarification instead of silently discarding it.
   const supportedWords = new Set(words(Object.values(training).join(" ")+" "+
-    "a an the this that my our me my please can could would you help i want need to of for into in only and as with via on from use using by at new old client api python httpx sample example service endpoint request requests field key json parameter parameters body value version api change changes edit edits migrate migration upgrade update move convert rename fix repair apply build generate prepare make patch switch local create get post review audit inspect explain compare check analyze analyse analysis show report preview read describe tell about give how what is are did does do will be should happen affected impact diff show list summary बदलें"));
+    "add a an the this that my our me my please can could would you help i want need to of for into in only and as with via on from use using by at new old client api python httpx sample example service endpoint request requests field key json parameter parameters body value version api change changes edit edits migrate migration upgrade update move convert rename fix repair apply build generate prepare make patch switch local create get post review audit inspect explain compare check analyze analyse analysis show report preview read describe tell about give how what is are did does do will be should happen affected impact diff show list summary बदलें"));
   if (tokens.some(t=>!supportedWords.has(t))) throw Error("Choose one sample. Unrecognized terms need clarification.");
   const orders=has(/\b(orders?|searchorders)\b|ऑर्डर/);
+  const paths=request.trim().match(/\/[^\s,;]+/g)?.map(s=>s.replace(/[.?!]$/,""))||[];
+  if(orders && /\bpost\b.*\bget\b|\bv2\b.*\bv1\b/.test(q))
+    throw Error("Choose one sample. Reverse order migration is unsupported.");
+  const verbs=q.match(/\b(?:get|post|put|patch|delete)\b(?=\s+\/)/g)||[];
+  if(paths.length && (orders
+      ? paths.join(" ")!=="/v1/orders /v2/orders/search" ||
+        (verbs.length && !/\bget\s+\/v1\/orders\s+(?:to|->|→)\s+post\s+\/v2\/orders\/search[.?!]?$/.test(q))
+      : paths.length!==1 || paths[0]!=="/customers" || verbs.some(v=>v!=="post")))
+    throw Error("Choose one sample. The method or destination differs from the supported migration.");
   const customers=has(/\b(customers?|createcustomer|registration|signup|customer_id)\b|ग्राहक/);
   const alias=has(/\b(alias|indirect|intermediate|variable|dictionary|stored|local payload)\b|उपनाम/);
   const region=has(/\bregion\b|क्षेत्र/);
@@ -77,11 +86,19 @@ function inspect(source, op) {
   const field=payload?.match(/^\{"(\w+)": user_id\}$/)?.[1];
   return method===op.method && path===op.path && key===op.key && op.fields.length===1 && field===op.fields[0];
 }
+function singleChange(before,after){
+  const a=before.trimEnd().split("\n"), b=after.trimEnd().split("\n");
+  const i=a.findIndex((line,k)=>line!==b[k]);
+  if(i<0 || a.length!==b.length || a.some((line,k)=>k!==i && line!==b[k])) throw Error("Expected one changed line.");
+  const start=Math.max(0,i-3), end=Math.min(i+4,a.length), range=(start+1)+","+(end-start);
+  return "--- a/client.py\n+++ b/client.py\n@@ -"+range+" +"+range+" @@\n"+
+    a.slice(start,end).map((line,k)=>k+start===i?"-"+line+"\n+"+b[i]:" "+line).join("\n")+"\n";
+}
 async function run(request,progress,fixtures=samples,provider=null){
   const route=classify(request);
   if(provider && provider.sample!==route.id) throw Error("Model and local route disagree. Choose one example.");
   const review=route.review || provider?.mode==="review";
-  await progress(0,route.id+" · "+(provider?"AI and local selection agree":"local classification"));
+  await progress(0,route.id+" · "+(provider?"AI and local selection agree":"local Naive Bayes · matched "+route.hits.join(", ")));
   const sample=fixtures[route.id];
   if(!sample || JSON.stringify(sample)!==JSON.stringify(samples[route.id]))throw Error("Unexpected baseline.");
   const old=operation(sample.old_spec), next=operation(sample.new_spec);
@@ -90,11 +107,16 @@ async function run(request,progress,fixtures=samples,provider=null){
   if(!inspect(original,old)||inspect(original,next))throw Error("Unexpected baseline.");
   await progress(2,"Original matches only the old request.");
   const c=catalog[route.id];
-  if(!c||c.blocked)throw Error("Missing a value for region. Specify its source in Studio.");
+  if(!c||c.blocked)throw Error("Missing a value for region. No safe edit exists until the caller supplies a region.");
+  const expected = route.id==="orders"
+    ? original.replace("httpx.get(", "httpx.post(").replace("/v1/orders", "/v2/orders/search").replace("params=", "json=")
+    : original.replace('"user_id": user_id', '"customer_id": user_id');
+  if (expected!==c.source || c.diff!==singleChange(original,expected))
+    throw Error("Patch does not match the sample scope.");
   await progress(3,"Candidate "+c.hash.slice(0,12)+" · "+c.impact.edits+" edit(s)");
   if(!inspect(c.source,next)||inspect(c.source,old))throw Error("Candidate request check failed.");
   await progress(4,"Static checks passed. Runtime tests are separate.");
-  return {sample:route.id,operation:old.id,from:describe(old),to:describe(next),provider,
+  return {router:{model:"Naive Bayes",matched:route.hits,mode:review?"review":"migrate"},sample:route.id,operation:old.id,from:describe(old),to:describe(next),provider,
     checks:"Original matches the old contract. Candidate matches the new request shape. Static checks only.",
     patch:c.diff,source:review?null:c.source,hash:c.hash,impact:c.impact,lines:c.lines,finding:c.finding};
 }

@@ -8,15 +8,15 @@
 <header><strong>↗ API Migrant</strong><small>Migration Studio / Sample workspace</small></header>
 <section class="intro"><small>PYTHON &nbsp; / &nbsp; HTTPX &nbsp; / &nbsp; OPENAPI 3</small>
 <h1>Upgrade a Python client</h1>
-<p>Choose a synthetic project or describe the change. Local classification is the default. Patches come from the Python engine. Use sample data only.</p>
+<p>A local Naive Bayes classifier selects a synthetic project. The browser checks a precomputed Python patch. No Python tests run in this preview.</p>
 <form id="task"><label for="request">Migration request</label>
 <textarea id="request" required maxlength="350" rows="2">Upgrade the customer client from user_id to customer_id.</textarea>
 <div class="row" id="examples"><button type="button">Customer</button><button type="button">Payload alias</button><button type="button">Order search</button><button type="button">Missing region</button></div>
 <label hidden id="modelPanel"><input type="checkbox" id="useModel"> Send this sample request only to the configured AI provider for a second opinion on this run.</label><br><button class="primary" id="start">Run migration →</button></form><p><a id="own" hidden href="/">Open your own project and 3D Explorer →</a> <a id="cityLink" hidden>Explore this sample in 3D →</a></p><a id="studio" hidden>Open this sample in Migration Studio for Python analysis →</a></section>
 <div class="layout"><section><h2>Execution plan</h2><ol id="plan"></ol></section>
 <section><h2 id="title">Patch review</h2><p id="status" role="status">Run a request to inspect a proposed edit. No files are overwritten.</p>
-<p id="impact"></p><pre id="diff" hidden></pre>
+<p id="proposal"></p><p id="impact"></p><pre id="diff" hidden></pre>
 <div id="actions" hidden><label><input type="checkbox" id="approve"> I reviewed the mapping and approve this local export.</label>
-<div class="row"><button id="client" class="primary">Save client.py</button><button id="patch">Save patch</button><button id="report">Save evidence</button><button id="cancel">Decline</button></div></div></section></div>
+<div class="row"><button id="client" class="primary">Save client.py</button><button id="patch">Save patch</button><button id="report">Save PR evidence</button><button id="cancel">Decline</button></div></div></section></div>
 <footer>Static checks cover the request shape only. Run your own tests before using any change.</footer>
 </main></body></html>

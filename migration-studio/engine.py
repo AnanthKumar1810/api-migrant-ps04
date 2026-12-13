@@ -762,6 +762,8 @@ def analyze(value):
                              and {k:v[0] for k,v in old_other.items()} == {k:v[0] for k,v in new_other.items()})
                 reason = ("A removal and addition may be a rename. Confirm the meaning before preparing the candidate."
                           if supported else "Manual review required: replacement is ambiguous, incompatible, unlocated, dynamic or collides with an existing key.")
+                if not supported and gaps:
+                    reason = "No automatic edit. " + gaps[0].get("reason", "Cannot establish one request target.")
                 findings.append({"id": digest([operation, scope, old_name, new_name])[:16], "operation": operation,
                                  "kind": f"{scope}_mapping" if new_name else f"{scope}_removed", "old_field": old_name,
                                  "new_field": new_name, "evidence": {"old": _field_pointer(value["old_spec"], old_op, old_path, method, path, keyword, old_name),

@@ -378,7 +378,20 @@ class Workflow:
         run = copy.deepcopy(self.get(run_id))
         verified = bool(run.get('approved') and run.get('verification') and run['verification'].get('status') == 'passed' and run['verification'].get('executed'))
         data_passed = bool(run.get('approved') and run.get('verification') and run['verification'].get('status') == 'data_passed')
-        return {'format': 'migration-studio-review/1', 'exported_at': now(),
+        candidate = run.get('candidate') or {}
+        verification = run.get('verification') or {}
+        verified = verified and verification.get('candidate_hash') == candidate.get('candidate_hash')
+        summary = {
+            'verdict': 'Needs input' if not run.get('approved') else 'Ready to review' if verified else 'Unverified',
+            'change': candidate.get('diff'),
+            'why': candidate.get('rationale'),
+            'checks': verification.get('matrix') or verification.get('comparisons') or [],
+            'review': ['Confirm the field meaning and inspect other callers.',
+                       'Review outstanding findings and coverage before applying this change.'],
+            'other_findings': [f.get('operation') for f in (run.get('analysis') or {}).get('findings', [])
+                               if f.get('id') != candidate.get('finding_id')],
+        }
+        return {'format': 'migration-studio-review/1', 'review_summary': summary, 'exported_at': now(),
                 'verification_status': ('passed_supplied_isolated_checks' if run['verification'].get('mode') == 'isolated_custom_unittest' else 'passed_declared_sample_checks') if verified else 'passed_mapping_examples_only' if data_passed else 'not_verified',
                 'application_code_verified': verified, 'mapping_examples_passed': data_passed,
                 'production_readiness': 'Not established. Only declared checks are covered; review rollout and untested behavior separately.',

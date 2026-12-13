@@ -4,16 +4,17 @@ const promptBox=byId("request"), approval=byId("approve"), statusLine=byId("stat
 const plan=[
   ["Intent model","Select one supported sample."],
   ["OpenAPI comparison","Find the changed request contract."],
-  ["HTTPX reader","Reproduce the mismatch at the call site."],
-  ["Python candidate","Load the contract-linked patch."],
+  ["Static HTTPX reader","Reproduce the mismatch at the call site."],
+  ["Precomputed Python patch","Load the contract-linked patch."],
   ["Request checker","Check the candidate against both versions."]
 ];
 const studioMode=typeof document.body!=="undefined" && document.body.dataset.studio==="yes";
 byId("modelPanel").hidden=!studioMode;byId("own").hidden=!studioMode;
 async function requestPlan(request){
   if(!studioMode)throw Error("Requires local Studio.");
-  const status=await fetch("/api/status").then(r=>r.json());
-  const res=await fetch("/api/intent",{method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":status.csrf_token},body:JSON.stringify({request,consent:true})});
+  const signal=AbortSignal.timeout(30000);
+  const status=await fetch("/api/status",{signal}).then(r=>r.json());
+  const res=await fetch("/api/intent",{signal,method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":status.csrf_token},body:JSON.stringify({request,consent:true})});
   const data=await res.json();
   if(!res.ok) throw Error(data.detail||"Model planning failed.");
   return data;
@@ -26,7 +27,7 @@ function enableDownloads(){
 }
 function reset(){
   byId("studio").hidden=true;byId("cityLink").hidden=true;
-  byId("impact").textContent="";
+  byId("impact").textContent="";byId("proposal").textContent="";
   pending=null;
   approval.checked=false;
   enableDownloads();
@@ -60,7 +61,11 @@ byId("task").onsubmit=async event=>{
   let step=0;
   try{
     statusLine.textContent="Checking the sample…";
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
     const provider=byId("useModel").checked?await requestPlan(request):null;
+    byId("proposal").textContent=provider
+      ? "Model proposal · "+provider.sample+" / "+provider.mode+" · "+provider.source+" → "+provider.target+" · self-rated confidence "+provider.confidence+" · requested tools "+provider.tools.join(", ")
+      : "Offline mode · precomputed patch, independent browser checks. No LLM called.";
     const result=await run(request,async(i,detail)=>{
       rows[i].className="done";
       rows[i].lastChild.textContent=plan[i][1]+" ✓ "+detail;
@@ -73,10 +78,14 @@ byId("task").onsubmit=async event=>{
       byId("studio").hidden=false;byId("cityLink").href=byId("studio").href+"&view=city";byId("cityLink").hidden=false;
     }
     result.elapsedMs=Date.now()-started;
+    result.verdict="Unverified";
+    result.reason="The original request matches "+result.from+". The new contract requires "+result.to+".";
+    result.tools=rows.map((row,i)=>({name:plan[i][0],result:row.lastChild.textContent}));
+    result.humanReview=["Confirm the business meaning of the mapping.","Run Python behavior tests and check other callers before merging."];
     pending=result;
     byId("impact").textContent="client.py · call line "+result.lines.join(", ")+" · "+result.impact.edits+" edits · "+result.hash.slice(0,12);
     byId("patch").hidden=!result.source;
-    byId("title").textContent=result.operation+" · "+(result.source?"Ready for review":"Review only");
+    byId("title").textContent=result.verdict+" · "+result.operation;
     statusLine.textContent=result.checks+" Preview ready in "+result.elapsedMs+" ms (excludes review and export).";
     const view=byId("diff");
     for(const line of result.patch.split("\n")){
@@ -91,12 +100,14 @@ byId("task").onsubmit=async event=>{
   }catch(error){
     if(rows[step]) rows[step].className="error";
     statusLine.className="error";
-    statusLine.textContent="Stopped. "+error.message+" Edit the request or choose another example.";
+    const timedOut=error.name==="TimeoutError" || /timeout|unavailable/i.test(error.message);
+    byId("title").textContent=timedOut?"Unverified":"Needs input";
+    statusLine.textContent=(timedOut?"Provider did not respond. No patch or tests ran. Re-enable AI to retry.":error.message)+" Choose Customer or Order search and run again to reset.";
   }finally{byId("useModel").checked=false;busy=false;controls.forEach(el=>el.disabled=false);}
 };
 function save(client){
   if(!pending || !approval.checked || (client && !pending.source))return;
-  const data=client==="diff"?pending.patch:client?pending.source:JSON.stringify(pending,null,2);
+  const data=client==="diff"?pending.patch:client?pending.source:JSON.stringify({...pending,approvedForLocalExport:true},null,2);
   const link=document.createElement("a");
   link.download=client==="diff"?"migration.patch":client?"client.py":"migration-evidence.json";
   link.href=URL.createObjectURL(new Blob([data],{type:"application/octet-stream"}));

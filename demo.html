@@ -1,0 +1,660 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; script-src 'sha256-DxDYP8nFlPgaSqO0h2CJYBSdpl2PzzsU76ye6hJ1ryI='; style-src 'sha256-r3rX8y0bhu3Lm0Lz/qvd2IzlIdKSOscvBiqcf5ypdDY='; base-uri 'none'; form-action 'none'">
+<title>API Migrant · Request migration and 3D Explorer</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f3f5f8;color:#192741;font:16px/1.5 system-ui,sans-serif}main{max-width:1120px;margin:auto;padding:0 4% 36px}header,.row{display:flex;align-items:center;flex-wrap:wrap;gap:10px}header{justify-content:space-between;padding:24px 0}header strong{font-size:21px}small,footer{color:#52617a;font-size:13px}section{background:white;padding:clamp(18px,3vw,32px);border:1px solid #dce2ec;border-radius:16px;min-width:0}.intro{border-top:4px solid #16766a}.intro small{color:#15645b;letter-spacing:.08em;font-weight:700}h1{font-size:clamp(28px,4vw,44px);letter-spacing:-.045em;margin:10px 0 0}h2{margin:0;font-size:20px}p{color:#495872;margin:8px 0 18px}label{font-size:14px;font-weight:600}textarea,button{font:inherit;border-radius:8px;border:1px solid #c4ccda;color:inherit}textarea{padding:12px;display:block;width:100%;margin:6px 0;resize:vertical}button{font-size:14px;padding:9px 14px;background:#fff;cursor:pointer;font-weight:600}button:hover{background:#eef4f7}button:disabled{opacity:.5;cursor:default}.primary{background:#11695e;color:white;border-color:transparent}.primary:hover{background:#104f49}.row{margin:14px 0}.layout{display:grid;grid-template-columns:4fr 6fr;gap:16px;margin:16px 0}ol{padding-left:22px;margin-bottom:0}li{padding:6px 0 8px 4px;font-weight:600}li small{display:block;font-weight:400}.done{color:#11695e}.error{color:#a13b24}pre{background:#132238;color:#f4f7fa;padding:16px;border-radius:10px;overflow:auto;font:13px/1.65 monospace}pre span{display:block;min-height:1.65em}.plus{color:#9df1cd}.minus{color:#ffa199}:focus-visible{outline:3px solid #467bdf;outline-offset:2px}@media(max-width:760px){.layout{grid-template-columns:1fr}.row{gap:6px}header{gap:2px}}</style>
+
+</head><body><main>
+<header><strong>↗ API Migrant</strong><small>Migration Studio / Sample workspace</small></header>
+<section class="intro"><small>PYTHON &nbsp; / &nbsp; HTTPX &nbsp; / &nbsp; OPENAPI 3</small>
+<h1>Upgrade a Python client</h1>
+<p>A local Naive Bayes classifier selects a synthetic project. The browser checks a precomputed Python patch. No Python tests run in this preview.</p>
+<form id="task"><label for="request">Migration request</label>
+<textarea id="request" required maxlength="350" rows="2">Upgrade the customer client from user_id to customer_id.</textarea>
+<div class="row" id="examples"><button type="button">Customer</button><button type="button">Payload alias</button><button type="button">Order search</button><button type="button">Missing region</button></div>
+<label hidden id="modelPanel"><input type="checkbox" id="useModel"> Send this sample request only to the configured AI provider for a second opinion on this run.</label><br><button class="primary" id="start">Run migration →</button></form><p><a id="own" hidden href="/">Open your own project and 3D Explorer →</a> <a id="cityLink" hidden>Explore this sample in 3D →</a></p><a id="studio" hidden>Open this sample in Migration Studio for Python analysis →</a></section>
+<div class="layout"><section><h2>Execution plan</h2><ol id="plan"></ol></section>
+<section><h2 id="title">Patch review</h2><p id="status" role="status">Run a request to inspect a proposed edit. No files are overwritten.</p>
+<p id="proposal"></p><p id="impact"></p><pre id="diff" hidden></pre>
+<div id="actions" hidden><label><input type="checkbox" id="approve"> I reviewed the mapping and approve this local export.</label>
+<div class="row"><button id="client" class="primary">Save client.py</button><button id="patch">Save patch</button><button id="report">Save PR evidence</button><button id="cancel">Decline</button></div></div></section></div>
+<footer>Static checks cover the request shape only. Run your own tests before using any change.</footer>
+</main><script>const samples = {
+  "customer": {
+    "name": "Customer service request migration",
+    "old_spec": {
+      "openapi": "3.0.3",
+      "info": {
+        "title": "Customer API",
+        "version": "1.0"
+      },
+      "paths": {
+        "/customers": {
+          "post": {
+            "operationId": "createCustomer",
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "user_id"
+                    ],
+                    "properties": {
+                      "user_id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "description": "Customer created",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "customer_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "new_spec": {
+      "openapi": "3.0.3",
+      "info": {
+        "title": "Customer API",
+        "version": "2.0"
+      },
+      "paths": {
+        "/customers": {
+          "post": {
+            "operationId": "createCustomer",
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "customer_id"
+                    ],
+                    "properties": {
+                      "customer_id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            },
+            "responses": {
+              "200": {
+                "description": "Customer created",
+                "content": {
+                  "application/json": {
+                    "schema": {
+                      "type": "object",
+                      "properties": {
+                        "customer_id": {
+                          "type": "string"
+                        },
+                        "status": {
+                          "type": "string"
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "files": [
+      {
+        "path": "client.py",
+        "content": "\"\"\"Registered synthetic customer API client used for the controlled demo.\"\"\"\nimport httpx\n\nAPI_BASE_URL = \"https://api.example.test\"\n\n\ndef create_customer(user_id):\n    response = httpx.post(\n        f\"{API_BASE_URL}/customers\",\n        json={\"user_id\": user_id},\n    )\n    response.raise_for_status()\n    return response.json()\n"
+      }
+    ]
+  },
+  "alias": {
+    "name": "local_json_alias",
+    "old_spec": {
+      "openapi": "3.0.3",
+      "info": {
+        "title": "Synthetic benchmark API",
+        "version": "1"
+      },
+      "servers": [
+        {
+          "url": "https://api.example.test"
+        }
+      ],
+      "paths": {
+        "/customers": {
+          "post": {
+            "operationId": "createCustomer",
+            "responses": {
+              "200": {
+                "description": "Synthetic successful response"
+              }
+            },
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "user_id"
+                    ],
+                    "properties": {
+                      "user_id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "new_spec": {
+      "openapi": "3.0.3",
+      "info": {
+        "title": "Synthetic benchmark API",
+        "version": "1"
+      },
+      "servers": [
+        {
+          "url": "https://api.example.test"
+        }
+      ],
+      "paths": {
+        "/customers": {
+          "post": {
+            "operationId": "createCustomer",
+            "responses": {
+              "200": {
+                "description": "Synthetic successful response"
+              }
+            },
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "customer_id"
+                    ],
+                    "properties": {
+                      "customer_id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "files": [
+      {
+        "path": "client.py",
+        "content": "import httpx\n\ndef create(user_id):\n    payload = {\"user_id\": user_id}\n    return httpx.post(\"https://api.example.test/customers\", json=payload)\n"
+      }
+    ]
+  },
+  "orders": {
+    "name": "unique_endpoint_method_transport",
+    "old_spec": {
+      "openapi": "3.0.3",
+      "info": {
+        "title": "Synthetic benchmark API",
+        "version": "1"
+      },
+      "servers": [
+        {
+          "url": "https://api.example.test"
+        }
+      ],
+      "paths": {
+        "/v1/orders": {
+          "get": {
+            "operationId": "searchOrders",
+            "responses": {
+              "200": {
+                "description": "Synthetic successful response"
+              }
+            },
+            "parameters": [
+              {
+                "name": "user_id",
+                "in": "query",
+                "required": true,
+                "schema": {
+                  "type": "string"
+                }
+              }
+            ]
+          }
+        }
+      }
+    },
+    "new_spec": {
+      "openapi": "3.0.3",
+      "info": {
+        "title": "Synthetic benchmark API",
+        "version": "1"
+      },
+      "servers": [
+        {
+          "url": "https://api.example.test"
+        }
+      ],
+      "paths": {
+        "/v2/orders/search": {
+          "post": {
+            "operationId": "searchOrders",
+            "responses": {
+              "200": {
+                "description": "Synthetic successful response"
+              }
+            },
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "user_id"
+                    ],
+                    "properties": {
+                      "user_id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "files": [
+      {
+        "path": "client.py",
+        "content": "import httpx\n\ndef search(user_id):\n    return httpx.get(\"https://api.example.test/v1/orders\", params={\"user_id\": user_id})\n"
+      }
+    ]
+  },
+  "region": {
+    "name": "new_required_field_without_value",
+    "old_spec": {
+      "openapi": "3.0.3",
+      "info": {
+        "title": "Synthetic benchmark API",
+        "version": "1"
+      },
+      "servers": [
+        {
+          "url": "https://api.example.test"
+        }
+      ],
+      "paths": {
+        "/customers": {
+          "post": {
+            "operationId": "createCustomer",
+            "responses": {
+              "200": {
+                "description": "Synthetic successful response"
+              }
+            },
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "user_id"
+                    ],
+                    "properties": {
+                      "user_id": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "new_spec": {
+      "openapi": "3.0.3",
+      "info": {
+        "title": "Synthetic benchmark API",
+        "version": "1"
+      },
+      "servers": [
+        {
+          "url": "https://api.example.test"
+        }
+      ],
+      "paths": {
+        "/customers": {
+          "post": {
+            "operationId": "createCustomer",
+            "responses": {
+              "200": {
+                "description": "Synthetic successful response"
+              }
+            },
+            "requestBody": {
+              "required": true,
+              "content": {
+                "application/json": {
+                  "schema": {
+                    "type": "object",
+                    "required": [
+                      "user_id",
+                      "region"
+                    ],
+                    "properties": {
+                      "user_id": {
+                        "type": "string"
+                      },
+                      "region": {
+                        "type": "string"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "files": [
+      {
+        "path": "client.py",
+        "content": "import httpx\n\ndef create(user_id):\n    return httpx.post(\"https://api.example.test/customers\", json={\"user_id\": user_id})\n"
+      }
+    ]
+  }
+};
+
+;
+const catalog = {"customer":{"source":"\"\"\"Registered synthetic customer API client used for the controlled demo.\"\"\"\nimport httpx\n\nAPI_BASE_URL = \"https://api.example.test\"\n\n\ndef create_customer(user_id):\n    response = httpx.post(\n        f\"{API_BASE_URL}/customers\",\n        json={\"customer_id\": user_id},\n    )\n    response.raise_for_status()\n    return response.json()\n","diff":"--- a/client.py\n+++ b/client.py\n@@ -7,7 +7,7 @@\n def create_customer(user_id):\n     response = httpx.post(\n         f\"{API_BASE_URL}/customers\",\n-        json={\"user_id\": user_id},\n+        json={\"customer_id\": user_id},\n     )\n     response.raise_for_status()\n     return response.json()\n","hash":"3bfeaba61f8fbbbe377a101ebe5ee790b0b5f00a90eac7012ca358c2af523dd9","impact":{"files":1,"call_sites":1,"edits":1},"lines":[8],"finding":"cac9b50d7ef700d2"},"alias":{"source":"import httpx\n\ndef create(user_id):\n    payload = {\"customer_id\": user_id}\n    return httpx.post(\"https://api.example.test/customers\", json=payload)\n","diff":"--- a/client.py\n+++ b/client.py\n@@ -1,5 +1,5 @@\n import httpx\n \n def create(user_id):\n-    payload = {\"user_id\": user_id}\n+    payload = {\"customer_id\": user_id}\n     return httpx.post(\"https://api.example.test/customers\", json=payload)\n","hash":"a8a9cb71e07af9d68ca7639f7726df67b28e9500091bfe51a3df8f7de1b32bb4","impact":{"files":1,"call_sites":1,"edits":1},"lines":[5],"finding":"cac9b50d7ef700d2"},"orders":{"source":"import httpx\n\ndef search(user_id):\n    return httpx.post(\"https://api.example.test/v2/orders/search\", json={\"user_id\": user_id})\n","diff":"--- a/client.py\n+++ b/client.py\n@@ -1,4 +1,4 @@\n import httpx\n \n def search(user_id):\n-    return httpx.get(\"https://api.example.test/v1/orders\", params={\"user_id\": user_id})\n+    return httpx.post(\"https://api.example.test/v2/orders/search\", json={\"user_id\": user_id})\n","hash":"7fae6cf2497857377493d5c096deee766525cf1524b62a48523b41dcd571b5f1","impact":{"files":1,"call_sites":1,"edits":3},"lines":[4],"finding":"fb4549cf05907522"},"region":{"blocked":true}};
+
+;
+"use strict";
+// Small supervised multinomial Naive Bayes router. It has no authority to edit files.
+const training = {
+  customer: "customer customers customer createCustomer signup registration user_id customer_id register clients ग्राहक ग्राहक",
+  alias: "alias alias local payload variable indirect stored dictionary separate intermediate payload उपनाम",
+  orders: "order orders orders search searchOrders query params transport get post v1 v2 ऑर्डर ऑर्डर",
+  region: "region region required missing mandatory business unknown country geography क्षेत्र क्षेत्र"
+};
+const words = s => s.toLowerCase().match(/[\p{L}\p{M}\p{N}_]+/gu) || [];
+function classify(request) {
+  if (!request.trim() || request.length > 350) throw Error("Use a short request of 1–350 characters.");
+  if (/\b(delete|send|publish|push|deploy|pay|book|email|remove|drop|don't|never|not|without)\b/i.test(request))
+    throw Error("External actions and exclusions are unsupported. Ask for one local migration or review.");
+  const q=request.toLowerCase();
+  const tokens=words(q);
+  const has=pattern=>pattern.test(q);
+  if (has(/\b(no|cancel|stop|leave unchanged|undo|revert|rollback|reverse)\b/) ||
+      has(/customer_id\s*(?:back\s+)?(?:into|to|->|→|as)\s*user_id|post\s*(?:back\s+)?(?:to|->|→)\s*get/))
+    throw Error("Unsupported direction or cancellation. No edit prepared.");
+  if (has(/\b(payments?|invoices?|products?|refunds?|billing|weather|shipping|accounts?)\b/) ||
+      tokens.some(w=>w.includes("_") && !["customer_id","user_id"].includes(w)) ||
+      has(/\b(?:user_id|customer_id)\s+(?:to|into|as)\s+(?!customer_id\b|user_id\b)\w+/))
+    throw Error("Choose one sample. This target is unsupported.");
+  if (has(/\bv2\s*(?:back\s+)?(?:to|->|→)\s*v1\b/) ||
+      has(/\b(?:user_id|customer_id)\s*(?:->|→)\s*(?!customer_id\b|user_id\b)\w+/))
+    throw Error("Unsupported direction or cancellation. No edit prepared.");
+  // In this small catalog an unknown noun may name a different resource.
+  // Ask for clarification instead of silently discarding it.
+  const supportedWords = new Set(words(Object.values(training).join(" ")+" "+
+    "add a an the this that my our me my please can could would you help i want need to of for into in only and as with via on from use using by at new old client api python httpx sample example service endpoint request requests field key json parameter parameters body value version api change changes edit edits migrate migration upgrade update move convert rename fix repair apply build generate prepare make patch switch local create get post review audit inspect explain compare check analyze analyse analysis show report preview read describe tell about give how what is are did does do will be should happen affected impact diff show list summary बदलें"));
+  if (tokens.some(t=>!supportedWords.has(t))) throw Error("Choose one sample. Unrecognized terms need clarification.");
+  const orders=has(/\b(orders?|searchorders)\b|ऑर्डर/);
+  const paths=request.trim().match(/\/[^\s,;]+/g)?.map(s=>s.replace(/[.?!]$/,""))||[];
+  if(orders && /\bpost\b.*\bget\b|\bv2\b.*\bv1\b/.test(q))
+    throw Error("Choose one sample. Reverse order migration is unsupported.");
+  const verbs=q.match(/\b(?:get|post|put|patch|delete)\b(?=\s+\/)/g)||[];
+  if(paths.length && (orders
+      ? paths.join(" ")!=="/v1/orders /v2/orders/search" ||
+        (verbs.length && !/\bget\s+\/v1\/orders\s+(?:to|->|→)\s+post\s+\/v2\/orders\/search[.?!]?$/.test(q))
+      : paths.length!==1 || paths[0]!=="/customers" || verbs.some(v=>v!=="post")))
+    throw Error("Choose one sample. The method or destination differs from the supported migration.");
+  const customers=has(/\b(customers?|createcustomer|registration|signup|customer_id)\b|ग्राहक/);
+  const alias=has(/\b(alias|indirect|intermediate|variable|dictionary|stored|local payload)\b|उपनाम/);
+  const region=has(/\bregion\b|क्षेत्र/);
+  if ((orders && (customers || alias || region)) || (region && alias) ||
+      (!orders && !customers && !alias && !region && !has(/\buser_id\b/)) ||
+      (!orders && has(/\b(get|query|params|transport)\b/)) ||
+      (orders && has(/\b(?:rename|user_id\s+to|post\s+to\s+get)\b/)))
+    throw Error("Choose one sample. Specify customer, alias, orders or region.");
+  const vocabulary = new Set(words(Object.values(training).join(" ")));
+  const observed = [...new Set(tokens.filter(w => vocabulary.has(w) && (!orders || w!=="user_id") && (orders || !["post","v1","v2","search"].includes(w)) && (alias || w!=="payload")))];
+  const ranked = Object.entries(training).map(([id, corpus]) => {
+    const tokens = words(corpus);
+    const hits = observed.filter(w => tokens.includes(w));
+    const score = observed.reduce((sum,w) =>
+      sum + (["alias","payload","region","missing","required","variable","indirect","dictionary","stored","intermediate"].includes(w) ? 4 : 1) * Math.log((1 + tokens.filter(t => t === w).length)/(tokens.length + vocabulary.size)), 0);
+    return {id, hits, score};
+  }).sort((a,b) => b.score-a.score);
+  const [best, second] = ranked;
+  const matches = ranked.filter(r=>r.hits.length).map(r=>r.id);
+  const specific = matches.filter(id=>id!=="customer");
+  if (!best.hits.length || specific.length>1 || (matches.length>1 && specific.includes("orders")) ||
+      best.score-second.score < .4 || (matches.length>1 && best.id==="customer"))
+    throw Error("Choose one sample. Specify customer, payload alias, orders or missing region.");
+  return {...best, review: /\b(review|audit|inspect|explain|compare|check|analy[sz]e|analysis|show|report|preview|read.only|describe|tell|how|what|impact|summary|list|diff)\b/i.test(request)};
+}
+
+function operation(spec) {
+  const paths = Object.entries(spec.paths);
+  if (paths.length !== 1 || Object.keys(paths[0][1]).length !== 1) throw Error("Expected one operation.");
+  const [[path, methods]] = paths;
+  const [[method, op]] = Object.entries(methods);
+  const schema = op.requestBody?.content?.["application/json"]?.schema;
+  const fields = schema ? schema.required : op.parameters.filter(p=>p.required && p.in==="query").map(p=>p.name);
+  return {method, path, key: schema ? "json" : "params", fields, id:op.operationId};
+}
+function describe(op) {
+  return op.method.toUpperCase()+" "+op.path+" · "+op.key+" · "+op.fields.join(", ");
+}
+// Independent readback of the narrow HTTPX forms in the bundled samples.
+function inspect(source, op) {
+  const calls=[...source.matchAll(/httpx\.(\w+)\(\s*f?"(?:https:\/\/api\.example\.test|\{API_BASE_URL\})([^"]+)",\s*(\w+)=(payload|\{[^}]+\}),?\s*\)/g)];
+  if(calls.length!==1) return false;
+  const [,method,path,key,body]=calls[0];
+  const payload=body==="payload" ? source.match(/^\s*payload = (\{[^}]+\})$/m)?.[1] : body;
+  const field=payload?.match(/^\{"(\w+)": user_id\}$/)?.[1];
+  return method===op.method && path===op.path && key===op.key && op.fields.length===1 && field===op.fields[0];
+}
+function singleChange(before,after){
+  const a=before.trimEnd().split("\n"), b=after.trimEnd().split("\n");
+  const i=a.findIndex((line,k)=>line!==b[k]);
+  if(i<0 || a.length!==b.length || a.some((line,k)=>k!==i && line!==b[k])) throw Error("Expected one changed line.");
+  const start=Math.max(0,i-3), end=Math.min(i+4,a.length), range=(start+1)+","+(end-start);
+  return "--- a/client.py\n+++ b/client.py\n@@ -"+range+" +"+range+" @@\n"+
+    a.slice(start,end).map((line,k)=>k+start===i?"-"+line+"\n+"+b[i]:" "+line).join("\n")+"\n";
+}
+async function run(request,progress,fixtures=samples,provider=null){
+  const route=classify(request);
+  if(provider && provider.sample!==route.id) throw Error("Model and local route disagree. Choose one example.");
+  const review=route.review || provider?.mode==="review";
+  await progress(0,route.id+" · "+(provider?"AI and local selection agree":"local Naive Bayes · matched "+route.hits.join(", ")));
+  const sample=fixtures[route.id];
+  if(!sample || JSON.stringify(sample)!==JSON.stringify(samples[route.id]))throw Error("Unexpected baseline.");
+  const old=operation(sample.old_spec), next=operation(sample.new_spec);
+  await progress(1,describe(old)+" → "+describe(next));
+  const original=sample.files[0].content;
+  if(!inspect(original,old)||inspect(original,next))throw Error("Unexpected baseline.");
+  await progress(2,"Original matches only the old request.");
+  const c=catalog[route.id];
+  if(!c||c.blocked)throw Error("Missing a value for region. No safe edit exists until the caller supplies a region.");
+  const expected = route.id==="orders"
+    ? original.replace("httpx.get(", "httpx.post(").replace("/v1/orders", "/v2/orders/search").replace("params=", "json=")
+    : original.replace('"user_id": user_id', '"customer_id": user_id');
+  if (expected!==c.source || c.diff!==singleChange(original,expected))
+    throw Error("Patch does not match the sample scope.");
+  await progress(3,"Candidate "+c.hash.slice(0,12)+" · "+c.impact.edits+" edit(s)");
+  if(!inspect(c.source,next)||inspect(c.source,old))throw Error("Candidate request check failed.");
+  await progress(4,"Static checks passed. Runtime tests are separate.");
+  return {router:{model:"Naive Bayes",matched:route.hits,mode:review?"review":"migrate"},sample:route.id,operation:old.id,from:describe(old),to:describe(next),provider,
+    checks:"Original matches the old contract. Candidate matches the new request shape. Static checks only.",
+    patch:c.diff,source:review?null:c.source,hash:c.hash,impact:c.impact,lines:c.lines,finding:c.finding};
+}
+;
+"use strict";
+const byId = id=>document.getElementById(id);
+const promptBox=byId("request"), approval=byId("approve"), statusLine=byId("status");
+const plan=[
+  ["Intent model","Select one supported sample."],
+  ["OpenAPI comparison","Find the changed request contract."],
+  ["Static HTTPX reader","Reproduce the mismatch at the call site."],
+  ["Precomputed Python patch","Load the contract-linked patch."],
+  ["Request checker","Check the candidate against both versions."]
+];
+const studioMode=typeof document.body!=="undefined" && document.body.dataset.studio==="yes";
+byId("modelPanel").hidden=!studioMode;byId("own").hidden=!studioMode;
+async function requestPlan(request){
+  if(!studioMode)throw Error("Requires local Studio.");
+  const signal=AbortSignal.timeout(30000);
+  const status=await fetch("/api/status",{signal}).then(r=>r.json());
+  const res=await fetch("/api/intent",{signal,method:"POST",headers:{"Content-Type":"application/json","X-CSRF-Token":status.csrf_token},body:JSON.stringify({request,consent:true})});
+  const data=await res.json();
+  if(!res.ok) throw Error(data.detail||"Model planning failed.");
+  return data;
+}
+let pending=null, rows=[], busy=false;
+function enableDownloads(){
+  byId("patch").disabled=!approval.checked || !pending?.source;
+  byId("client").disabled=!approval.checked || !pending?.source;
+  byId("report").disabled=!approval.checked || !pending;
+}
+function reset(){
+  byId("studio").hidden=true;byId("cityLink").hidden=true;
+  byId("impact").textContent="";byId("proposal").textContent="";
+  pending=null;
+  approval.checked=false;
+  enableDownloads();
+  byId("actions").hidden=true;
+  byId("diff").hidden=true;
+  byId("diff").replaceChildren();
+  byId("title").textContent="Patch review";
+  statusLine.textContent="Run a request to inspect a proposed edit. No files are overwritten.";
+  statusLine.className="";
+  rows=plan.map(([name,why])=>{
+    const li=document.createElement("li"), note=document.createElement("small");
+    li.textContent=name; note.textContent=why; li.append(note); return li;
+  });
+  byId("plan").replaceChildren(...rows);
+}
+const examples=["Upgrade the customer client from user_id to customer_id.","Migrate the local customer payload alias.","Move order search from GET to POST.","Update customers with the missing region."];
+const buttons=[...byId("examples").children];
+buttons.forEach((button,i)=>button.onclick=()=>{byId("useModel").checked=false;promptBox.value=examples[i];reset();promptBox.focus();});
+promptBox.oninput=()=>{byId("useModel").checked=false;reset();};
+byId("useModel").onchange=reset;
+approval.onchange=enableDownloads;
+byId("cancel").onclick=()=>{reset();statusLine.textContent="Declined. No further export is enabled.";};
+byId("task").onsubmit=async event=>{
+  event.preventDefault();
+  if(busy)return;
+  reset();busy=true;
+  const request=promptBox.value;
+  const started=Date.now();
+  const controls=[byId("useModel"),...buttons,promptBox,byId("start")];
+  controls.forEach(el=>el.disabled=true);
+  let step=0;
+  try{
+    statusLine.textContent="Checking the sample…";
+    await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    const provider=byId("useModel").checked?await requestPlan(request):null;
+    byId("proposal").textContent=provider
+      ? "Model proposal · "+provider.sample+" / "+provider.mode+" · "+provider.source+" → "+provider.target+" · self-rated confidence "+provider.confidence+" · requested tools "+provider.tools.join(", ")
+      : "Offline mode · precomputed patch, independent browser checks. No LLM called.";
+    const result=await run(request,async(i,detail)=>{
+      rows[i].className="done";
+      rows[i].lastChild.textContent=plan[i][1]+" ✓ "+detail;
+      step=i+1;
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+    },samples,provider);
+    if(request!==promptBox.value)return;
+    if (typeof location!=="undefined" && location.pathname==="/agent/index.html" && location.hostname==="127.0.0.1" && document.body.dataset.studio==="yes"){
+      byId("studio").href="/?sample="+encodeURIComponent(result.sample);
+      byId("studio").hidden=false;byId("cityLink").href=byId("studio").href+"&view=city";byId("cityLink").hidden=false;
+    }
+    result.elapsedMs=Date.now()-started;
+    result.verdict="Unverified";
+    result.reason="The original request matches "+result.from+". The new contract requires "+result.to+".";
+    result.tools=rows.map((row,i)=>({name:plan[i][0],result:row.lastChild.textContent}));
+    result.humanReview=["Confirm the business meaning of the mapping.","Run Python behavior tests and check other callers before merging."];
+    pending=result;
+    byId("impact").textContent="client.py · call line "+result.lines.join(", ")+" · "+result.impact.edits+" edits · "+result.hash.slice(0,12);
+    byId("patch").hidden=!result.source;
+    byId("title").textContent=result.verdict+" · "+result.operation;
+    statusLine.textContent=result.checks+" Preview ready in "+result.elapsedMs+" ms (excludes review and export).";
+    const view=byId("diff");
+    for(const line of result.patch.split("\n")){
+      const span=document.createElement("span");
+      span.textContent=line;
+      span.className=line.startsWith("+")?"plus":line.startsWith("-")?"minus":"";
+      view.append(span);
+    }
+    view.hidden=false; byId("actions").hidden=false;
+    byId("client").hidden=!result.source;
+    enableDownloads();
+  }catch(error){
+    if(rows[step]) rows[step].className="error";
+    statusLine.className="error";
+    const timedOut=error.name==="TimeoutError" || /timeout|unavailable/i.test(error.message);
+    byId("title").textContent=timedOut?"Unverified":"Needs input";
+    statusLine.textContent=(timedOut?"Provider did not respond. No patch or tests ran. Re-enable AI to retry.":error.message)+" Choose Customer or Order search and run again to reset.";
+  }finally{byId("useModel").checked=false;busy=false;controls.forEach(el=>el.disabled=false);}
+};
+function save(client){
+  if(!pending || !approval.checked || (client && !pending.source))return;
+  const data=client==="diff"?pending.patch:client?pending.source:JSON.stringify({...pending,approvedForLocalExport:true},null,2);
+  const link=document.createElement("a");
+  link.download=client==="diff"?"migration.patch":client?"client.py":"migration-evidence.json";
+  link.href=URL.createObjectURL(new Blob([data],{type:"application/octet-stream"}));
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(link.href),1500);
+}
+byId("patch").onclick=()=>save("diff");
+byId("client").onclick=()=>save(true);
+byId("report").onclick=()=>save(false);
+reset();
+</script></body></html>
