@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>API Migrant · Migration evidence</title>
+<style>
+* {box-sizing:border-box}
+:root{--ink:#162e3a;--blue:#3259c9;--muted:#546474;--border:#d8e0e6;--green:#0c7058;--pale:#edf7f3}
+body{margin:0;background:#f4f6fa;color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+header{background:#132c3b;color:#fff}
+nav,main{width:min(1130px,92%);margin:auto}
+nav, .bar, .tabs, .files, .title{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+nav,.bar{justify-content:space-between}
+nav{min-height:68px}
+nav strong{font-size:21px;letter-spacing:-.6px}
+nav a{color:#e7f2ff;text-decoration:none;font-weight:550;font-size:14px}
+.mark{color:#86e5c4;font:700 22px monospace;margin-right:11px}
+main{padding:30px 0}
+h1,h2,p{margin:0}
+h1{font-size:clamp(26px,3vw,36px);letter-spacing:-1.3px;line-height:1.22}
+h2{font-size:19px;letter-spacing:-.35px}
+p{color:var(--muted);margin-top:6px}
+.tabs{margin:24px 0 18px;gap:7px}
+button,summary,input::file-selector-button{font:inherit;cursor:pointer}
+button{font-weight:600;font-size:14px;color:var(--ink);border:1px solid var(--border);border-radius:7px;background:white;padding:10px 16px}
+button:hover{border-color:#7191e6}
+button[aria-pressed=true],button.primary{background:var(--blue);border-color:var(--blue);color:white}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #ee952c;outline-offset:3px}
+#own{margin-left:auto}
+.panels{display:grid;grid-template-columns:minmax(0,1.23fr) minmax(0,1fr);gap:18px}
+section,.upload{min-width:0;background:#fff;border:1px solid var(--border);border-radius:14px;overflow:hidden;box-shadow:0 3px 6px #182f4605}
+.pad,.upload{padding:22px 24px}
+.upload{margin-bottom:18px}
+.files{margin:15px 0}
+label{display:grid;gap:6px;flex:1;min-width:0;font-weight:600;font-size:14px}
+input{min-width:0;width:100%;font:14px system-ui;padding:9px;border:1px solid var(--border);border-radius:6px}
+small,.minor{font-size:13px;color:var(--muted)}
+.code{background:#122a38;padding:15px 0;color:#d0e3ee;overflow:auto}
+pre{font:14px/1.85 ui-monospace,monospace;margin:0;min-width:max-content}
+pre span{display:block;padding:0 22px}
+.add{background:#134a42;color:#a2ffd6}
+.remove{background:#472f3a;color:#ffc1ba}
+.stats{display:flex;gap:10px;margin-top:12px}
+.stats div{flex:1;border-left:2px solid #c5d3e9;padding-left:11px}
+.stats strong{display:block;font-size:21px}
+#decision{background:var(--pale);border-bottom:1px solid var(--border)}
+#decision h2{color:var(--green);font-size:25px}
+#decision[data-state=invalid_evidence]{background:#fff0ec}
+#decision[data-state=invalid_evidence] h2{color:#a43324}
+#decision[data-state=needs_human_review]{background:#fff7df}
+#decision[data-state=needs_human_review] h2{color:#935700}
+#decision p{font-size:15px;color:#3d5361}
+ul{padding:0;list-style:none;margin:0 0 14px}
+li{display:flex;align-items:center;gap:12px;font-size:14px;padding:10px 0;border-bottom:1px solid #edf0f3}
+li span{width:22px;height:22px;display:grid;place-items:center;border-radius:50%;background:#eef2f6;color:#687582;font-weight:700}
+li.done span{background:#d9f4e9;color:var(--green)}
+li.failed span{background:#ffe0db;color:#99251c}
+summary{font-size:14px;font-weight:600;color:var(--blue)}
+details pre{min-width:0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px;padding:12px;background:#eff3f7;margin-top:8px}
+footer{padding:18px 0;font-size:14px;color:var(--muted)}
+#errors{color:#a43324}
+[hidden]{display:none!important}
+@media(max-width:860px){.panels{grid-template-columns:1fr}#own{margin:0}.files{display:grid}.pad,.upload{padding:18px}.tabs button{flex:auto}nav{padding:10px 0}main{padding-top:22px}.stats{flex-wrap:wrap}.stats div{min-width:90px}}
+</style>
+</head>
+<body>
+<header><nav><strong><span class="mark" aria-hidden="true">↳</span>API Migrant</strong><a href="https://github.com/AnanthKumar1810/api-migration-agent/tree/agent-stack-48/agent-stack-48" target="_blank" rel="noopener noreferrer">MCP setup &amp; source ↗</a></nav></header>
+<main>
+<h1>Check a migration before handoff</h1>
+<p>Compare the patch, review and activity log before a coding agent sends a change to a developer.</p>
+<div class="tabs" aria-label="Choose evidence">
+<button data-case="verified">Approved patch</button>
+<button data-case="changed">Changed patch</button>
+<button data-case="waiting">Pending approval</button>
+<button data-case="mixed">Mismatched log</button>
+<button data-case="own" id="own">Open local files</button>
+</div>
+<form class="upload" hidden>
+<h2>Migration Studio exports</h2>
+<p>Choose all three files from the same run. Each file stays in this browser and can be up to 2 MiB.</p>
+<div class="files">
+<label>Review JSON<input type="file" id="review" required></label>
+<label>Patch<input type="file" id="patch" required></label>
+<label>Activity JSONL<input type="file" id="activity" required></label>
+</div>
+<label>Trusted run digest (optional)<input id="pin" pattern="[a-f0-9]{64}" placeholder="64 lowercase hexadecimal characters"></label>
+<p class="bar"><button class="primary" type="submit">Check evidence</button><span role="alert" id="errors"></span></p>
+</form>
+<div class="panels" hidden>
+<section>
+<div class="pad"><div class="bar"><h2 id="caseTitle"></h2><small id="kind"></small></div><p id="summary"></p></div>
+<div class="code" tabindex="0" aria-label="Patch preview"><pre id="diff"></pre></div>
+<div class="pad" id="results"><h2>Recorded fixture results</h2><div class="stats"></div><p class="minor">These results cover the approved customer request only.</p></div>
+</section>
+<section>
+<div class="pad" id="decision" role="status"><h2></h2><p></p></div>
+<div class="pad">
+<ul></ul>
+<div class="bar"><details><summary>Agent receipt</summary><pre></pre></details><button id="save">Save JSON</button></div>
+</div>
+</section>
+</div>
+<footer>Checks run locally. Matching hashes show internal consistency. A developer still decides whether to apply the patch.</footer>
+</main>
+<script type="module">
+import {auditMigration, LIMIT} from "./audit.mjs";
+const examples = await (await fetch("./examples.json")).json();
+const $ = selector => document.querySelector(selector);
+const labels = ["Review digest", "Activity log and event chain", "Patch and candidate files", "Approval and test plan", "Passing application checks"];
+const titles = {ready_for_review:"Ready for human review", invalid_evidence:"Handoff blocked", needs_human_review:"Developer action needed"};
+const descriptions = {
+  verified:"The API now expects customer_id. The patch matches the version the developer approved.",
+  changed:"Someone replaced customer_id with account_id after approval. The recorded tests cover the earlier patch.",
+  waiting:"Studio prepared the patch. The developer still needs to review it and authorize the checks.",
+  mixed:"This activity log ends before approval. The review comes from a later run revision.",
+  own:"These files stay on this device. The preview shows the first 80 lines of the supplied patch.",
+};
+let revision = 0;
+let receipt;
+function clear() {
+  revision++;
+  $(".panels").hidden = true;
+  $("#errors").textContent = "";
+  $("details").open = false;
+  receipt = null;
+  return revision;
+}
+async function show(key, bundle, current) {
+  const result = await auditMigration(bundle);
+  if (revision !== current) return;
+  receipt = JSON.stringify(result, null, 2);
+  $("#caseTitle").textContent = key === "own" ? "Local patch" : "POST /customers";
+  $("#kind").textContent = key === "own" ? "Local files" : "Synthetic example";
+  $("#summary").textContent = descriptions[key];
+  $("#diff").replaceChildren(...bundle.patch.split("\n",80).map(line => {
+    const span = document.createElement("span");
+    span.textContent = line.slice(0, 500);
+    if (line.startsWith("+") && !line.startsWith("+++")) span.className = "add";
+    if (line.startsWith("-") && !line.startsWith("---")) span.className = "remove";
+    return span;
+  }));
+  $("#results").hidden = key !== "verified";
+  if (key === "verified") {
+    const rows = JSON.parse(bundle.review).run.verification.matrix;
+    $(".stats").replaceChildren(...rows.map(row => {
+      const box = document.createElement("div");
+      const count = document.createElement("strong");
+      count.textContent = row.passed + "/" + row.total;
+      const label = document.createElement("small");
+      label.textContent = row.label;
+      box.append(count, label);
+      return box;
+    }));
+  }
+  $("#decision").dataset.state = result.status;
+  $("#decision h2").textContent = titles[result.status];
+  $("#decision p").textContent = result.reason;
+  $("ul").replaceChildren(...labels.map((label, i) => {
+    const li = document.createElement("li");
+    const status = i < result.checks.length ? "done" : i === result.checks.length && result.status === "invalid_evidence" ? "failed" : "pending";
+    li.className = status;
+    const icon = document.createElement("span");
+    icon.textContent = {done:"✓",failed:"×",pending:"–"}[status];
+    icon.setAttribute("aria-label", status);
+    li.append(icon, label);
+    return li;
+  }));
+  $("details pre").textContent = receipt;
+  $(".panels").hidden = false;
+}
+function select(key) {
+  const current = clear();
+  for (const button of document.querySelectorAll("[data-case]")) button.setAttribute("aria-pressed", button.dataset.case === key);
+  $("form").hidden = key !== "own";
+  if (key === "own") return;
+  const bundle = {...(examples[key] ?? examples.verified)};
+  if (key === "changed") bundle.patch = bundle.patch.replace("customer_id", "account_id");
+  if (key === "mixed") bundle.activity = examples.waiting.activity;
+  return show(key, bundle, current);
+}
+for (const button of document.querySelectorAll("[data-case]")) button.onclick = () => select(button.dataset.case);
+$("form").oninput = clear;
+$("form").onsubmit = async event => {
+  event.preventDefault();
+  const current = clear();
+  try {
+    const args = {};
+    const pin = $("#pin").value;
+    if (pin) args.expectedReviewSha256 = pin;
+    for (const key of ["review", "patch", "activity"]) {
+      const file = $("#" + key).files[0];
+      if (file.size > LIMIT) throw new Error("Each file must be at most 2 MiB.");
+      args[key] = new TextDecoder("utf-8", {fatal:true,ignoreBOM:true}).decode(await file.arrayBuffer());
+    }
+    await show("own", args, current);
+  } catch (error) {
+    if (current === revision) $("#errors").textContent = error.message;
+  }
+};
+$("#save").onclick = () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([receipt], {type:"application/json"}));
+  a.download = "api-migrant-receipt.json";
+  a.click();
+  setTimeout(() => URL.revokeObjectURL(a.href),1000);
+};
+await select("verified");
+</script>
+</body>
+</html>

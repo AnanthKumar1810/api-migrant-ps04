@@ -1,3 +1,20 @@
+# API Migrant | Agent Stack 48
+
+**Track 02 - Tools & Toolkits for AI Agents.** Check a migration patch against its approval, test evidence and activity log before a coding agent hands it to a developer.
+
+[Interactive demo](https://raw.githack.com/AnanthKumar1810/api-migration-agent/agent-stack-48/agent-stack-48/index.html) | [MCP setup and architecture](agent-stack-48/README.md) | [Submission and build history](agent-stack-48/SUBMISSION.md)
+
+Run the offline workflow with Node.js 22+ from this branch.
+
+```sh
+node agent-stack-48/demo.mjs
+node --test agent-stack-48/audit.test.mjs
+```
+
+The competition toolkit lives in [agent-stack-48](agent-stack-48/). The following guide covers the existing producer that supplies the examples.
+
+---
+
 # API Migration Agent
 
 **Migration Studio helps Python developers trace an OpenAPI change to a specific HTTP request, review a proposed patch and check it before touching their repository.**
