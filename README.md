@@ -1,12 +1,12 @@
 # API Migrant · Python API migration with a 3D Codebase Explorer
 
-**[Try the signed-out sample](https://raw.githack.com/AnanthKumar1810/api-migrant-ps04/main/migration-studio/agent/index.html)** · [Download a standalone copy](https://github.com/AnanthKumar1810/api-migrant-ps04/raw/refs/heads/main/demo.html) · [Inspect the recorded run](migration-studio/evidence/v1-6-shared-helper-review.json)
+**[Try the signed-out sample](https://htmlpreview.github.io/?https://github.com/AnanthKumar1810/api-migrant-ps04/blob/main/docs/index.html)** · [Download a standalone copy](https://github.com/AnanthKumar1810/api-migrant-ps04/raw/refs/heads/main/docs/index.html) · [Inspect the recorded run](migration-studio/evidence/v1-6-shared-helper-review.json)
 
 > Upgrade the customer client from user_id to customer_id.
 
 Click **Run migration**. Watch the five steps, then inspect the diff. The outgoing JSON key becomes `customer_id`. The Python value stays `user_id`. Tick the approval box to save the patch, client and PR evidence. Decline or edit the request to revoke approval.
 
-The preview host may show an external-content notice. If it does not load, save **demo.html** and open it locally. No account, API key or installation is required. Use synthetic inputs only. This browser demo has four precomputed examples and reports **Unverified** because it checks request shapes without executing Python. Full project analysis, 3D exploration, optional Ollama and isolated execution run locally.
+The link uses GitHub HTML Preview. Select **Explore invoice migration in 3D** for the recorded two-file example. If the preview host does not load, save **docs/index.html** and open it locally. No account, API key or installation is required. Use synthetic inputs only. This browser demo has four precomputed examples and reports **Unverified** because it checks request shapes without executing Python. Full project analysis, custom 3D exploration, optional Ollama and isolated execution run locally.
 
 | Try next | Expected behavior |
 |---|---|
