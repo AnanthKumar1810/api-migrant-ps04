@@ -57,6 +57,8 @@ With a model configured, the preview is under **Get mapping advice**. You author
 
 ## Try two examples
 
+For a quick walkthrough, open [review/index.html](review/index.html) in a browser after cloning. Switch between a reviewed invoice rename and a missing business value. This offline guide uses recorded examples. Launch Studio with the command above to run the analysis and tests yourself.
+
 ### 1. Prepare the invoice patch
 
 1. In **Project files**, open **Try a guided example → Shared payload helper**. Select **Analyze changes**.
@@ -122,6 +124,8 @@ Select two OpenAPI 3.0 JSON contracts and a focused Python folder of at most **3
 See the [support matrix](migration-studio/SUPPORT.md) for exact restrictions.
 
 ## Results
+
+[Consolidated test results and branch history](migration-studio/docs/RELEASE_CHECKS.md)
 
 The [18 authored cases](migration-studio/benchmarks/architecture_cases.py) exercise two decisions. Eight have a precise expected patch. Ten should be left unchanged for review.
 

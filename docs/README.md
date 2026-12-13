@@ -14,3 +14,5 @@ The current application is [Migration Studio](../README.md). Start with the sour
 ## Earlier implementations
 
 The [original CLI](../src/api_migration/), [phase walkthrough](PHASE_4_5_WALKTHROUGH.md), [earlier architecture](history/ARCHITECTURE_PRE_1_5.md) and [earlier security model](history/SECURITY_PRE_1_5.md) are historical references. Their installation steps and verification claims belong to those versions.
+
+[Windows review checks and pilot procedure](COMPLETION_QUALIFICATION.md) apply to the archived 0.8.0 workbench. The [interactive walkthrough](../review/index.html) covers the current Studio examples.
