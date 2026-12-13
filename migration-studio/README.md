@@ -1,6 +1,6 @@
 # Migration Studio operator guide
 
-[Who does what](../README.md#who-does-what) · [Matching rules](../README.md#what-gets-matched-and-by-whom) · [Project overview](../README.md) · [Guided demo](docs/DEMO.md) · [Examples](examples/README.md) · [Explorer](EXPLORER.md) · [Test results](docs/BENCHMARKS.md)
+[Project overview](../README.md) · [Guided demo](docs/DEMO.md) · [Examples](examples/README.md) · [Explorer](EXPLORER.md) · [Test results](docs/BENCHMARKS.md)
 
 Use this guide for the local browser app. Start with the invoice case to review a patch, or use the billing case below for a full isolated comparison. See [workspace and model notes](REVIEW-NOTES.md) for additional checks.
 

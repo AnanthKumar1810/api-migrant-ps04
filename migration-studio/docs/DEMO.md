@@ -1,6 +1,6 @@
 # Two decisions to reproduce in Migration Studio
 
-[Who does what](../../README.md#who-does-what) · [Matching rules](../../README.md#what-gets-matched-and-by-whom) · [Quick start](../../README.md#run-locally) · [Input files](../examples/README.md) · [Benchmark](BENCHMARKS.md)
+[Quick start](../../README.md#run-locally) · [Input files](../examples/README.md) · [Benchmark](BENCHMARKS.md)
 
 Use the branch source for the local app. These steps use synthetic inputs. You can demonstrate both decisions without Linux, a model account or an external service.
 
