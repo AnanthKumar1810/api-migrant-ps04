@@ -1,0 +1,6 @@
+{
+  "fixtures/sample": "\"\"\"Registered synthetic customer API client used for the controlled demo.\"\"\"\nimport httpx\n\nAPI_BASE_URL = \"https://api.example.test\"\n\n\ndef create_customer(user_id):\n    response = httpx.post(\n        f\"{API_BASE_URL}/customers\",\n        json={\"customer_id\": user_id},\n    )\n    response.raise_for_status()\n    return response.json()\n",
+  "examples/local-json-alias": "import httpx\n\ndef create(user_id):\n    payload = {\"customer_id\": user_id}\n    return httpx.post(\"https://api.example.test/customers\", json=payload)\n",
+  "examples/unique-endpoint-method-transport": "import httpx\n\ndef search(user_id):\n    return httpx.post(\"https://api.example.test/v2/orders/search\", json={\"user_id\": user_id})\n",
+  "examples/new-required-field-without-value": null
+}

@@ -467,6 +467,14 @@ class Handler(BaseHTTPRequestHandler):
                             raise ValueError('No candidate patch exists yet.')
                         return self.reply(run['candidate']['diff'], content_type='text/plain', filename=run_id + '.patch')
                     return self.reply(run)
+                agent_files = {'/agent/' + name: name for name in ('index.html', 'agent.js', 'ui.js', 'samples.js', 'style.css', 'catalog.js')}
+                if route in agent_files:
+                    asset = agent_files[route]
+                    content = (ROOT / 'agent' / asset).read_text(encoding='utf-8')
+                    if asset == 'index.html':
+                        content = content.replace('<body>', '<body data-studio="yes">', 1)
+                    mime = {'html': 'text/html', 'js': 'application/javascript', 'css': 'text/css'}
+                    return self.reply(content, content_type=mime[asset.rsplit('.', 1)[1]])
                 files = {'/city.js': 'city.js', '/city.css': 'city.css', '/': 'index.html', '/index.html': 'index.html', '/app.js': 'app.js', '/styles.css': 'styles.css'}
                 if route not in files:
                     raise LookupError('Page was not found.')
@@ -499,6 +507,9 @@ class Handler(BaseHTTPRequestHandler):
             if not isinstance(body, dict):
                 raise ValueError('Request must be a JSON object.')
             route = urlsplit(self.path).path
+            if route == '/api/intent':
+                from intent_planner import plan
+                return self.reply(plan(body))
             if route == '/api/explorer/summary':
                 from explorer import summarize
                 return self.reply(summarize(body))
@@ -507,7 +518,15 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(graph(body.get('files'), body.get('tests')))
             with self.server.workflow.lock:
                 if route == '/api/analyze':
-                    return self.reply(self.server.workflow.analyze(analysis_input(body.get('input'))))
+                    goal = body.get('goal', '')
+                    if not isinstance(goal, str) or len(goal)>350:
+                        raise ValueError('Use a goal of at most 350 characters.')
+                    result = self.server.workflow.analyze(analysis_input(body.get('input')))
+                    if goal.strip():
+                        from project_goal import choose
+                        choice, message = choose(goal, result['analysis']['findings'])
+                        result = dict(result, goal_selection={'id':choice,'message':message})
+                    return self.reply(result)
                 if route == '/api/isolation/doctor':
                     return self.reply(isolated_verification.doctor())
                 match = re.fullmatch(r'/api/runs/(run-[a-f0-9]{24})/(candidate|approve|verify|reject|comment|map-response|verify-examples|verification-plan|verify-custom)', route)

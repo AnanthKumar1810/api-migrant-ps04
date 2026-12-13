@@ -76,7 +76,11 @@ def tests():
 
     def trace_source(frame, event, arg):
         filename = frame.f_code.co_filename
-        if event == 'line' and filename.startswith('/source/'):
+        # Trace application lines only. The global call hook still sees calls
+        # into /source from tests and dependencies, including nested callbacks.
+        if not filename.startswith('/source/'):
+            return None
+        if event == 'line':
             path = filename[len('/source/'):]
             observed.add(path)
             if result is not None:

@@ -475,6 +475,18 @@ class _Bindings(ast.NodeVisitor):
     visit_DictComp = _comprehension
     visit_GeneratorExp = _comprehension
 
+    def visit_MatchAs(self, node):
+        if node.name:
+            self.scope.bind(node.name, line=node.lineno)
+        self.generic_visit(node)
+
+    visit_MatchStar = visit_MatchAs
+
+    def visit_MatchMapping(self, node):
+        if node.rest:
+            self.scope.bind(node.rest, line=node.lineno)
+        self.generic_visit(node)
+
     def visit_ExceptHandler(self, node):
         if node.name:
             self.scope.bind(node.name, line=node.lineno)
@@ -745,7 +757,9 @@ def analyze(value):
                 compatible = bool(new_name and _primitive_compatible(old_fields[old_name], new_fields[new_name])
                                   and (old_name in old_required) == (new_name in new_required))
                 collision = new_name and any(new_name in u["keys"] for u in usages)
-                supported = compatible and bool(usages) and not gaps and not collision
+                supported = (compatible and bool(usages) and not gaps and not collision
+                             and before == after and old_security == new_security
+                             and {k:v[0] for k,v in old_other.items()} == {k:v[0] for k,v in new_other.items()})
                 reason = ("A removal and addition may be a rename. Confirm the meaning before preparing the candidate."
                           if supported else "Manual review required: replacement is ambiguous, incompatible, unlocated, dynamic or collides with an existing key.")
                 findings.append({"id": digest([operation, scope, old_name, new_name])[:16], "operation": operation,

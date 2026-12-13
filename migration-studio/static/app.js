@@ -188,7 +188,7 @@
       <div class="columns"><div><section class="card"><div class="section-heading"><span class="step-chip">01</span><div><h2>Project details</h2><p>Use a short name to find this run in your history.</p></div></div><label class="field" for="migration-name"><span>Migration name</span><input id="migration-name" type="text" maxlength="100" value="${esc(draft.name)}" placeholder="For example, Billing API v1 to v2" autocomplete="off"></label></section>
       <section class="card"><div class="section-heading"><span class="step-chip">02</span><div><h2>API contracts</h2><p>Compare the API your code uses with the version you want to adopt.</p></div></div><div class="two">${contractCard('old','Current contract','The version your application uses today.',oldText)}${contractCard('new','Replacement contract','The API version you are migrating to.',newText)}</div><p class="inline-note">${icon('file')}OpenAPI 3.0 JSON · up to 512 KB per contract. Contract content is validated during analysis.</p></section>
       <section class="card"><div class="section-heading"><span class="step-chip">03</span><div><h2>Application source</h2><p>Add the Python client and relevant local helper modules.</p></div></div><div class="two source-pickers"><label class="field" for="source-files"><span>Choose Python files</span><input type="file" id="source-files" multiple accept=".py,text/x-python"></label><label class="field"><span>Or choose a folder</span><input id="source-folder" type="file" webkitdirectory multiple></label></div><p class="tiny">Folders include subfolders. Select up to 30 Python files totalling 256 KB. A new selection replaces the current list.</p><div id="source-editors">${sourcesHTML()}</div><div class="upload-caption"><span class="tiny">Use relative paths for nested modules.</span><button class="secondary" data-action="add-file">${icon('plus')}Add source manually</button></div><p class="inline-note">${icon('shield')}Analysis reads a local snapshot. Your application code is not executed during analysis or patch preparation.</p>${run ? '<p class="source-change">Analyzing revised inputs creates a new migration with its own review and approval.</p>' : ''}</section>
-      <div class="actionbar"><div><strong id="input-readiness">Add your contracts and source to continue</strong><p class="tiny" id="input-counts"></p></div><button class="primary" id="analyze" data-action="analyze" aria-describedby="input-readiness input-counts">Analyze changes ${icon('arrow')}</button></div></div>
+      <section class="card"><label class="field" for="project-goal"><span>Migration goal · optional</span><input id="project-goal" maxlength="350" placeholder="Rename customer_name to customer_display_name on /invoices"></label><p class="tiny">Use the exact fields from your own contracts. Analyze changes compares both specs, locates Python calls and selects one matching finding for review. Open Explore codebase to trace its impact.</p></section><div class="actionbar"><div><strong id="input-readiness">Add your contracts and source to continue</strong><p class="tiny" id="input-counts"></p></div><button class="primary" id="analyze" data-action="analyze" aria-describedby="input-readiness input-counts">Analyze changes ${icon('arrow')}</button></div></div>
       <aside class="rail"><section class="card"><div class="section-label">INPUT CHECKLIST</div><h3 id="ready-heading">Prepare your files</h3>
         <progress id="ready-progress" max="3" value="0" aria-label="Inputs supplied"></progress>
         <div class="ready-list">${[['old','Current contract'],['new','Replacement contract'],['source','Python source']].map(([key,label])=>`<button data-jump="${key}"><span>${label}</span><b>Choose</b></button>`).join('')}</div>
@@ -393,7 +393,7 @@
       case 'verify-examples': return perform('Checking JSON mapping examples without running uploaded code…',async () => { examplesDraft = {run_id:run.id,text:$('#response-examples').value}; const result = await api(runURL()+'/verify-examples',{revision:run.revision,examples_json:examplesDraft.text,examples_confirmed:$('#examples-confirm').checked}); await acceptRun(result,'verify'); say('JSON example check finished. Application code was not executed.'); });
       case 'sample': return perform('Loading registered sample…',async () => { parkEditedInputs(); const input = await api('/api/sample'); run = null; selectedFinding = null; loadDraft(input.input || input); step = 'inputs'; render(); say('Registered sample loaded. Inspect the contracts and source, then choose Analyze inputs.' + (parkedDraft ? ' Your earlier edited inputs can be restored from Scope & help.' : '')); });
       case 'load-example': return perform('Loading review-only migration example…',async () => { const value = await api('/api/examples/'+encodeURIComponent($('#example-id').value)); parkEditedInputs(); run = null; selectedFinding = null; loadDraft(value); step = 'inputs'; render(); say('Review-only example loaded. Analyze it to inspect supported edits or manual-review findings. This example will not execute on the host.'); });
-      case 'analyze': return perform('Comparing contracts and locating Python usage…',async () => { const input = parseInput(); const tests = customDraft?.run_id === null ? customDraft.text : null; const result = await api('/api/analyze',{input}); await acceptRun(result,'impact'); if (tests) customDraft = {run_id:run.id,text:tests}; });
+      case 'analyze': return perform('Comparing contracts and locating Python usage…',async () => { const input = parseInput(); const tests = customDraft?.run_id === null ? customDraft.text : null; const goal=$('#project-goal').value.trim(); const result = await api('/api/analyze',{input,goal}); await acceptRun(result,'impact'); if(result.goal_selection){ selectedFinding=result.goal_selection.id; render();say(result.goal_selection.message); } if (tests) customDraft = {run_id:run.id,text:tests}; });
       case 'build': return perform($('#use-model')?.checked ? 'Requesting and validating the AI proposal…' : 'Preparing and validating the candidate…',async () => { const tests = customDraft?.run_id === run.id ? customDraft.text : null; const useModel = Boolean($('#use-model')?.checked); const consent = Boolean($('#model-consent')?.checked); const result = await api(runURL()+'/candidate',{revision:run.revision,finding_id:selectedFinding,mapping_confirmed:$('#mapping-confirm').checked,use_model:useModel,model_consent:consent,proposal_attempts:Number($('#proposal-attempts')?.value || 1)}); await acceptRun(result,'review'); if (tests) { customDraft = {run_id:run.id,text:tests}; render(); } });
       case 'approve': return perform('Recording approval of this exact candidate…',async () => { const result = await api(runURL()+'/approve',{revision:run.revision,candidate_hash:run.candidate.candidate_hash,semantic_mapping_hash:run.candidate.semantic_mapping_hash || null,verification_plan_hash:run.verification_plan_hash || null,reviewed:$('#patch-confirm').checked}); await acceptRun(result,'verify'); });
       case 'verify': return perform('Executing registered fixture checks…',async () => { const result = await api(runURL()+'/verify',{revision:run.revision,execute_confirmed:$('#execution-confirm').checked}); await acceptRun(result,'verify'); say('Verification finished. Inspect every comparison and its declared scope.'); });
@@ -457,7 +457,7 @@
       if (el.id === 'source-files' || el.id === 'source-folder') {
         const folder = el.id === 'source-folder';
         const sourcePath = file => folder ? file.webkitRelativePath.split('/').slice(1).join('/') : file.name;
-        const selected = [...el.files].filter(file => !folder || file.name.endsWith('.py'));
+        const selected = [...el.files].filter(file => !folder || (file.name.endsWith('.py') && !sourcePath(file).split('/').some(p=>p.startsWith('.')||['node_modules','__pycache__','vendor','venv'].includes(p))));
         if (folder && !selected.length) throw new Error('No Python files found.');
         if (!selected.length) return;
         if (selected.length > 30 || selected.reduce((n,file) => n + file.size,0) > 256000) throw new Error('Choose at most 30 Python files totaling no more than 256 KB. The previous source list is preserved.');
@@ -478,5 +478,18 @@
   setHistoryLayout();
   narrowScreen.addEventListener('change',setHistoryLayout);
   render();
-  perform('Connecting to the local workspace…',async () => { await refreshStatus(); render(); });
+  perform('Connecting to the local workspace…',async () => {
+    await refreshStatus();
+    const sample = new URLSearchParams(window.location.search).get('sample');
+    const sources = {customer:'/api/sample',alias:'/api/examples/local-json-alias',
+      orders:'/api/examples/unique-endpoint-method-transport',region:'/api/examples/new-required-field-without-value'};
+    if (Object.hasOwn(sources,sample)) {
+      const input = await api(sources[sample]);
+      loadDraft(input);
+      step = 'inputs';
+      render();
+      if(new URLSearchParams(location.search).get('view')==='city')setTimeout(()=>showExplorer(),0);
+      say('Synthetic sample loaded. Select Analyze changes to run Python analysis. Review and approve independently.');
+    } else render();
+  });
 })();

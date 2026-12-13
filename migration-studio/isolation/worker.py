@@ -63,8 +63,18 @@ def capture(argv, timeout):
             if reason:
                 break
     finally:
+        # EOF may precede process exit. Reap a clean runner within the
+        # existing deadline before terminating an overdue process group.
+        if not reason and process.poll() is None:
+            try:
+                process.wait(timeout=max(0, deadline - time.monotonic()))
+            except subprocess.TimeoutExpired:
+                reason = 'Wall time limit exceeded.'
         if process.poll() is None:
-            os.killpg(process.pid, signal.SIGKILL)
+            try:
+                os.killpg(process.pid, signal.SIGKILL)
+            except ProcessLookupError:
+                pass
         process.wait(timeout=5)
         selector.close()
         for stream in output:
