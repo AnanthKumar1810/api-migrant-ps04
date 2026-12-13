@@ -13,6 +13,7 @@ from unittest.mock import patch
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT))
 import isolated_verification as isolation
+from isolation import worker
 import tests_response_workflow as response
 import test_workflow as existing
 
@@ -47,6 +48,57 @@ class PlanTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, 'not run on the host'): isolation.doctor()
 
 
+class LauncherPolicyTests(unittest.TestCase):
+    """Exercise broker decisions separately from the real integration tests."""
+
+    def setUp(self):
+        self.enterContext(patch.object(worker.sys, 'platform', 'linux'))
+        self.enterContext(patch.object(worker.platform, 'machine', return_value='x86_64'))
+        self.execute = self.enterContext(patch.object(worker, 'execute'))
+        self.valid = dict(status='passed', checks=dict.fromkeys(worker.REQUIRED_CHECKS, True))
+        self.denied = dict(status='failed', log='bwrap: loopback: Failed to create NETLINK_ROUTE socket: Operation not permitted')
+
+    def test_normal_probe_keeps_bubblewrap_default(self):
+        self.execute.return_value = self.valid
+        self.assertEqual(worker.qualify()['network_launcher'], worker.BWRAP)
+        self.execute.assert_called_once()
+        self.assertEqual(worker.sandbox_command(worker.BWRAP), ['/usr/bin/bwrap', '--unshare-all'])
+
+    def test_loopback_error_requires_a_second_isolated_probe(self):
+        self.execute.side_effect = [self.denied, self.valid]
+        self.assertEqual(worker.qualify()['network_launcher'], worker.OFFLINE_NET)
+        self.assertEqual([(c.args[3], c.kwargs['network']) for c in self.execute.call_args_list],
+                         [('probe', worker.BWRAP), ('probe', worker.OFFLINE_NET)])
+        command = worker.sandbox_command(worker.OFFLINE_NET)
+        self.assertEqual(command[0], '/usr/bin/unshare')
+        self.assertLess(command.index('--net'), command.index('/usr/bin/bwrap'))
+
+    def test_unrelated_startup_failure_never_selects_another_launcher(self):
+        self.execute.return_value = dict(status='failed', log='bwrap: Failed to create user namespace')
+        with self.assertRaisesRegex(ValueError, 'qualification failed'):
+            worker.qualify()
+        self.execute.assert_called_once()
+
+    def test_missing_or_failed_boundary_check_blocks_offline_launcher(self):
+        for key in ('private_network_namespace', 'socket_family_2_blocked', 'seccomp_active'):
+            for value in (False, None):
+                with self.subTest(key=key, value=value):
+                    checks = self.valid['checks'].copy()
+                    if value is None:
+                        del checks[key]
+                    else:
+                        checks[key] = value
+                    self.execute.side_effect = [self.denied, dict(status='passed', checks=checks)]
+                    with self.assertRaisesRegex(ValueError, 'qualification failed'):
+                        worker.qualify()
+
+    def test_missing_unshare_blocks_custom_execution(self):
+        self.execute.side_effect = [self.denied, FileNotFoundError(2, 'missing', '/usr/bin/unshare')]
+        with self.assertRaisesRegex(ValueError, 'util-linux'):
+            worker.qualify()
+        self.assertEqual(self.execute.call_count, 2)
+
+
 class RealIsolationWorkflowTests(unittest.TestCase):
     setUpClass = classmethod(existing.WorkflowTests.setUpClass.__func__)
     tearDownClass = classmethod(existing.WorkflowTests.tearDownClass.__func__)
@@ -78,7 +130,9 @@ class RealIsolationWorkflowTests(unittest.TestCase):
     def test_01_real_boundary_qualification(self):
         value = self.ok('/api/isolation/doctor', {})
         self.assertTrue(value['qualified'])
-        self.assertEqual(len(value['checks']), 22)
+        self.assertEqual(len(value['checks']), 23)
+        self.assertTrue(value['checks']['private_network_namespace'])
+        self.assertIn(value['network_launcher'], (worker.BWRAP, worker.OFFLINE_NET))
         self.assertTrue(all(value['checks'].values()))
 
     def test_02_complete_custom_success_export_and_restart(self):

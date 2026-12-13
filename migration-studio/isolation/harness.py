@@ -13,6 +13,11 @@ from outcomes import EvidenceResult
 from restrict import restrict
 restrict(memory_mib=384, cpu_seconds=5)
 
+# Enforce this for the probe and both comparisons before loading any user code.
+private_network = os.readlink('/proc/self/ns/net') != sys.argv[3]
+if not private_network:
+    raise RuntimeError('A private network namespace is required.')
+
 
 def probe():
     import socket
@@ -26,6 +31,7 @@ def probe():
             checks[name] = True
     checks['non_root'] = os.getuid() == 65534 and os.getgid() == 65534
     checks['pid_namespace'] = os.getpid() <= 3
+    checks['private_network_namespace'] = private_network
     checks['clean_environment'] = set(os.environ) <= {'HOME', 'LANG', 'PWD', 'MIGRATION_COMPARISON'}
     checks['windows_mount_hidden'] = not Path('/mnt').exists()
     checks['host_home_hidden'] = not Path('/home').exists() and not Path('/root').exists()

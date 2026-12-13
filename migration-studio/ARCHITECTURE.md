@@ -60,6 +60,8 @@ The harness records successful tests, assertion failures, execution errors, disc
 
 Windows uses the existing WSL2 distribution named Ubuntu, Python 3 and bubblewrap. Linux x86-64 uses the same fixed broker directly. The portable Windows runtime alone does not enable custom execution. Missing qualification blocks custom code with no Windows/host fallback. No cloud source upload is required for custom checks.
 
+The broker first probes Bubblewrap with `--unshare-all`. Only a `NETLINK_ROUTE` socket error during loopback setup triggers a second trusted probe. On that path, util-linux `unshare` creates a private network namespace with loopback down and Bubblewrap creates the remaining namespaces. All 23 named checks must pass. The report records the selected launcher in `network_launcher`. Each comparison starts fresh with that launcher. Before importing project files, the harness checks that its network namespace differs from the broker's. A failed project test never triggers a retry with another launcher.
+
 The worker mounts source/tests/harness/vendor read-only, hides host homes and Windows mounts, clears environment, drops capabilities and uses UID/GID 65534 with separate namespaces. Irreversible x86-64 seccomp denies sockets, process/thread creation, exec and namespace escape. Each comparison has 384 MB address space, 5 CPU seconds, 2–20 seconds wall time, 32 MB scratch, 8 MB per-file writes and bounded output. Limits are per process, not cgroup accounting. Kernel/WSL, bubblewrap, Python, trusted controller/harness and bundled dependencies remain trusted.
 
 ## Evidence and links

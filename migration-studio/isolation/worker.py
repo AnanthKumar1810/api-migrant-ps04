@@ -12,6 +12,29 @@ import tempfile
 import time
 
 ROOT = Path(__file__).resolve().parent
+BWRAP = 'bubblewrap'
+OFFLINE_NET = 'unshare-offline'
+LOOPBACK_ERROR = 'bwrap: loopback: Failed to create NETLINK_ROUTE socket:'
+REQUIRED_CHECKS = frozenset({
+    'non_root', 'pid_namespace', 'private_network_namespace', 'clean_environment',
+    'windows_mount_hidden', 'host_home_hidden', 'host_canary_hidden', 'readonly_source',
+    'source_write_blocked', 'tests_write_blocked', 'root_write_blocked', 'proc_write_blocked',
+    'fork_blocked', 'exec_blocked', 'socket_family_2_blocked', 'socket_family_10_blocked',
+    'socket_family_1_blocked', 'socket_family_40_blocked', 'scratch_available',
+    'memory_limit', 'cpu_limit', 'seccomp_active', 'capabilities_dropped',
+})
+
+
+def sandbox_command(network):
+    if network == BWRAP:
+        return ['/usr/bin/bwrap', '--unshare-all']
+    if network == OFFLINE_NET:
+        # A new network namespace starts with loopback down. Keep it that
+        # way, and have Bubblewrap create the remaining namespaces.
+        return ['/usr/bin/unshare', '--user', '--map-current-user', '--net', '--',
+                '/usr/bin/bwrap', '--unshare-user', '--unshare-ipc', '--unshare-pid',
+                '--unshare-uts', '--unshare-cgroup-try']
+    raise ValueError('Unknown isolation launcher.')
 
 
 def capture(argv, timeout):
@@ -61,7 +84,7 @@ def capture(argv, timeout):
                 'log': 'Isolated runner exited or returned invalid output. ' + output[process.stderr].decode(errors='replace')[:3000]}
 
 
-def execute(source, tests, timeout, mode, comparison='candidate', canary=''):
+def execute(source, tests, timeout, mode, *, network, canary=''):
     with tempfile.TemporaryDirectory(prefix='migration-isolated-') as directory:
         base = Path(directory)
         base.chmod(0o755)
@@ -77,8 +100,9 @@ def execute(source, tests, timeout, mode, comparison='candidate', canary=''):
                 path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(file['content'], encoding='utf-8')
                 path.chmod(0o644)
-        argv = ['/usr/bin/bwrap', '--unshare-all', '--die-with-parent', '--new-session', '--cap-drop', 'ALL',
-                '--uid', '65534', '--gid', '65534', '--clearenv', '--ro-bind', '/usr', '/usr']
+        argv = sandbox_command(network)
+        argv += ['--die-with-parent', '--new-session', '--cap-drop', 'ALL',
+                 '--uid', '65534', '--gid', '65534', '--clearenv', '--ro-bind', '/usr', '/usr']
         for name in ('/lib', '/lib64'):
             if Path(name).exists():
                 argv += ['--ro-bind', name, name]
@@ -88,20 +112,38 @@ def execute(source, tests, timeout, mode, comparison='candidate', canary=''):
                  '--setenv', 'HOME', '/tmp', '--setenv', 'LANG', 'C.UTF-8',
                  '--chdir', '/source',
                  '--remount-ro', '/', '--remount-ro', '/proc',
-                 '/usr/bin/python3', '-I', '-B', '/harness/harness.py', mode, canary]
+                 '/usr/bin/python3', '-I', '-B', '/harness/harness.py', mode, canary,
+                 os.readlink('/proc/self/ns/net')]
         return capture(argv, timeout)
 
 
 def qualify():
     if sys.platform != 'linux' or platform.machine() != 'x86_64':
         raise ValueError('This profile requires Linux x86-64.')
+    network = BWRAP
     with tempfile.NamedTemporaryFile(prefix='migration-host-canary-') as canary:
-        result = execute([{'path': 'sentinel.py', 'content': '# unchanged\n'}], [], 12, 'probe', canary=canary.name)
-    if result.get('status') != 'passed' or not result.get('checks') or not all(result['checks'].values()):
+        sentinel = [{'path': 'sentinel.py', 'content': '# unchanged\n'}]
+        result = execute(sentinel, [], 12, 'probe', network=network, canary=canary.name)
+        # Only the trusted probe can select a different launcher. Never
+        # retry a user test or accept a failed boundary check.
+        if (result.get('status') == 'failed' and 'checks' not in result
+                and LOOPBACK_ERROR in result.get('log', '')):
+            network = OFFLINE_NET
+            try:
+                result = execute(sentinel, [], 12, 'probe', network=network, canary=canary.name)
+            except FileNotFoundError as error:
+                if error.filename != '/usr/bin/unshare':
+                    raise
+                raise ValueError('Loopback setup is blocked and /usr/bin/unshare is missing. '
+                                 'Install util-linux in the Linux environment and recheck isolation.') from error
+    checks = result.get('checks', {})
+    if (result.get('status') != 'passed' or not isinstance(checks, dict)
+            or checks.keys() != REQUIRED_CHECKS
+            or not all(value is True for value in checks.values())):
         raise ValueError('Isolation qualification failed: ' + json.dumps(result)[:1800])
     files = [ROOT / name for name in ('worker.py', 'harness.py', 'outcomes.py', 'restrict.py')]
     return {'profile': 'linux-bwrap-offline-unittest/1', 'qualified': True, 'checks': result['checks'],
-            'kernel': platform.release(), 'python': platform.python_version(),
+            'kernel': platform.release(), 'python': platform.python_version(), 'network_launcher': network,
             'runner_sha256': hashlib.sha256(b''.join(p.read_bytes() for p in files)).hexdigest(),
             'limits': {'memory_mib': 384, 'cpu_seconds': 5, 'scratch_mib': 32, 'output_bytes': 128000},
             'checked_at_unix': time.time()}
@@ -120,9 +162,10 @@ def main():
             if prepared['profile'] != 'linux-bwrap-offline-unittest/1' or type(prepared['timeout_seconds']) is not int or not 2 <= prepared['timeout_seconds'] <= 20:
                 raise ValueError('Unknown isolation profile or limits.')
             report['matrix'] = []
-            for label, source, comparison in (('Original · supplied checks', payload['source'], 'original'),
-                                               ('Candidate · same supplied checks', payload['candidate'], 'candidate')):
-                row = execute(source, prepared['files'], prepared['timeout_seconds'], 'tests', comparison)
+            for label, source in (('Original · supplied checks', payload['source']),
+                                  ('Candidate · same supplied checks', payload['candidate'])):
+                row = execute(source, prepared['files'], prepared['timeout_seconds'], 'tests',
+                              network=qualification['network_launcher'])
                 row['label'] = label
                 report['matrix'].append(row)
         elif payload['action'] != 'doctor':

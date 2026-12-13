@@ -16,7 +16,9 @@ Open the printed loopback address if the browser does not launch. For a disposab
 
 ## Before running custom tests
 
-Analysis, patch review, JSON-only examples and registered demos do not require Linux. **Custom execution requires WSL2 Ubuntu on Windows, or Linux x86-64, with `/usr/bin/python3` and `/usr/bin/bwrap`.** On Ubuntu install the official distribution packages with `sudo apt update` and `sudo apt install python3 bubblewrap`. Windows users without Ubuntu can first use `wsl --install -d Ubuntu`, complete Windows/Ubuntu setup, then install those packages. The app never installs tools or weakens host settings automatically. Press **Check Linux isolation** in Review; any failure blocks execution, preserves the patch and offers no host fallback.
+Analysis, patch review, JSON-only examples and registered demos do not require Linux. **Custom execution requires Linux x86-64 or WSL2 Ubuntu on Windows.** Windows users without Ubuntu can first run `wsl --install -d Ubuntu` and complete setup. In Ubuntu, run `sudo apt update` and `sudo apt install python3 bubblewrap util-linux`.
+
+Select **Check Linux isolation** in Review. If the environment blocks Bubblewrap from opening a `NETLINK_ROUTE` socket for loopback setup, the worker uses `/usr/bin/unshare` from util-linux to create a private network namespace with loopback down. Bubblewrap still isolates the application. If qualification still fails, custom execution stays blocked and your patch remains available for review.
 
 ## Complete custom migration walkthrough
 
@@ -24,7 +26,7 @@ Analysis, patch review, JSON-only examples and registered demos do not require L
 2. Explicitly map `/total` to `/billing/amount_cents`, select integer minor units divided by 100, describe the legacy float contract, confirm and save.
 3. Prepare the response patch and inspect the exact diff and unchanged downstream service.
 4. Review the separately loaded `test_billing.py` plan. With your own project, upload `test_*.py` files or paste the plan JSON. Confirm and **Save reviewed test plan**.
-5. Press **Check Linux isolation**. Review its 22 boundary checks. Review and **Approve exact patch**; approval includes the test plan identity.
+5. Press **Check Linux isolation** and review all 23 boundary checks. Select **Approve exact patch** to approve the patch together with the saved test plan.
 6. Confirm custom execution and press **Run isolated checks**. Each run requalifies the boundary; the original and candidate run in separate fresh environments. The included example produces original **0/3**, candidate **3/3**, restoring numeric values, float type and downstream formatted output against independently supplied new API responses.
 7. Inspect logs, qualification and scope. Download the patch, review JSON and activity trace in **Export**. Source repositories are never overwritten.
 

@@ -18,7 +18,9 @@ A mocked OpenAI-format comparison against a378ba6 measured serialized HTTP reque
 
 ## Qualification
 
-The 168 Python tests include provider mocks, malformed replies, unrelated context, bindings and contracts. 160 passed. Eight stopped during Bubblewrap qualification because NETLINK_ROUTE was denied in this environment. The older jsdom suite reached seven checkpoints before the same block. Keep isolation enabled. Repeat on a qualified host before relying on custom execution. Windows startup and live model calls were not tested.
+At commit `7d0703d`, 172 of 180 Python tests passed in the Linux test environment. Seven isolation tests and one shared-helper workflow stopped at the same startup error. Bubblewrap tried to enable loopback, and the environment denied its `NETLINK_ROUTE` socket. The offline runner now handles that error by creating a separate network namespace with loopback down and repeating the full qualification probe.
+
+All eight affected tests passed on rerun. The full suite passed 180/180 and then 185/185 with five additional launcher policy tests. The real Linux integration runs used Bubblewrap 0.12.0 and util-linux 2.41.5. All 23 isolation checks passed. Chromium also exercised the shared-helper flow through the local API, including separate execution consent, the original result of 1/4, the candidate result of 4/4 and three export downloads. Windows, WSL2 and live model calls were not tested in this run.
 
 Chromium passed the registered workflow, including approval, real local fixture checks and three downloads at widths 390, 820 and 1440. Explorer checks exercised folder import, cycles, candidate comparison, impact links, source navigation, narrow-screen dismissal and controls. To repeat, start a disposable local server on port 8974 and run these from the application directory with Python Playwright and Chromium installed.
 
