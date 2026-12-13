@@ -1,7 +1,9 @@
-Current release: 0.8.0. Read RELEASE_START_HERE.md and release-evidence/. Real-engineer pilot and native Windows UI qualification remain pending. Older content below is historical.
+# Start with Migration Studio
 
-Current release: Phase 6. Read PHASE_6_START_HERE.md and phase6-evidence/. The following content is historical.
+- [Run the current source branch](README.md#run-locally) for the local browser application and Codebase Explorer.
+- [Try two decisions](migration-studio/docs/DEMO.md) using the supplied invoice and customer examples.
+- [Find setup, architecture, test results and history](docs/README.md).
 
-# Current release: Phase 5
+## Historical entry points
 
-Read [PHASE_5_START_HERE.md](PHASE_5_START_HERE.md) for setup and commands, and [the implementation walkthrough](docs/PHASE_4_5_WALKTHROUGH.md) for the reasoning. Phase 4 candidate generation and Phase 5 verification are complete for the registered request-rename profile.
+For the archived CLI, see the [0.8.0 release guide](RELEASE_START_HERE.md), [release evidence](release-evidence/), [Phase 6](PHASE_6_START_HERE.md) or [Phase 5](PHASE_5_START_HERE.md). The earlier pilot and Windows qualification notes refer to those releases.

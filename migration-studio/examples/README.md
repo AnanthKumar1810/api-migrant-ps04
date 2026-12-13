@@ -1,32 +1,19 @@
-# Review examples
+# Choose a migration example
 
-Start with **Load registered sample** in the application for the executable
-walkthrough. The old-api.json, new-api.json and client.py files in this directory
-are the same sample inputs split into files.
+[Start Studio](../../README.md#run-locally) · [Two-case walkthrough](../docs/DEMO.md) · [Supported changes](../SUPPORT.md)
 
-Two additional synthetic scenarios use reserved .test URLs:
+For a first run, open **Try a guided example → Shared payload helper**. For the folders below, select the current and new contract JSON files separately. Add the corresponding Python files, including subfolders. Select **Analyze changes**. The adjacent combined JSON files are programmatic inputs, not browser workspace imports.
 
-- query-client/: import old-api.json and new-api.json into their contract fields,
-  then import billing/client.py as source. This demonstrates a Requests query-key
-  mapping for review and patch export.
-- request-wrapper-review/: import the contracts and Python source from this
-  directory. Its payload mutation blocks automatic preparation
-  for the affected operation and requires manual review.
+| Example | Expected decision |
+| --- | --- |
+| [Local dictionary](local-json-alias/) | Trace a local JSON payload and review a rename from user_id to customer_id. |
+| [Query parameter](query-client/) | Review the same rename in a Requests query. Look in billing/client.py. |
+| [Transport change](unique-endpoint-method-transport/) | Review GET /v1/orders with query parameters becoming POST /v2/orders/search with JSON. |
+| [Required region](new-required-field-without-value/) | No automatic patch. Decide how to obtain the required value. |
+| [Request review](request-wrapper-review/) | The direct request in service/client.py produces a review finding without a supported automatic edit. |
+| [Nested response](nested-response-and-unit-change/) | Investigate the response shape and units. The engine cannot infer their business meaning. |
+| [Explicit response](explicit-response/) | Review the consumer and downstream service before selecting response paths and conversion. |
 
-The corresponding .json files contain complete API input objects, equivalent to
-the format returned by GET /api/sample. Programmatic clients submit these to
-POST /api/analyze as {"input": <input object>}, using the request token returned
-by GET /api/status. There is no whole-workspace JSON import button.
+The [original contract](old-api.json), [new contract](new-api.json) and [client](client.py) at this level are the split customer sample. Use the registered guided example for its built-in checks. Importing arbitrary files does not grant permission to run code on the host.
 
-These are authored examples, not customer repositories or measured pilots.
-Custom inputs never qualify for host execution. Review the exported patch in
-your normal workflow; customer-code verification needs a qualified environment.
-Only the exact registered sample and its reconstructed candidate can execute.
-The runner uses real HTTPX under vendor/; dependency versions, wheel hashes and
-licenses are included there. No HTTPX shim is used.
-
-Version 1.2 adds four examples through the UI example picker and matching
-directories/files here: local-json-alias; unique-endpoint-method-transport;
-nested-response-and-unit-change; new-required-field-without-value. The first
-two support constrained patch review/export. The latter two require manual
-semantic decisions. None of these custom examples qualifies for host execution.
+These examples are synthetic. See [the operator guide](../README.md) for separate custom tests and the Linux isolation requirements.

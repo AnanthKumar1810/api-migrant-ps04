@@ -1,13 +1,20 @@
-# API Migration Agent / Migration Studio 1.6
-[Start here • updated workflow, AI request changes and current test results](REVIEW-NOTES.md)
+# Migration Studio operator guide
 
-**Development branch** · [Optional Codebase Explorer and testing guide](EXPLORER.md). The linked 1.6 release downloads predate the explorer.
+[Project overview](../README.md) · [Guided demo](docs/DEMO.md) · [Examples](examples/README.md) · [Explorer](EXPLORER.md) · [Test results](docs/BENCHMARKS.md)
 
-Review supported API migrations, approve an exact patch, and verify custom Python projects using supplied offline unittest files in qualified Linux isolation.
+Use this guide for the local browser app. Start with the invoice case to review a patch, or use the billing case below for a full isolated comparison. See [workspace and model notes](REVIEW-NOTES.md) for additional checks.
 
 ## Run
 
-Windows: extract the current Windows ZIP and double-click `Start.cmd`. The Python runtime is bundled. Source checkout: `python server.py --open --port 0` from this directory (Python 3.12+).
+From this directory with Python 3.12 or later, run
+
+```bash
+python server.py --open --port 0
+```
+
+Open the printed loopback address if the browser does not launch. For a disposable history, add `--state-dir` followed by a fresh private directory outside your checkout. Packaged Windows builds include Python and start with `Start.cmd`. The 1.6 release archives predate Codebase Explorer.
+
+## Before running custom tests
 
 Analysis, patch review, JSON-only examples and registered demos do not require Linux. **Custom execution requires WSL2 Ubuntu on Windows, or Linux x86-64, with `/usr/bin/python3` and `/usr/bin/bwrap`.** On Ubuntu install the official distribution packages with `sudo apt update` and `sudo apt install python3 bubblewrap`. Windows users without Ubuntu can first use `wsl --install -d Ubuntu`, complete Windows/Ubuntu setup, then install those packages. The app never installs tools or weakens host settings automatically. Press **Check Linux isolation** in Review; any failure blocks execution, preserves the patch and offers no host fallback.
 
@@ -32,7 +39,7 @@ Analysis, patch review, JSON-only examples and registered demos do not require L
 
 ## Verification evidence
 
-`python tests_isolation.py` requires real qualified Linux isolation. The eight existing suites and this new suite are exercised by qualification; see the current report for the exact suites rerun in this release. See [QUALIFICATION.html](QUALIFICATION.html), [ISOLATED_VERIFICATION.html](ISOLATED_VERIFICATION.html), and `evidence/v1-5-*`. Live optional model providers are not part of these deterministic checks.
+`python tests_isolation.py` requires real qualified Linux isolation. See the [benchmark guide](docs/BENCHMARKS.md) for focused checks and full discovery. See [QUALIFICATION.html](QUALIFICATION.html), [ISOLATED_VERIFICATION.html](ISOLATED_VERIFICATION.html), and `evidence/v1-5-*`. Live optional model providers are not part of these deterministic checks.
 
 The earlier registered HTTP fixture demos and data-only response mapping checks remain available and keep distinct verdicts. Older 1.3 semantic-mapping and architecture documents describe historical scope; the current custom execution path is documented here.
 
@@ -46,8 +53,8 @@ This fixture comes from existing examples/request-rename-repo and is synthetic. 
 
 ## Product interface (1.6)
 
-The starting page is organized into Project details, API contracts and Application source. Select your files or expand the contract/source editors to paste content; the action bar shows what is still missing. Examples are optional under Try a guided example. Complete Changes → Review → Verification → Export; locked steps cannot be skipped before their required saved state exists.
+The starting page is organized into Project details, API contracts and Application source. Select your files or expand the contract/source editors to paste content; the action bar shows what is still missing. Examples are optional under Try a guided example. Continue through Changes → Review → Verification → Export; locked steps cannot be skipped before their required saved state exists.
 
 The sidebar includes saved-migration search. The Workspace guide opens without leaving your task. Maintained tests appear as individually reviewable files; raw test-plan JSON, timeout and identities are under advanced disclosures. Verification modes remain clearly separated and every execution still requires fresh consent. Export provides patch, review JSON and activity downloads.
 
-Current qualification: 12 DOM interaction scenarios using real HTTP/WSL, plus 47 relevant backend regression tests. Browser visual inspection, native file-picker dialogs and screen-reader behavior were not qualified in this chat. See [the interface report](QUALIFICATION.html) and [development UI checks](ui-tests/README.md).
+Recorded 1.6 qualification: 12 DOM interaction scenarios using real HTTP/WSL, plus 47 relevant backend regression tests. Browser visual inspection, native file-picker dialogs and screen-reader behavior were outside that recorded run. See [the interface report](QUALIFICATION.html) and [development UI checks](ui-tests/README.md).
