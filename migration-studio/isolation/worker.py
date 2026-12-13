@@ -99,7 +99,7 @@ def qualify():
         result = execute([{'path': 'sentinel.py', 'content': '# unchanged\n'}], [], 12, 'probe', canary=canary.name)
     if result.get('status') != 'passed' or not result.get('checks') or not all(result['checks'].values()):
         raise ValueError('Isolation qualification failed: ' + json.dumps(result)[:1800])
-    files = [ROOT / name for name in ('worker.py', 'harness.py', 'restrict.py')]
+    files = [ROOT / name for name in ('worker.py', 'harness.py', 'outcomes.py', 'restrict.py')]
     return {'profile': 'linux-bwrap-offline-unittest/1', 'qualified': True, 'checks': result['checks'],
             'kernel': platform.release(), 'python': platform.python_version(),
             'runner_sha256': hashlib.sha256(b''.join(p.read_bytes() for p in files)).hexdigest(),

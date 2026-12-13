@@ -26,7 +26,9 @@ for case in declared:
     except Exception as error:
         detail = str(error)[:350]
         ET.SubElement(test, 'failure', message=detail)
-        records.append({'name': case['name'], 'status': 'failed', 'reason': detail})
+        missing_total = isinstance(error, KeyError) and error.args == ('total',)
+        records.append({'name': case['name'], 'status': 'failed', 'reason': detail,
+                        'failure_kind': 'missing_total' if missing_total else 'unexpected_error'})
 passed = sum(c['status'] == 'passed' for c in records)
 suite.set('failures', str(len(records) - passed))
 print(json.dumps({'passed': passed, 'failed': len(records) - passed, 'total': len(records), 'cases': records,

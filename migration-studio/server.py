@@ -39,6 +39,27 @@ def pairs_unique(pairs):
     return result
 
 
+def analysis_input(value):
+    """Decode untouched editor text. Existing object-based API clients still work."""
+    if not isinstance(value, dict):
+        raise ValueError('Supply an input object.')
+    inputs = value.copy()
+    for side in ('old_spec', 'new_spec'):
+        raw_key = side + '_json'
+        if raw_key not in inputs:
+            continue
+        raw = inputs.pop(raw_key)
+        if side in inputs or not isinstance(raw, str):
+            raise ValueError(f'{side}: supply either raw JSON text or a contract object.')
+        try:
+            inputs[side] = json.loads(raw, object_pairs_hook=pairs_unique)
+        except json.JSONDecodeError as error:
+            raise ValueError(f'{side}: invalid JSON at line {error.lineno}, column {error.colno}.') from None
+        except (ValueError, RecursionError) as error:
+            raise ValueError(f'{side}: {error}') from None
+    return inputs
+
+
 class Workflow:
     def __init__(self, directory):
         self.directory = Path(directory).resolve()
@@ -486,7 +507,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.reply(graph(body.get('files'), body.get('tests')))
             with self.server.workflow.lock:
                 if route == '/api/analyze':
-                    return self.reply(self.server.workflow.analyze(body.get('input')))
+                    return self.reply(self.server.workflow.analyze(analysis_input(body.get('input'))))
                 if route == '/api/isolation/doctor':
                     return self.reply(isolated_verification.doctor())
                 match = re.fullmatch(r'/api/runs/(run-[a-f0-9]{24})/(candidate|approve|verify|reject|comment|map-response|verify-examples|verification-plan|verify-custom)', route)

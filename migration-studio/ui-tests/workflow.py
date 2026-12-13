@@ -43,7 +43,7 @@ with sync_playwright() as pw:
         page.click("#run-verification")
         page.get_by_text(
             "Candidate passed the declared fixture checks.", exact=False
-        ).first.wait_for()
+        ).first.wait_for(timeout=55000)  # Three 15-second fixture stages plus teardown.
         page.click("[data-step=handoff]")
         stage("handoff")
         links = page.locator(".downloads a")

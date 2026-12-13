@@ -6,7 +6,7 @@ from alias_analysis import resolve_payload
 from candidate_validation import protected_path
 
 
-def transport_finding(value, old_key, old_ops, new_ops):
+def transport_finding(value, old_key, old_ops, new_ops, index):
     import engine as e
     old_op, old_item = old_ops[old_key]
     operation_id = old_op.get("operationId")
@@ -64,8 +64,8 @@ def transport_finding(value, old_key, old_ops, new_ops):
     for file in value["files"]:
         if protected_path(file["path"]):
             continue
-        tree = ast.parse(file["content"])
-        bindings = e._Bindings(tree)
+        tree = index.trees[file["path"]]
+        bindings = index.bindings_for(file["path"])
         for call in bindings.calls:
             func = call.func
             if isinstance(func, ast.Name):

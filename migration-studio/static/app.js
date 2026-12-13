@@ -294,13 +294,13 @@
   function matrixHTML(verification) {
     const rows = verification.matrix || verification.comparisons || [];
     if (!Array.isArray(rows) || !rows.length) return `<pre>${esc(pretty(verification))}</pre>`;
-    return `<div class="table-wrap"><table><thead><tr><th>${verification.mode === 'response_examples' ? 'Response example comparison' : 'Client / contract'}</th><th>Result</th><th>Evidence</th></tr></thead><tbody>${rows.map(row => `<tr><td><strong>${esc(row.name || row.label || row.scenario || `${row.client || row.source || ''} / ${row.api || row.contract || ''}`)}</strong></td><td>${badge(row.status ?? (typeof row.passed === 'number' ? (row.failed === 0 ? 'passed' : 'failed') : row.passed ?? row.result))}${typeof (row.total ?? row.tests) === 'number' ? `<p class="tiny">${esc(row.passed)} / ${esc(row.total ?? row.tests)} passed</p>` : ''}</td><td>${row.summary || row.detail ? esc(row.summary || row.detail) : `<details><summary>Check details and logs</summary><pre>${esc(pretty(row))}</pre></details>`}</td></tr>`).join('')}</tbody></table></div>`;
+    return `<div class="table-wrap"><table><thead><tr><th>${verification.mode === 'response_examples' ? 'Response example comparison' : 'Client / contract'}</th><th>Result</th><th>Evidence</th></tr></thead><tbody>${rows.map(row => `<tr><td><strong>${esc(row.name || row.label || row.scenario || `${row.client || row.source || ''} / ${row.api || row.contract || ''}`)}</strong></td><td>${badge(row.status ?? (typeof row.passed === 'number' ? (row.failed === 0 ? 'passed' : 'failed') : row.passed ?? row.result))}${typeof (row.total ?? row.tests) === 'number' ? `<p class="tiny">${esc(row.passed)} / ${esc(row.total ?? row.tests)} passed</p>` : ''}</td><td>${row.summary || row.detail || row.error ? esc(row.summary || row.detail || row.error) : `<details><summary>Check details and logs</summary><pre>${esc(pretty(row))}</pre></details>`}</td></tr>`).join('')}</tbody></table></div>`;
   }
   function resultHTML() {
     const v = run.verification;
     if (!v) return '<div class="callout neutral"><strong>Behavior checks have not run.</strong><p>Patch generation and approval are not execution results.</p></div>';
     if (v.mode === 'response_examples') return `<div class="callout ${v.status === 'data_passed' ? 'success' : 'warning'}"><strong>${v.status === 'data_passed' ? 'Mapping examples passed; application code was not executed.' : 'Response examples failed; application code was not executed.'}</strong><p>${esc(v.reason)}</p></div>${matrixHTML(v)}<details class="detail"><summary>Response example check record</summary><pre>${esc(pretty(v))}</pre></details>`;
-    if (v.mode === 'isolated_custom_unittest') return `<div class="callout ${v.status === 'passed' ? 'success' : 'warning'}"><strong>${v.status === 'passed' ? 'Candidate passed supplied isolated checks.' : 'Custom checks failed or did not complete.'}</strong><p>${esc(v.scope)}</p><p>${v.regression_demonstrated ? 'Original failed; candidate passed the same tests.' : 'A migration regression was not demonstrated by these comparisons. Review test coverage.'}</p></div>${matrixHTML(v)}<details><summary>Isolation, limits and complete execution evidence</summary><pre>${esc(pretty(v))}</pre></details>`;
+    if (v.mode === 'isolated_custom_unittest') return `<div class="callout ${v.status === 'passed' ? 'success' : 'warning'}"><strong>${v.status === 'passed' ? 'Candidate passed supplied isolated checks.' : 'Custom checks failed or did not complete.'}</strong><p>${esc(v.scope)}</p><p>${v.regression_demonstrated ? 'The original failed a check linked to the migration. The candidate passed the same tests.' : 'A migration regression was not demonstrated by these comparisons. Review test coverage.'}</p></div>${matrixHTML(v)}<details><summary>Isolation, limits and complete execution evidence</summary><pre>${esc(pretty(v))}</pre></details>`;
     const passed = v.status === 'passed';
     return `<div class="callout ${passed ? 'success' : 'warning'}"><strong>${passed ? 'Candidate passed the declared fixture checks.' : v.status === 'unsupported' ? 'Verification is unavailable for this input.' : 'Inspect the verification outcome.'}</strong><p>${esc(v.summary || v.reason || 'These results describe the declared local fixture and checks. They do not establish behavior outside that scope.')}</p></div>${matrixHTML(v)}<details class="detail"><summary>Execution logs and full verification record</summary><pre>${esc(pretty(v))}</pre></details>`;
   }
@@ -371,12 +371,10 @@
   }
   function parseInput() {
     syncInputs();
-    let oldSpec,newSpec;
-    try { oldSpec = JSON.parse(oldText); } catch (error) { const invalid = new Error('Current contract is not valid JSON. Correct it or choose an OpenAPI JSON file. ' + error.message); invalid.fieldId = 'old-spec'; throw invalid; }
-    try { newSpec = JSON.parse(newText); } catch (error) { const invalid = new Error('Replacement contract is not valid JSON. Correct it or choose an OpenAPI JSON file. ' + error.message); invalid.fieldId = 'new-spec'; throw invalid; }
     if (!draft.name.trim()) throw new Error('Give this migration a name so you can identify it in history.');
     if (!draft.files.length || draft.files.some(file => !file.path.trim() || !file.content.trim())) throw new Error('Provide a relative Python file path and source content for each file, or remove empty files.');
-    return {...clone(draft),old_spec:oldSpec,new_spec:newSpec};
+    // JSON.parse would silently discard duplicate keys before the server could detect them.
+    return {name:draft.name, files:draft.files, old_spec_json:oldText, new_spec_json:newText};
   }
   async function acceptRun(value,target) { run = value.run || value; semanticDraft = null; customDraft = null; loadDraft(run.input || draft); selection(); navigate(target); await refreshStatus(); }
   async function action(name,target) {

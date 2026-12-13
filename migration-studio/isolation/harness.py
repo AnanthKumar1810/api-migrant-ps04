@@ -9,6 +9,7 @@ import sys
 import unittest
 
 sys.path.insert(0, '/harness')
+from outcomes import EvidenceResult
 from restrict import restrict
 restrict(memory_mib=384, cpu_seconds=5)
 
@@ -60,24 +61,30 @@ def tests():
     log = Output()
     observed = set()
     lines = {}
+    result = None
+
+    def make_result(*args, **kwargs):
+        nonlocal result
+        result = EvidenceResult(*args, **kwargs)
+        return result
+
     def trace_source(frame, event, arg):
         filename = frame.f_code.co_filename
         if event == 'line' and filename.startswith('/source/'):
             path = filename[len('/source/'):]
             observed.add(path)
+            if result is not None:
+                result.observe(path, frame.f_lineno)
             lines.setdefault(path, set()).add(frame.f_lineno)
         return trace_source
     try:
         sys.settrace(trace_source)
         with contextlib.redirect_stdout(log), contextlib.redirect_stderr(log):
             suite = unittest.defaultTestLoader.discover('/tests', pattern='test_*.py')
-            result = unittest.TextTestRunner(stream=log, verbosity=2).run(suite)
-        failed = len(result.failures) + len(result.errors) + len(result.unexpectedSuccesses)
-        incomplete = len(result.skipped) + len(result.expectedFailures)
-        return {'status': 'passed' if result.testsRun and not failed and not incomplete else 'failed',
-                'tests': result.testsRun, 'passed': result.testsRun - failed - len(result.skipped) - len(result.expectedFailures),
-                'failed': failed, 'skipped': incomplete, 'log': log.getvalue(), 'executed_source_files': sorted(observed),
-                'executed_lines': {path: sorted(nums) for path, nums in lines.items()}}
+            runner = unittest.TextTestRunner(stream=log, verbosity=2, resultclass=make_result)
+            runner.run(suite)
+        return dict(result.summary(), log=log.getvalue(), executed_source_files=sorted(observed),
+                    executed_lines={path: sorted(nums) for path, nums in lines.items()})
     except BaseException as error:
         return {'status': 'failed', 'tests': 0, 'passed': 0, 'failed': 1, 'skipped': 0,
                 'log': log.getvalue()[:32000] + '\nRunner stopped: ' + str(error)[:500], 'executed_source_files': sorted(observed)}

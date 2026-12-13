@@ -82,6 +82,44 @@ def doctor():
     return invoke({'action': 'doctor'}, 35)['qualification']
 
 
+def _demonstrated(original, candidate_row, candidate, required):
+    """A passing candidate alone cannot establish a repaired regression."""
+    if (original.get('status') != 'failed' or original.get('tests') != candidate_row['tests']
+            or not original.get('test_ids_sha256')
+            or original['test_ids_sha256'] != candidate_row.get('test_ids_sha256')):
+        return False
+    counts = ('passed', 'failed', 'skipped', 'assertion_failures', 'execution_errors',
+              'discovery_errors', 'expected_failures', 'unexpected_successes')
+    if any(type(original.get(k)) is not int or original[k] < 0 for k in counts):
+        return False
+    if any(original[k] for k in ('skipped', 'discovery_errors', 'expected_failures', 'unexpected_successes')):
+        return False
+    if (not original['failed'] or original['passed'] + original['failed'] != original['tests']
+            or original['failed'] != original['assertion_failures'] + original['execution_errors']):
+        return False
+
+    # Each failing assertion must come from a test that reached an affected
+    # call. A passing test reaching that line cannot substitute for it.
+    if original['assertion_failures']:
+        groups = original.get('assertion_sites')
+        if not groups or not all(any([p, line] in group for p, line in required) for group in groups):
+            return False
+
+    # A missing legacy response key is expected only at a mapped read.
+    # Other exceptions, even failures inside application code, are inconclusive.
+    if original['execution_errors']:
+        reads = original.get('failed_reads', [])
+        mapping = candidate.get('semantic_mapping')
+        if not mapping or len(reads) != original['execution_errors']:
+            return False
+        keys = {part.replace('~1', '/').replace('~0', '~') for part in mapping['old_path'].split('/')[1:]}
+        allowed = {(e['path'], e['line'], key) for e in candidate['edits']
+                   if e['kind'] == 'explicit_response_mapping' for key in keys}
+        if not all(tuple(read) in allowed for read in reads):
+            return False
+    return True
+
+
 def verify(inputs, candidate, prepared):
     checked = plan({'files': prepared['files'], 'timeout_seconds': prepared['timeout_seconds']}, inputs['files'])
     if checked != prepared:
@@ -103,7 +141,7 @@ def verify(inputs, candidate, prepared):
             'executed': True, 'application_code_executed': bool(observed),
             'candidate_hash': candidate['candidate_hash'], 'semantic_mapping_hash': candidate.get('semantic_mapping_hash'),
             'verification_plan_hash': digest(prepared), 'qualification': report['qualification'],
-            'matrix': rows, 'regression_demonstrated': rows[0]['status'] == 'failed' and rows[0]['tests'] > 0 and passed,
+            'matrix': rows, 'regression_demonstrated': passed and _demonstrated(rows[0], rows[1], candidate, required),
             'source_observation': {'changed_files': sorted(changed), 'executed_files': sorted(observed),
                                    'all_changed_files_observed': source_observed,
                                    'missing_call_lines': missing,

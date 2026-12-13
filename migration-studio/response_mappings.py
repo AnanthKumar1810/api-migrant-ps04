@@ -1,7 +1,6 @@
 """Explicit response mappings. No expression evaluation or supplied-code execution."""
 import ast
 import copy
-import difflib
 import json
 import math
 
@@ -237,12 +236,7 @@ def build_candidate(value, finding, submitted):
         for edit in sorted((x for x in prepared['edits'] if x['path'] == file['path']), key=lambda x: (x['line'], x['column']), reverse=True):
             file['content'] = e._apply_edit(file['content'], edit)
     checks = validate_candidate(value['files'], files, prepared['edits'])
-    diffs = []
-    for old, new in zip(value['files'], files):
-        if old['content'] != new['content']:
-            for line in difflib.unified_diff(old['content'].splitlines(keepends=True), new['content'].splitlines(keepends=True), fromfile='a/' + old['path'], tofile='b/' + old['path']):
-                diffs.append(line if line.endswith('\n') else line + '\n\\ No newline at end of file\n')
-    return {'files': files, 'diff': ''.join(diffs), 'finding_id': finding['id'], 'source_hash': e.digest(value),
+    return {'files': files, 'diff': e.unified_patch(value['files'], files), 'finding_id': finding['id'], 'source_hash': e.digest(value),
             'candidate_hash': e.digest(files), 'semantic_mapping': prepared['mapping'],
             'semantic_mapping_hash': prepared['mapping']['mapping_hash'], 'edits': prepared['edits'],
             'checks': checks + [{'name': 'Explicit semantic mapping and source binding', 'status': 'passed'}, {'name': 'Behavioral verification', 'status': 'not_run'}],

@@ -85,12 +85,11 @@ def client_url(tree, bindings, call, method):
     return ast.Constant(base.value.rstrip('/') + url.value)
 
 
-def expand(files, caller, tree, call):
+def expand(inventory, caller, tree, call):
     """Return an instantiated AST dict, helper identity, or a review reason."""
     if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name):
         return None, None, 'Shared helpers require a direct named helper call in the HTTP payload.'
     name = call.func.id
-    inventory = {f['path']: ast.parse(f['content']) for f in files}
     # Ignore disconnected, import-free modules with no references to this helper.
     imported = {a.name.split('.')[0] for n in ast.walk(tree) if isinstance(n, ast.Import) for a in n.names}
     imported.update(n.module.split('.')[0] for n in ast.walk(tree) if isinstance(n, ast.ImportFrom) and n.module)

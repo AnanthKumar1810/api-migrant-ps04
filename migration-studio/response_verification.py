@@ -40,11 +40,11 @@ def verify(value, candidate):
     matrix = [_run('Original / old API', original['files'], False),
               _run('Original / new API', original['files'], True),
               _run('Candidate / new API', expected['files'], True)]
-    success = (matrix[0]['passed'] == matrix[0]['total'] == 6 and matrix[1]['failed'] == 6
-               and matrix[2]['passed'] == matrix[2]['total'] == 6
-               and [row['exit_code'] for row in matrix] == [0, 1, 0])
-    return {'status': 'passed' if success else 'failed', 'mode': 'registered_response_behavior', 'executed': True,
-        'application_code_executed': True, 'matrix': matrix, 'candidate_hash': candidate['candidate_hash'],
+    declared = json.loads((ROOT / 'fixtures/response-cases.json').read_text(encoding='utf-8'))
+    success = e._comparison_passed(matrix, [c['name'] for c in declared], 'missing_total')
+    executed = any(bool(row.get('cases')) for row in matrix)
+    return {'status': 'passed' if success else 'failed', 'mode': 'registered_response_behavior', 'executed': executed,
+        'application_code_executed': executed, 'matrix': matrix, 'candidate_hash': candidate['candidate_hash'],
         'semantic_mapping_hash': expected['semantic_mapping_hash'], 'test_profile': 'registered-invoice-response-v1',
         'reason': 'The explicit mapping preserved all six declared client and downstream service behaviors.' if success else 'Declared behavior checks failed. The candidate remains unverified; revise the mapping and approve again.',
         'environment': {'python': sys.version.split()[0], 'platform': sys.platform, 'httpx': matrix[0].get('httpx_version', 'unavailable'),
@@ -58,6 +58,7 @@ def verify(value, candidate):
 
 
 def _run(label, files, new_api):
+    from engine import _incomplete_fixture
     declared = json.loads((ROOT / 'fixtures/response-cases.json').read_text(encoding='utf-8'))
     cases = {c['customer_id']: c for c in declared}
     requests = []
@@ -90,18 +91,22 @@ def _run(label, files, new_api):
             for source, target in [('run_response_checks.py', 'run_checks.py'), ('response-cases.json', 'response-cases.json')]:
                 (folder / target).write_bytes((ROOT / 'fixtures' / source).read_bytes())
             completed = subprocess.run([sys.executable, '-B', 'run_checks.py', f'http://127.0.0.1:{server.server_port}', str(ROOT / 'vendor')],
-                cwd=folder, capture_output=True, text=True, timeout=30,
+                cwd=folder, capture_output=True, encoding="utf-8", errors="replace", timeout=30,
                 env={'SYSTEMROOT': os.environ.get('SYSTEMROOT', ''), 'PYTHONIOENCODING': 'utf-8'})
             try:
                 result = json.loads(completed.stdout)
-                if result.get('total') != 6 or len(result.get('cases', [])) != 6:
+                if (result.get('total') != len(declared) or not isinstance(result.get('cases'), list)
+                        or len(result['cases']) != len(declared)):
                     raise ValueError()
             except (ValueError, TypeError, AttributeError):
-                result = {'passed': 0, 'failed': 6, 'total': 6, 'cases': [], 'error': 'Registered check output was invalid.'}
+                result = _incomplete_fixture('Registered check output was invalid or incomplete.')
             result.update(label=label, exit_code=completed.returncode, log=(completed.stdout + completed.stderr)[-16000:], request_log=requests)
             return result
     except subprocess.TimeoutExpired:
-        return {'label': label, 'passed': 0, 'failed': 6, 'total': 6, 'cases': [], 'exit_code': -1, 'error': 'Registered response verification exceeded its 30-second stage bound.', 'request_log': requests}
+        return dict(_incomplete_fixture('Registered response check timed out.', 'timeout'),
+                    label=label, exit_code=-1, request_log=requests)
+    except OSError as error:
+        return dict(_incomplete_fixture(str(error)), label=label, exit_code=-1, request_log=requests)
     finally:
         server.shutdown()
         server.server_close()

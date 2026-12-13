@@ -130,8 +130,13 @@ class Boundary(unittest.TestCase):
 '''
         plan = {'files': [{'path': 'test_boundary.py', 'content': source}], 'timeout_seconds': 10}
         run = self.execute(self.approve(self.prepared(plan)))
-        self.assertEqual(run['verification']['status'], 'passed', run['verification'])
-        self.assertFalse(run['verification']['regression_demonstrated'])
+        # The boundary probes must all succeed, but importing client alone
+        # does not exercise the changed call and cannot verify this patch.
+        verification = run['verification']
+        self.assertEqual([r['status'] for r in verification['matrix']], ['passed', 'passed'])
+        self.assertEqual(verification['status'], 'failed')
+        self.assertTrue(verification['source_observation']['missing_call_lines'])
+        self.assertFalse(verification['regression_demonstrated'])
 
     def test_07_changing_tests_revokes_approval_and_result_and_stale_requests_fail(self):
         before = self.approve(self.prepared())

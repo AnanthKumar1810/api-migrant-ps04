@@ -58,6 +58,12 @@ def verification_profile(value):
 
 
 def validate_input(value):
+    _validated_trees(value)
+    return value
+
+
+def _validated_trees(value):
+    trees = {}
     if not isinstance(value, dict):
         raise EngineError("Supply an input object.")
     for side in ("old_spec", "new_spec"):
@@ -91,10 +97,10 @@ def validate_input(value):
         if total > MAX_SOURCE_BYTES:
             raise EngineError("Source input exceeds the 256 KB analysis limit.")
         try:
-            ast.parse(content, filename=path)
+            trees[path] = ast.parse(content, filename=path)
         except SyntaxError as error:
             raise EngineError(f"{path}:{error.lineno}: Python syntax error: {error.msg}") from error
-    return value
+    return trees
 
 
 def _validate_contract(spec, side):
@@ -549,68 +555,96 @@ def _origin_check(node, tree, policy):
     return None
 
 
-def _locate(files, method, path, old_field, keyword, origin_policy=None):
-    usages, unresolved = [], []
-    for file in files:
-        if protected_path(file["path"]):
-            continue
-        source = file["content"]
-        tree = ast.parse(source)
-        bindings = _Bindings(tree)
-        for node in bindings.calls:
-            name = None
-            attribute = isinstance(node.func, ast.Attribute) and node.func.attr == method and isinstance(node.func.value, ast.Name)
-            if attribute:
-                name = node.func.value.id
-            elif isinstance(node.func, ast.Name):
-                name = node.func.id
-            resolved = bindings.resolved(node, name) if name else None
-            direct = bool(resolved and ((attribute and resolved[0] == "module") or (not attribute and resolved[:2] == ("function", method))))
-            instance_url = shared_payloads.client_url(tree, bindings, node, method) if not direct else None
-            direct = direct or instance_url is not None
-            if not direct:
-                if name in bindings.imported_names:
-                    unresolved.append({"path": file["path"], "line": node.lineno, "reason": "HTTP import binding is shadowed, reassigned or ambiguous; review this call manually."})
-                continue
-            url = node.args[0] if node.args else next((k.value for k in node.keywords if k.arg == "url"), None)
-            if instance_url is not None:
-                url = instance_url
-                if not origin_policy or not origin_policy['declared']:
-                    unresolved.append({'path': file['path'], 'line': node.lineno, 'reason': 'HTTPX Client instance support requires an explicit declared API origin.'})
+class _SourceIndex:
+    """One analysis snapshot. No source or binding cache survives an analysis."""
+    def __init__(self, value):
+        self.trees = _validated_trees(value)
+        self.sources = {f["path"]: f["content"] for f in value["files"] if not protected_path(f["path"])}
+        self.bindings = {}
+        self.by_method = {}
+
+    def bindings_for(self, path):
+        if path not in self.bindings:
+            self.bindings[path] = _Bindings(self.trees[path])
+        return self.bindings[path]
+
+    def calls_for(self, method, path, origin_policy):
+        # Keep dynamic and ambiguous calls visible even without a literal path.
+        declared = bool(origin_policy and origin_policy["declared"])
+        key = (method, declared)
+        if key not in self.by_method:
+            self.by_method[key] = self._index_calls(method, declared)
+        calls, gaps = self.by_method[key]
+        return calls.get(path, ()), list(gaps)
+
+    def _index_calls(self, method, declared):
+        calls, gaps = {}, []
+        for filename in self.sources:
+            tree = self.trees[filename]
+            bindings = self.bindings_for(filename)
+            for node in bindings.calls:
+                func = node.func
+                if isinstance(func, ast.Attribute) and func.attr == method and isinstance(func.value, ast.Name):
+                    name = func.value.id
+                elif isinstance(func, ast.Name):
+                    name = func.id
+                else:
                     continue
-            detected_path = _literal_url(url)
-            if detected_path != path:
-                if detected_path is None:
-                    unresolved.append({"path": file["path"], "line": node.lineno, "reason": "Dynamic URL could not be associated with this operation."})
+                resolved = bindings.resolved(node, name)
+                direct = resolved and (resolved[0] == "module" if isinstance(func, ast.Attribute)
+                                       else resolved[:2] == ("function", method))
+                if direct:
+                    url = node.args[0] if node.args else next((k.value for k in node.keywords if k.arg == "url"), None)
+                else:
+                    url = shared_payloads.client_url(tree, bindings, node, method)
+                    if url is None:
+                        if name in bindings.imported_names:
+                            gaps.append({"path": filename, "line": node.lineno, "reason": "HTTP import binding is shadowed, reassigned or ambiguous; review this call manually."})
+                        continue
+                    if not declared:
+                        gaps.append({"path": filename, "line": node.lineno, "reason": "HTTPX Client instance support requires an explicit declared API origin."})
+                        continue
+                route = _literal_url(url)
+                if route is None:
+                    gaps.append({"path": filename, "line": node.lineno, "reason": "Dynamic URL could not be associated with this operation."})
+                else:
+                    calls.setdefault(route, []).append((filename, node, url))
+        return calls, gaps
+
+
+def _locate(index, method, path, removed, keyword, origin_policy):
+    usages = {field: [] for field in removed}
+    calls, unresolved = index.calls_for(method, path, origin_policy)
+    for filename, node, url in calls:
+        tree = index.trees[filename]
+        source = index.sources[filename]
+        origin_error = _origin_check(url, tree, origin_policy)
+        if origin_error:
+            unresolved.append({"path": filename, "line": node.lineno, "reason": origin_error})
+            continue
+        original_payload = next((k.value for k in node.keywords if k.arg == keyword), None)
+        payload, provenance, alias_error = resolve_payload(tree, node, original_payload)
+        helper_expression = None
+        if alias_error and isinstance(original_payload, ast.Call):
+            payload, provenance, alias_error = shared_payloads.expand(index.trees, filename, tree, original_payload)
+            if not alias_error:
+                helper_expression = ast.unparse(payload)
+        if alias_error:
+            unresolved.append({"path": filename, "line": node.lineno, "reason": alias_error})
+            continue
+        keys = [k.value if isinstance(k, ast.Constant) and isinstance(k.value, str) else None for k in payload.keys]
+        if None in keys or len(keys) != len(set(keys)):
+            unresolved.append({"path": filename, "line": node.lineno, "reason": "Dynamic, expanded or duplicate dictionary keys require manual review."})
+            continue
+        for old_field, key in zip(keys, payload.keys):
+            if old_field not in usages:
                 continue
-            origin_error = _origin_check(url, tree, origin_policy)
-            if origin_error:
-                unresolved.append({"path": file["path"], "line": node.lineno, "reason": origin_error})
-                continue
-            original_payload = next((k.value for k in node.keywords if k.arg == keyword), None)
-            payload = original_payload
-            payload, provenance, alias_error = resolve_payload(tree, node, payload)
-            helper_expression = None
-            if alias_error and isinstance(original_payload, ast.Call):
-                payload, provenance, alias_error = shared_payloads.expand(files, file['path'], tree, original_payload)
-                if not alias_error:
-                    helper_expression = ast.unparse(payload)
-            if alias_error:
-                unresolved.append({"path": file["path"], "line": node.lineno, "reason": alias_error})
-                continue
-            keys = [k.value if isinstance(k, ast.Constant) and isinstance(k.value, str) else None for k in payload.keys]
-            if None in keys or len(keys) != len(set(keys)):
-                unresolved.append({"path": file["path"], "line": node.lineno, "reason": "Dynamic, expanded or duplicate dictionary keys require manual review."})
-                continue
-            if old_field not in keys:
-                continue
-            key = payload.keys[keys.index(old_field)]
             if helper_expression:
                 key = original_payload
             if key.lineno != key.end_lineno:
-                unresolved.append({"path": file["path"], "line": key.lineno, "reason": "Multiline dictionary key literals require manual review."})
+                unresolved.append({"path": filename, "line": key.lineno, "reason": "Multiline dictionary key literals require manual review."})
                 continue
-            usages.append({"path": file["path"], "line": key.lineno, "column": key.col_offset + 1,
+            usages[old_field].append({"path": filename, "line": key.lineno, "column": key.col_offset + 1,
                            "end_line": key.end_lineno, "end_column": key.end_col_offset,
                            "keys": keys, "context": source.splitlines()[key.lineno - 1].strip(),
                            "provenance": provenance, "call_line": node.lineno, "helper_expression": helper_expression,
@@ -642,7 +676,7 @@ def _contract_context(spec, op, item):
 
 
 def analyze(value):
-    validate_input(value)
+    index = _SourceIndex(value)
     old_ops, new_ops = _operations(value["old_spec"]), _operations(value["new_spec"])
     findings, unresolved = [], []
     for method, path in sorted(old_ops):
@@ -650,7 +684,7 @@ def analyze(value):
         operation = f"{method.upper()} {path}"
         pointer = f"/paths/{_ptr(path)}/{method}"
         if (method, path) not in new_ops:
-            transport = transport_finding(value, (method, path), old_ops, new_ops)
+            transport = transport_finding(value, (method, path), old_ops, new_ops, index)
             if transport is not None:
                 findings.append(transport)
                 unresolved.extend(transport.get("unresolved", []))
@@ -702,10 +736,12 @@ def analyze(value):
             removed, added = sorted(old_fields.keys() - new_fields.keys()), sorted(new_fields.keys() - old_fields.keys())
             old_required = _required_fields(old_op, value["old_spec"], old_path, keyword)
             new_required = _required_fields(new_op, value["new_spec"], new_path, keyword)
+            if removed:
+                locations, gaps = _locate(index, method, path, removed, keyword, _origin_policy(value["old_spec"], old_op, old_path))
+                unresolved.extend(gaps)
             for old_name in removed:
                 new_name = added[0] if len(removed) == len(added) == 1 else None
-                usages, gaps = _locate(value["files"], method, path, old_name, keyword, _origin_policy(value["old_spec"], old_op, old_path))
-                unresolved.extend(gaps)
+                usages = locations[old_name]
                 compatible = bool(new_name and _primitive_compatible(old_fields[old_name], new_fields[new_name])
                                   and (old_name in old_required) == (new_name in new_required))
                 collision = new_name and any(new_name in u["keys"] for u in usages)
@@ -793,6 +829,22 @@ def _apply_edit(source, edit):
     return "".join(lines)
 
 
+def unified_patch(original, candidate):
+    """Preserve missing final newlines, including unchanged context at EOF."""
+    parts = []
+    for old, new in zip(original, candidate, strict=True):
+        if old["content"] == new["content"]:
+            continue
+        lines = difflib.unified_diff(old["content"].splitlines(keepends=True),
+                                     new["content"].splitlines(keepends=True),
+                                     fromfile="a/" + old["path"], tofile="b/" + new["path"])
+        for line in lines:
+            parts.append(line)
+            if not line.endswith("\n"):
+                parts.append("\n\\ No newline at end of file\n")
+    return "".join(parts)
+
+
 def build_candidate(value, finding_id, semantic_mapping=None):
     report = analyze(value)
     finding = next((f for f in report["findings"] if f["id"] == finding_id), None)
@@ -821,12 +873,7 @@ def build_candidate(value, finding_id, semantic_mapping=None):
         for edit in sorted((e for e in edits if e["path"] == file["path"]), key=lambda e: (e["line"], e["column"]), reverse=True):
             file["content"] = _apply_edit(file["content"], edit)
         ast.parse(file["content"], filename=file["path"])
-    diffs = []
-    for old, new in zip(value["files"], files):
-        if old["content"] != new["content"]:
-            diffs.append("".join(difflib.unified_diff(old["content"].splitlines(keepends=True), new["content"].splitlines(keepends=True),
-                                                    fromfile="a/" + old["path"], tofile="b/" + new["path"])))
-    diff = "".join(diffs)
+    diff = unified_patch(value["files"], files)
     if not diff:
         raise EngineError("The candidate made no source changes.")
     try:
@@ -842,6 +889,36 @@ def build_candidate(value, finding_id, semantic_mapping=None):
                              "call_sites": len({(e["path"], e["call_line"]) for e in edits}), "edits": len(edits)},
             "rationale": finding["reason"] if finding["kind"] == "operation_transport_mapping" else f"Replace the {finding['keyword']} key {finding['old_field']} with {finding['new_field']} at {len(finding['usages'])} located call site(s), preserving each value. Mapping meaning requires developer confirmation. Pure shared helpers, when used, are expanded only at the selected HTTP call site; their definitions and other callers are preserved.",
             "mode": "deterministic", "model_used": False}
+
+
+REQUEST_VALUES = ["customer-001", "customer-002", "unicode-λ", "space value"]
+
+
+def _comparison_passed(rows, names, mismatch):
+    """All three runs must contain exactly the expected cases and outcomes."""
+    if len(rows) != 3 or not names or not all(isinstance(row, dict) for row in rows):
+        return False
+    for row, expected_exit in zip(rows, (0, 1, 0)):
+        cases = row.get("cases")
+        if ("error" in row or not isinstance(cases, list) or len(cases) != len(names)
+                or not all(isinstance(case, dict) for case in cases)
+                or [case.get("name") for case in cases] != names):
+            return False
+        expected = dict(total=len(names), failed=len(names) if expected_exit else 0,
+                        passed=0 if expected_exit else len(names), exit_code=expected_exit)
+        if any(type(row.get(k)) is not int or row[k] != count for k, count in expected.items()):
+            return False
+        for case in cases:
+            if expected_exit:
+                if case.get("status") != "failed" or case.get("failure_kind") != mismatch:
+                    return False
+            elif case.get("status") != "passed" or "error" in case or "failure_kind" in case:
+                return False
+    return True
+
+
+def _incomplete_fixture(message, status="error"):
+    return dict(status=status, error=message, cases=[], passed=0, failed=0, total=0)
 
 
 def verify(value, candidate):
@@ -866,15 +943,15 @@ def verify(value, candidate):
                               ("Original / new API", registered["files"], "customer_id"),
                               ("Candidate / new API", expected["files"], "customer_id")):
         records.append(_run_fixture(label, files[0]["content"], key))
-    success = records[0]["passed"] == records[0]["total"] == 4 and records[1]["failed"] == 4 and records[2]["passed"] == records[2]["total"] == 4
-    return {"status": "passed" if success else "failed", "executed": True, "matrix": records,
-            "reason": "The approved candidate restored all four declared request/response behavior cases." if success else "The controlled comparison did not meet the expected behavior matrix.",
+    success = _comparison_passed(records, ["create_customer:" + v for v in REQUEST_VALUES], "old_request_key")
+    return {"status": "passed" if success else "failed", "executed": any(bool(r.get("cases")) for r in records), "matrix": records,
+            "reason": "The approved candidate restored all four declared request/response behavior cases." if success else "Incomplete checks or unexpected behavior. Inspect all three runs for errors and expected contract failures.",
             "environment": {"python": sys.version.split()[0], "platform": sys.platform,
                             "httpx": records[0].get("httpx_version", "unavailable"),
                             "runner": "Registered first-party fixture subprocess using real vendored HTTPX; loopback HTTP server"},
             "limits": ["This is a first-party fixture demonstration, not isolated execution of customer code.",
                        "Four behavior cases do not establish production correctness, webhook compatibility or complete migration coverage.",
-                       "Custom source behavioral verification is unsupported in this release."],
+                       "Custom source execution requires a separate approved test plan and qualified isolation."],
             "candidate_hash": digest(expected["files"]), "test_profile": "registered-customer-request-v1"}
 
 
@@ -906,17 +983,21 @@ def _run_fixture(label, source, key):
             directory = Path(folder)
             (directory / "client.py").write_text(source, encoding="utf-8")
             (directory / "run_checks.py").write_bytes((ROOT / "fixtures" / "run_checks.py").read_bytes())
-            completed = subprocess.run([sys.executable, "-B", "run_checks.py", f"http://127.0.0.1:{server.server_port}", str(ROOT / "vendor")],
-                                       cwd=directory, capture_output=True, text=True, timeout=15,
+            completed = subprocess.run([sys.executable, "-B", "run_checks.py", f"http://127.0.0.1:{server.server_port}", str(ROOT / "vendor"), json.dumps(REQUEST_VALUES)],
+                                       cwd=directory, capture_output=True, encoding="utf-8", errors="replace", timeout=15,
                                        env={"SYSTEMROOT": __import__("os").environ.get("SYSTEMROOT", ""), "PYTHONIOENCODING": "utf-8"})
             try:
                 results = json.loads(completed.stdout)
+                if not isinstance(results, dict) or not isinstance(results.get("cases"), list) or len(results["cases"]) != len(REQUEST_VALUES):
+                    raise ValueError()
             except ValueError:
-                results = {"passed": 0, "failed": 4, "total": 4, "cases": [], "error": "Fixture runner output was invalid."}
+                results = _incomplete_fixture("Fixture runner output was invalid or incomplete.")
             results.update({"label": label, "exit_code": completed.returncode, "log": (completed.stdout + completed.stderr)[-12000:]})
             return results
     except subprocess.TimeoutExpired:
-        return {"label": label, "passed": 0, "failed": 4, "total": 4, "cases": [], "error": "Registered fixture timed out.", "log": "Timed out", "exit_code": -1}
+        return dict(_incomplete_fixture("Registered fixture timed out.", "timeout"), label=label, exit_code=-1)
+    except OSError as error:
+        return dict(_incomplete_fixture(str(error)), label=label, exit_code=-1)
     finally:
         server.shutdown()
         server.server_close()

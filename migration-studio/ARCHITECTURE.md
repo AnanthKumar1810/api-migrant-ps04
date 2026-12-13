@@ -50,7 +50,11 @@ The event hash chain and object hashes detect inconsistent edits/corruption. The
 | JSON response examples | Mapping interpreter on supplied JSON; no application code | `passed_mapping_examples_only` |
 | Custom offline unittest | Original and candidate in separate qualified Linux environments, same protected tests and environment | `passed_supplied_isolated_checks` |
 
-Custom checks require candidate tests > 0, no failures or skips, consistent passing counts, and observed execution in every changed application file. The development branch also checks declared call lines. Neither form of observation proves branch coverage. Original failure + candidate pass demonstrates only the regression asserted by those tests. Both passing is explicitly reported as no demonstrated regression. Assertions are operator supplied; application/tests share a Python process, so this is not a tamper-proof oracle against malicious test evasion.
+Registered comparisons require the named cases to finish in all three stages, with consistent totals and exit codes. The unchanged client must fail on the new contract for the expected reason (the old request key or missing legacy response field). A timeout, incomplete report or unrelated exception cannot demonstrate a repair.
+
+Custom checks require a complete passing candidate suite and observation of every changed file and declared call line. A separate `regression_demonstrated` flag requires the same test identities on both sides and failures tied to affected calls or a missing key at a mapped response read. Skipped tests, discovery problems, unrelated errors and both versions passing cannot establish a repair. A passing candidate alone only describes its own checks.
+
+The harness records successful tests, assertion failures, execution errors, discovery errors, skipped tests and expected or unexpected outcomes separately. Observing a line does not prove branch coverage or that the assertion checks the intended behavior. Tests and application share a Python process, so these observations cannot establish correctness against deliberate test evasion.
 
 ## Isolation and deployment
 
