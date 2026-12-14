@@ -1,14 +1,26 @@
-# API Migration Agent
+# API Migrant
 
-**Public live demo — [https://api-migrant-ps04.vercel.app/](https://api-migrant-ps04.vercel.app/)**  
-[Run all 8 demo tests](https://api-migrant-ps04.vercel.app/#tests) · [Download the offline demo](https://github.com/AnanthKumar1810/api-migrant-ps04/raw/refs/heads/main/docs/index.html) · [View the recorded invoice checks](migration-studio/evidence/v1-6-shared-helper-review.json)
+API Migrant helps Python developers find the HTTP request affected by an OpenAPI change, review a focused patch and check its behavior before applying it.
 
-API Migrant helps Python developers find the HTTP request affected by an OpenAPI change, review a focused patch and check its behavior before applying it to a repository.
+An invoice test can pass even when the billing API rejects the request. The test checks the values, but the API now expects the name under `customer_display_name` instead of `customer_name`. A global rename would also change an internal label, so API Migrant traces the request to find the one call that needs a fix.
 
-[Try the demo](#try-the-demo) · [Explore in 3D](#explore-in-3d) · [Run locally](#run-locally) · [Try two examples](#try-two-examples) · [What you approve](#what-you-approve) · [How it works](#how-it-works) · [Results](#results) · [Project map](#project-map)
+**[Open the public demo](https://api-migrant-ps04.vercel.app/)** · [Run all 8 demo tests](https://api-migrant-ps04.vercel.app/#tests) · [Run locally](#run-locally) · [See results](#results)
 
-**Public demo** · No login, installation or API key required  
-**Local Migration Studio** · Python 3.12+ · OpenAPI 3.0 JSON · Optional model assistance
+![Python 3.12 or newer](https://img.shields.io/badge/Python-3.12%2B-3776AB) ![OpenAPI 3.0 JSON](https://img.shields.io/badge/OpenAPI-3.0%20JSON-087F70) ![Browser runtime Pyodide](https://img.shields.io/badge/Browser-Pyodide-34495E)
+
+## Where to start
+
+**API Migrant** is the project. **Migration Studio** (Studio) is its full local interface. The public demo runs a lighter version of the same analysis engine in your browser. The [original API Migration Agent](#project-history) is the earlier project this builds on.
+
+| Choose | What it does | What it checks |
+| --- | --- | --- |
+| [Sample agent](https://api-migrant-ps04.vercel.app/#samples) | Matches a plain-language request to one of four prepared examples. | Checks the HTTP method, destination and payload for a precomputed patch, or explains why an edit is unsafe. |
+| [Migration](https://api-migrant-ps04.vercel.app/) | Analyzes the invoice sample or your own contracts and Python files from scratch. | Rebuilds the approved patch, checks its hash and compiles the candidate. |
+| [Local Studio](#run-locally) | Runs the full workflow on your machine. | Can compare the original and patched clients against your tests after you approve execution and Linux isolation passes. |
+
+The public demo needs no login, installation or API key. Neither browser mode runs your Python application.
+
+[Try the demo](#try-the-demo) · [Explore in 3D](#explore-in-3d) · [Local examples](#try-two-examples) · [Approvals](#what-you-approve) · [How it works](#how-it-works) · [Project map](#project-map)
 
 ## Try the demo
 
@@ -22,11 +34,11 @@ Open [Migration](https://api-migrant-ps04.vercel.app/). Choose **Try invoice sam
 4. **Verify** — Run static checks to rebuild the patch, compare its hash and compile the candidate. This does not exercise application behavior.
 5. **Export** — Download the patch and review evidence. Run the relevant behavior tests locally before applying it.
 
-The Python workspace needs a network connection to load the runtime. The offline HTML download supports the sample agent, demo tests and Django map. Use synthetic inputs for public demonstrations.
+The Python workspace needs a network connection to load the runtime. The [offline HTML download](https://github.com/AnanthKumar1810/api-migrant-ps04/raw/refs/heads/main/docs/index.html) supports the sample agent, demo tests and Django map. Use synthetic inputs for public demonstrations.
 
 ### Try a plain-language request
 
-Open the [Sample agent](https://api-migrant-ps04.vercel.app/#samples) and paste this request.
+Open the [Sample agent](https://api-migrant-ps04.vercel.app/#samples). **Paste this as your request:**
 
 > Upgrade the customer client from user_id to customer_id.
 
@@ -39,8 +51,6 @@ Open the [Sample agent](https://api-migrant-ps04.vercel.app/#samples) and paste 
    ```
 
 3. Check that **Save patch** is disabled. Approve the local export to save the patch, updated client or evidence report. Choose **Decline** or edit the request to clear approval.
-
-**Why does the page say Unverified?** Sample agent checks precomputed patches against sample request shapes. Use Migration for fresh static analysis and [local Studio](#run-locally) for behavior checks.
 
 ### Eight cases for reviewers
 
@@ -58,6 +68,16 @@ Open [Demo tests](https://api-migrant-ps04.vercel.app/#tests) and select **Run a
 | External action | The agent refuses to publish. |
 
 A refusal passes only when it matches the expected reason. To try recovery, open **Missing business value** in Sample agent, then choose **Customer rename** and run again.
+
+### Common questions
+
+**Why does Sample agent say “Unverified”?**
+
+The sample checks can confirm that a request has the expected shape. They cannot tell you whether the application works with the new API. Use [Migration](https://api-migrant-ps04.vercel.app/) to analyze your code and [local Studio](#run-locally) to run behavior tests.
+
+**Why are there four examples but eight tests?**
+
+Several tests use the same example with different instructions. Asking for a patch, requesting inspection only and asking to publish should lead to different decisions.
 
 ## One rename, two matching keys
 
@@ -88,7 +108,9 @@ Open [Benchmarks](https://api-migrant-ps04.vercel.app/#benchmarks) and select **
 
 ## Explore in 3D
 
-**Which files should I review if I change a shared module?** Open **Code city** in the [public workspace](https://api-migrant-ps04.vercel.app/). The read-only map covers **115 Python files, 52,800 lines and 437 internal import relationships** in [Django 5.2’s database package](https://github.com/django/django/tree/9e7cc2b628fe8fd3895986af9b7fc9525034c1b0/django/db).
+The invoice example has just two files. To see how you would trace a shared module across a larger project, the public demo uses a separate Django snapshot. You can explore it without uploading any code.
+
+Open **Code city** in the [public workspace](https://api-migrant-ps04.vercel.app/). The read-only map covers **115 Python files, 52,800 lines and 437 internal import relationships** in [Django 5.2’s database package](https://github.com/django/django/tree/9e7cc2b628fe8fd3895986af9b7fc9525034c1b0/django/db).
 
 1. Search for `models/query_utils.py`. Its amber tower is the selected file. Taller towers represent more lines of code.
 2. Review the **14 direct importers** in teal. Select a line number to inspect the import in Django's source.
@@ -182,15 +204,17 @@ See the [support matrix](migration-studio/SUPPORT.md) for exact restrictions.
 
 ## Results
 
+**Scope of these results.** This controlled comparison measures edit decisions on authored examples. It does not estimate accuracy on unfamiliar repositories or evaluate a live language model.
+
 The [recorded benchmark](migration-studio/evidence/architecture-benchmark.json) compares three strategies on [18 authored cases](migration-studio/benchmarks/architecture_cases.py). Eight require an exact patch. Ten should remain unchanged for review.
 
 | Strategy | Exact patches / 8 | Manual cases unchanged / 10 | Cases with unrelated edits / 18 |
 | --- | ---: | ---: | ---: |
 | Informed global text replacement | 1 | 1 | 16 |
 | Archived 1.1 engine | 3 | 8 | 3 |
-| Studio engine in the recorded run | **8** | **10** | **0** |
+| API Migrant engine (recorded run) | **8** | **10** | **0** |
 
-Studio also flagged all ten manual cases. These controlled results measure edit decisions. They do not establish accuracy on arbitrary repositories or live model performance.
+Studio also flagged all ten manual cases.
 
 ### Reproduce the checks
 
@@ -210,12 +234,12 @@ python -m unittest tests_engine tests_explorer tests_benchmark
 
 Ananth Kumar maintains Python clients. His task is to find the request affected by a contract change, review the smallest safe edit and verify that the original value still reaches the right endpoint.
 
-| Customer rename | Manual approach | With API Migrant |
+**Timing caveat.** These timings come from one simulated AI-operator trial. The times include tool latency, diff review, simulated approval and four static checks. They exclude setup, downloads and Python execution. Human time savings remain unmeasured.
+
+| Customer rename | Simulated manual workflow | Simulated API Migrant workflow |
 | --- | ---: | ---: |
 | One simulated AI-operator trial | 9.722 s | 3.363 s |
 | Human review, Python checks and export | Not measured | Not measured |
-
-The simulated trial included diff review, simulated approval and four static checks. It included tool latency and excluded setup, downloads and Python execution. Human time savings remain unmeasured.
 
 ## Verification and privacy
 
@@ -238,3 +262,11 @@ The simulated trial included diff review, simulated approval and four static che
 ### Project history
 
 This solo Edvinci PS-04 project builds on the [original API Migration Agent](https://github.com/AnanthKumar1810/api-migration-agent), which predates the event. The author reported a reuse exception. The [Explorer baseline](https://github.com/AnanthKumar1810/api-migrant-ps04/commit/dc19d64ef59cdb497879eeebb71ffd0a0abd42eb) and [v4 integration](https://github.com/AnanthKumar1810/api-migrant-ps04/commit/4bbb1d54a3b3dea91f288d5f39a70f1807a5e91b) preserve the development history. The public workspace and reviewer tests include post-deadline improvements. ChatGPT assisted with implementation, test design, debugging and documentation.
+
+## Contributing
+
+To report a migration issue, [open an issue](https://github.com/AnanthKumar1810/api-migrant-ps04/issues) with a minimal synthetic example, the expected decision and the actual result. For a proposed fix, include a regression test and [run the relevant checks](#reproduce-the-checks). Keep credentials and private source files out of reports.
+
+## License
+
+This repository does not currently specify a project-wide license. Third-party components retain their own licenses.
