@@ -12,7 +12,21 @@ API Migrant helps Python developers find the HTTP request affected by an OpenAPI
 
 ## Try the demo
 
-Open the [workspace](https://api-migrant-ps04.vercel.app/) and paste this request.
+### Analyze a project in your browser
+
+Open [Migration](https://api-migrant-ps04.vercel.app/). Choose **Try invoice sample** to load two contracts and Python files, or supply your own OpenAPI 3.0 JSON files and a focused Python project.
+
+1. **Inputs** — Select **Analyze changes**. The first analysis loads Pyodide 0.27.7 from jsDelivr. The [browser worker](docs/studio-worker.js) parses the selected source in your tab without importing the client.
+2. **Impact** — Select a finding, inspect the affected call and confirm the field meaning. If a required value is missing, stop and investigate.
+3. **Review** — Inspect the diff and approve the exact candidate.
+4. **Verify** — Run static checks to rebuild the patch, compare its hash and compile the candidate. This does not exercise application behavior.
+5. **Export** — Download the patch and review evidence. Run the relevant behavior tests locally before applying it.
+
+The Python workspace needs a network connection to load the runtime. The offline HTML download supports the sample agent, demo tests and Django map. Use synthetic inputs for public demonstrations.
+
+### Try a plain-language request
+
+Open the [Sample agent](https://api-migrant-ps04.vercel.app/#samples) and paste this request.
 
 > Upgrade the customer client from user_id to customer_id.
 
@@ -26,11 +40,11 @@ Open the [workspace](https://api-migrant-ps04.vercel.app/) and paste this reques
 
 3. Check that **Save patch** is disabled. Approve the local export to save the patch, updated client or evidence report. Choose **Decline** or edit the request to clear approval.
 
-**Why does the page say Unverified?** The browser checks a precomputed patch against the sample request shapes. It does not execute Python. Use [local Studio](#run-locally) to analyze your own files and run behavior checks.
+**Why does the page say Unverified?** Sample agent checks precomputed patches against sample request shapes. Use Migration for fresh static analysis and [local Studio](#run-locally) for behavior checks.
 
 ### Eight cases for reviewers
 
-Open [Demo tests](https://api-migrant-ps04.vercel.app/#tests) and select **Run all 8 tests**. Choose any row to compare the expected and actual outcomes, inspect tool activity or **Try in workspace**. **Download results** saves a JSON summary.
+Open [Demo tests](https://api-migrant-ps04.vercel.app/#tests) and select **Run all 8 tests**. Choose any row to compare the expected and actual outcomes, inspect tool activity or **Try in sample agent**. **Download results** saves a JSON summary.
 
 | Case | What to look for |
 | --- | --- |
@@ -43,7 +57,7 @@ Open [Demo tests](https://api-migrant-ps04.vercel.app/#tests) and select **Run a
 | Mixed requests | The agent asks you to choose one service. |
 | External action | The agent refuses to publish. |
 
-A refusal passes only when it matches the expected reason. To try recovery, open **Missing business value** in the workspace, then choose **Customer rename** and run again.
+A refusal passes only when it matches the expected reason. To try recovery, open **Missing business value** in Sample agent, then choose **Customer rename** and run again.
 
 ## One rename, two matching keys
 
@@ -70,11 +84,11 @@ The amount stays intact. The helper and metadata stay untouched. The trade-off i
 
 ![Review of the invoice patch in client.py with the candidate checks beside the diff](migration-studio/docs/images/review.png)
 
-On the public site, select **Open 3D replay** below the patch review. The [recorded comparison](migration-studio/evidence/v1-6-shared-helper-review.json) shows the original client passing **1 of 4** checks and the candidate passing **4 of 4** against the same tests.
+Open [Benchmarks](https://api-migrant-ps04.vercel.app/#benchmarks) and select **Open 3D replay**. The [recorded comparison](migration-studio/evidence/v1-6-shared-helper-review.json) shows the original client passing **1 of 4** checks and the candidate passing **4 of 4** against the same tests.
 
 ## Explore in 3D
 
-**Which files should I review if I change a shared module?** Open **3D Explorer** in the [public workspace](https://api-migrant-ps04.vercel.app/). The read-only map covers **115 Python files, 52,800 lines and 437 internal import relationships** in [Django 5.2’s database package](https://github.com/django/django/tree/9e7cc2b628fe8fd3895986af9b7fc9525034c1b0/django/db).
+**Which files should I review if I change a shared module?** Open **Code city** in the [public workspace](https://api-migrant-ps04.vercel.app/). The read-only map covers **115 Python files, 52,800 lines and 437 internal import relationships** in [Django 5.2’s database package](https://github.com/django/django/tree/9e7cc2b628fe8fd3895986af9b7fc9525034c1b0/django/db).
 
 1. Search for `models/query_utils.py`. Its amber tower is the selected file. Taller towers represent more lines of code.
 2. Review the **14 direct importers** in teal. Select a line number to inspect the import in Django's source.
@@ -149,7 +163,7 @@ flowchart TD
 
 ### Where AI helps
 
-- **Public demo.** A small Naive Bayes classifier ranks four sample projects from the request. The browser checks the selected HTTP method, destination and payload against both contracts. Conflicting requests stop for clarification.
+- **Sample agent.** A small Naive Bayes classifier ranks four sample projects from the request. The browser checks the selected HTTP method, destination and payload against both contracts. Conflicting requests stop for clarification.
 - **Local Studio.** Python parses the source and traces supported calls. A typed migration goal selects among actual contract findings. The test runner operates independently of the model.
 - **Optional Ollama.** Start Ollama and set `MIGRATION_EXPLORER_OLLAMA` to an installed model name before starting Studio. With your consent, the model can summarize a selected file or suggest a sample in **Sample agent**. The [planner](migration-studio/intent_planner.py) validates the selection. Model output cannot approve edits or run tests.
 
