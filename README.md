@@ -271,4 +271,4 @@ To report a migration issue, [open an issue](https://github.com/AnanthKumar1810/
 
 ## License
 
-This repository does not currently specify a project-wide license. Third-party components retain their own licenses.
+This project is licensed under the [MIT License](LICENSE). Third-party components retain their own licenses.
