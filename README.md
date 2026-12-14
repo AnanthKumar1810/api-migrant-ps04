@@ -2,9 +2,11 @@
 
 API Migrant helps Python developers find the HTTP request affected by an OpenAPI change, review a focused patch and check its behavior before applying it.
 
+**[Try the live demo](https://api-migrant-ps04.vercel.app/)** · **[Watch the 2:58 demo video](https://d2ol7oe51mr4n9.cloudfront.net/user_3NRd8dAF5ZwQvHFYvBEHRSv2HQe/7a200d65-b750-4d2d-a215-771ba4232211.mp4)**
+
 An invoice test can pass even when the billing API rejects the request. The test checks the values, but the API now expects the name under `customer_display_name` instead of `customer_name`. A global rename would also change an internal label, so API Migrant traces the request to find the one call that needs a fix.
 
-**[Open the public demo](https://api-migrant-ps04.vercel.app/)** · [Run all 8 demo tests](https://api-migrant-ps04.vercel.app/#tests) · [Run locally](#run-locally) · [See results](#results)
+[Run all 8 demo tests](https://api-migrant-ps04.vercel.app/#tests) · [Run locally](#run-locally) · [See results](#results)
 
 ![Python 3.12 or newer](https://img.shields.io/badge/Python-3.12%2B-3776AB) ![OpenAPI 3.0 JSON](https://img.shields.io/badge/OpenAPI-3.0%20JSON-087F70) ![Browser runtime Pyodide](https://img.shields.io/badge/Browser-Pyodide-34495E)
 
@@ -50,7 +52,7 @@ Open the [Sample agent](https://api-migrant-ps04.vercel.app/#samples). **Paste t
    +        json={"customer_id": user_id},
    ```
 
-3. Check that **Save patch** is disabled. Approve the local export to save the patch, updated client or evidence report. Choose **Decline** or edit the request to clear approval.
+3. **Save patch** stays disabled until you review the diff and approve the local export. You can then save the patch, updated client or evidence report. Choose **Decline** or edit the request to clear approval.
 
 ### Eight cases for reviewers
 
@@ -214,7 +216,7 @@ The [recorded benchmark](migration-studio/evidence/architecture-benchmark.json) 
 | Archived 1.1 engine | 3 | 8 | 3 |
 | API Migrant engine (recorded run) | **8** | **10** | **0** |
 
-Studio also flagged all ten manual cases.
+The API Migrant engine also flagged all ten manual cases for review.
 
 ### Reproduce the checks
 
