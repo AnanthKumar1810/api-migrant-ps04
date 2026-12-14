@@ -1,12 +1,18 @@
 # API Migrant · Python API migration with a 3D Codebase Explorer
 
-**[Try the signed-out sample](https://htmlpreview.github.io/?https://github.com/AnanthKumar1810/api-migrant-ps04/blob/main/docs/index.html)** · [Download a standalone copy](https://github.com/AnanthKumar1810/api-migrant-ps04/raw/refs/heads/main/docs/index.html) · [Inspect the recorded run](migration-studio/evidence/v1-6-shared-helper-review.json)
+**[Try the signed-out sample](https://api-migrant-ps04.vercel.app/)** · [Download a standalone copy](https://github.com/AnanthKumar1810/api-migrant-ps04/raw/refs/heads/main/docs/index.html) · [Inspect the recorded run](migration-studio/evidence/v1-6-shared-helper-review.json)
 
 > Upgrade the customer client from user_id to customer_id.
 
+**Explore the map first.** The live workspace starts with a read-only [Django 5.2 database package](https://github.com/django/django/tree/9e7cc2b628fe8fd3895986af9b7fc9525034c1b0/django/db) snapshot. Its 115 Python files contain 52,800 lines and 437 distinct internal import pairs. Each tower is a module. Height scales with the square root of line count. Amber marks the selected file and teal marks direct importers.
+
+1. Select **Expand**. Start with `models/query_utils.py`. Its 14 direct importers are the first places to inspect if its public interface changes. Click a line number to verify an import in Django.
+2. Toggle **Include indirect importers** to see the wider review scope in violet. Search for `models/sql/query.py` to compare. Drag to rotate or zoom in and drag to pan.
+3. The map is independent of the four synthetic migration samples. No code is changed in Django. The [snapshot builder](tools/django-map.cjs) reads a pinned local Django checkout. It uses static import patterns, including imports inside functions. Dynamic loading and external callers are outside the graph. An import alone does not prove a break.
+
 Click **Run migration**. Watch the five steps, then inspect the diff. The outgoing JSON key becomes `customer_id`. The Python value stays `user_id`. Tick the approval box to save the patch, client and PR evidence. Decline or edit the request to revoke approval.
 
-The link uses GitHub HTML Preview. Select **Explore invoice migration in 3D** for the recorded two-file example. If the preview host does not load, save **docs/index.html** and open it locally. No account, API key or installation is required. Use synthetic inputs only. This browser demo has four precomputed examples and reports **Unverified** because it checks request shapes without executing Python. Full project analysis, custom 3D exploration, optional Ollama and isolated execution run locally.
+Select **Open 3D replay** below the migration panel for the separate recorded two-file example. If the site does not load, save **docs/index.html** and open it locally. No account, API key or installation is required. Use synthetic inputs only. This browser demo has four precomputed examples and reports **Unverified** because it checks request shapes without executing Python. Full project analysis, custom 3D exploration, optional Ollama and isolated execution run locally.
 
 | Try next | Expected behavior |
 |---|---|
