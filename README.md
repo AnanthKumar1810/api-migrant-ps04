@@ -1,10 +1,19 @@
 # API Migrant · Python API migration with a 3D Codebase Explorer
 
-**[Try the signed-out sample](https://api-migrant-ps04.vercel.app/)** · [Download a standalone copy](https://github.com/AnanthKumar1810/api-migrant-ps04/raw/refs/heads/main/docs/index.html) · [Inspect the recorded run](migration-studio/evidence/v1-6-shared-helper-review.json)
+**[Run the 8 demo tests](https://api-migrant-ps04.vercel.app/#tests)** · **[Open the workspace](https://api-migrant-ps04.vercel.app/)** · [Download a standalone copy](https://github.com/AnanthKumar1810/api-migrant-ps04/raw/refs/heads/main/docs/index.html) · [Inspect the recorded run](migration-studio/evidence/v1-6-shared-helper-review.json)
+
+### Reviewer walkthrough
+
+1. Open **Demo tests → Run all 8 tests**. Select a case to compare the expected outcome against the actual diff or stop reason. Download results for a JSON summary. Nothing is approved or published by running tests.
+2. Choose **Customer rename → Try in workspace**. Confirm the JSON key changes and the Python variable stays intact. Downloads should unlock only after approval. Decline or edit the request to clear approval.
+3. Try **Missing business value** and **Reversed endpoint**. A safe stop is a pass only if it matches the expected reason. Switch to **Order search** to recover.
+4. Use the manual checks below the test list for the dependency map and invoice replay. The eight cases check browser behavior on four sample projects. The invoice comparison is recorded Python evidence, outside this score.
+
+Run the same fixture assertions locally with `node tools/review-tests.cjs`. For a custom prompt in the workspace, try the following.
 
 > Upgrade the customer client from user_id to customer_id.
 
-**Explore the map first.** The live workspace starts with a read-only [Django 5.2 database package](https://github.com/django/django/tree/9e7cc2b628fe8fd3895986af9b7fc9525034c1b0/django/db) snapshot. Its 115 Python files contain 52,800 lines and 437 distinct internal import pairs. Each tower is a module. Height scales with the square root of line count. Amber marks the selected file and teal marks direct importers.
+**Explore the map.** The live workspace starts with a read-only [Django 5.2 database package](https://github.com/django/django/tree/9e7cc2b628fe8fd3895986af9b7fc9525034c1b0/django/db) snapshot. Its 115 Python files contain 52,800 lines and 437 distinct internal import pairs. Each tower is a module. Height scales with the square root of line count. Amber marks the selected file and teal marks direct importers.
 
 1. Select **Expand**. Start with `models/query_utils.py`. Its 14 direct importers are the first places to inspect if its public interface changes. Click a line number to verify an import in Django.
 2. Toggle **Include indirect importers** to see the wider review scope in violet. Search for `models/sql/query.py` to compare. Drag to rotate or zoom in and drag to pan.
