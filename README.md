@@ -2,7 +2,7 @@
 
 **A payment API returns HTTP 200, but ₹5,000 becomes ₹50.** Try the synthetic replay to see how changing a request field's unit can leave a client looking healthy while the booked amount is wrong.
 
-[Run the Winter demo locally](#run-locally) · [Original PS-04 site](https://api-migrant-ps04.vercel.app/) · [Migration Studio guide](GUIDE.md)
+[Open the Winter demo](https://api-migrant-winter.vercel.app/) · [Run locally](#run-locally) · [Original PS-04 site](https://api-migrant-ps04.vercel.app/) · [Migration Studio guide](GUIDE.md)
 
 ## Try the two examples
 
