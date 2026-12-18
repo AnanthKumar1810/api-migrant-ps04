@@ -1,74 +1,62 @@
-<div align="center">
+# API Migrant · Winter Challenge
 
-<img src="docs/img/api-migrant.svg" width="88" height="88" alt="API Migrant logo" />
+**A payment API returns HTTP 200, but ₹5,000 becomes ₹50.** Try the synthetic replay to see how changing a request field's unit can leave a client looking healthy while the booked amount is wrong.
 
-# API Migrant
+[Run the Winter demo locally](#run-locally) · [Original PS-04 site](https://api-migrant-ps04.vercel.app/) · [Migration Studio guide](GUIDE.md)
 
-**Fix the right API call.**
+## Try the two examples
 
-Trace a breaking API change to the Python request it affects, review the patch and check that it works.
+1. Open **Payment units**. Review the two descriptions of `POST /payments`, confirm the unit change, and inspect the amount sent in each request. Change the input to reset confirmation. No money moves.
+2. Open **Patch tournament**. Compare the three diffs. The shared-helper edit breaks the legacy quote. The scoped call-site change preserves it. The adapter passes the payload checks but introduces a function, which the existing export policy blocks.
+3. Expand the counterexample and download the verification ledger. The original test catches an amount error but misses the key rename.
 
-[**Open the live site**](https://api-migrant-ps04.vercel.app/) · [**Watch Demo Video**](https://d2ol7oe51mr4n9.cloudfront.net/user_3NRd8dAF5ZwQvHFYvBEHRSv2HQe/7a200d65-b750-4d2d-a215-771ba4232211.mp4) · [How it works](#how-it-works) · [Documentation](#more)
+The tournament replays recorded Python evidence for this example. The current request detector supports a narrowly defined whole-rupee to paise change. It does not infer currency units from arbitrary descriptions or modify uploaded projects. The existing response-side conversion is separate.
 
-Choose **Try invoice sample** to start. No sign-up, installation or API key required.
+## What the three patches demonstrate
 
-<br />
+| Strategy | Invoice payload | Legacy quote | Decision |
+|---|---|---|---|
+| Rename the shared key | Pass | Fail | Reject and show the first failing input |
+| Modify the invoice call | Pass | Pass | Recommend for developer review |
+| Wrap the request in an adapter | Pass | Pass | Block export because the patch adds a function |
 
-<img src="docs/img/landing.png" alt="Migration Studio showing the two API contracts, Python source inputs and the 3D Codebase Explorer" width="860" />
+Each strategy gets the same three synthetic input pairs. For example, the legacy quote for Ada still needs `customer_name`. Editing the helper changes it to `customer_display_name`. The audit runs the original `test_values` method against two mutations to show why a passing test can miss this regression.
 
-</div>
+## Run locally
 
----
+```sh
+git clone --branch feature/winter-verification-engine --single-branch https://github.com/AnanthKumar1810/api-migrant-ps04.git
+cd api-migrant-ps04/migration-studio
+python server.py --open --port 0
+```
 
-## The problem
+Use Python 3.12. On Windows you can substitute `py -3.12` for `python`. The two browser examples work offline. Analyzing custom projects in the public workspace requires Pyodide from jsDelivr. Keep proprietary projects in the local Studio.
 
-Your invoice test passes, but the billing API rejects the invoice. The test checked the customer’s name and the amount. It missed a change in what the API calls that name.
+## Reproduce the checks
 
-The API now expects `customer_display_name`. Search the project for `customer_name` and you find it twice.
+From `migration-studio/` with Python 3.12 and pytest installed, run
 
-- A shared helper uses it to build the invoice request.
-- An unrelated dictionary uses it for an internal label.
+```sh
+python tournament.py
+python build_replay.py
+python -m pytest -q tests_tournament.py tests_semantic_drift.py tests_engine.py tests_benchmark.py tests_explorer.py tests_shared_payloads.py::SharedPayloadTests tests_semantics.py tests_response_workflow.py tests_model.py tests_guards.py
+```
 
-Replacing both changes the internal label too. Editing the helper could affect every other caller. The hard part is finding **which request needs to change** and proving the other calls still work.
+The selected suite passed 134 tests locally. It covers a second shipping example, policy rejection, stale confirmations and existing migration behavior. It does not qualify arbitrary repositories or live payment processing.
 
-## What API Migrant does for you
+The [tournament](migration-studio/tournament.py) interprets supported payload expressions without importing untrusted code. Only the pinned first-party test is used in the mutation audit. Custom execution still requires explicit authorization and a qualified isolation environment.
 
-- **Finds what changed.** Compare the old and new OpenAPI contracts to see which requests need attention.
-- **Traces the request.** Follow a field from a Python helper to the HTTP call that sends it.
-- **Shows what else could be affected.** Explore imports in 3D and see which files are worth checking before you edit a shared module.
-- **Prepares a focused patch.** Review the exact lines that would change and the evidence behind them.
-- **Gives you files for review.** Download the approved patch and a report to use in your pull request. Your original files stay untouched.
+## Project history and AI assistance
 
-## Why this approach works
+The [pre-Winter baseline](https://github.com/AnanthKumar1810/api-migrant-ps04/commit/b1283004ac99eef016b04316c0433ee011d6ff94) includes the earlier API Migration Agent, Edvinci PS-04 work, and later improvements. It already had OpenAPI comparison, Python tracing, approval and export controls, missing-field refusal, invoice tests and a 3D explorer.
 
-In the [invoice example](GUIDE.md#one-rename-two-matching-keys), API Migrant changes only the request sent to `POST /invoices`. It keeps the amount, the shared helper and the internal label intact. The trade-off is a small duplicate dictionary at the call site.
+This branch adds the mutation audit, competing patches, sibling counterexamples, verification ledger, request-unit replay and Studio integration. AI tools assisted with design, implementation, tests, debugging and documentation. The examples use deterministic checks.
 
-In a [recorded local run](migration-studio/evidence/v1-6-shared-helper-review.json), the original client passed **1 of 4 checks**. The patched client passed **4 of 4** against the same tests. Those results cover this example only.
+[Review the Winter changes](https://github.com/AnanthKumar1810/api-migrant-ps04/compare/b1283004ac99eef016b04316c0433ee011d6ff94...feature/winter-verification-engine)
 
-## Responsible AI by design
+## Implementation map
 
-- **You can see what the agent did.** The [Sample agent](https://api-migrant-ps04.vercel.app/#samples) matches your request to one of four prepared examples and shows its plan and checks. The **Migration** page analyzes the files you select from scratch.
-- **Missing information stops the edit.** If the API requires a region and the client has no source for it, the agent asks for input.
-- **You control approval.** A model can suggest a mapping. Only you can confirm its meaning, approve a patch and authorize a local test run.
-- **Checks run independently of the model.** The browser rebuilds the approved patch and checks that the Python compiles. Local tests check how the application behaves.
-
-## How it works
-
-1. **Load** the [invoice sample](https://api-migrant-ps04.vercel.app/) or select two OpenAPI contracts and your Python files. Choose **Analyze changes**.
-2. **Review** the affected request. Confirm that the old and new fields mean the same thing, then prepare the patch.
-3. **Approve** the exact diff and run static checks. Look for the change in `client.py` while `payloads.py` stays untouched.
-4. **Export** the patch and evidence. Run behavior tests locally before applying the change.
-
-Want to see when the agent stops? [Run all eight demo tests](https://api-migrant-ps04.vercel.app/#tests) and open **Missing business value**.
-
-## Scope
-
-API Migrant supports OpenAPI 3.0 JSON and focused Python projects of up to 30 files and 256,000 bytes. The public 3D map uses a separate read-only snapshot of Django’s database package so you can [explore 115 files](GUIDE.md#explore-in-3d) without uploading code.
-
-**Migration Studio** is the full local interface. It requires Python 3.12 or newer. Running custom tests requires a supported Linux or WSL2 environment that passes isolation checks.
-
-## More
-
-[Run locally](GUIDE.md#run-locally) · [Try the sample agent](GUIDE.md#try-a-plain-language-request) · [Architecture](migration-studio/ARCHITECTURE.md) · [Supported changes](migration-studio/SUPPORT.md) · [Results and timings](GUIDE.md#results) · [Contributing](GUIDE.md#contributing) · [MIT License](LICENSE)
-
-Built for **Edvinci AI Hackathon 2026 · PS-04 Open Innovation** using the earlier API Migration Agent. [Project history and post-deadline updates](GUIDE.md#project-history)
+- [Patch generation](migration-studio/strategy_generator.py), [counterexamples](migration-studio/counterexample_engine.py) and [mutation audit](migration-studio/test_blindness.py)
+- [Request unit detector](migration-studio/semantic_drift.py) and [verification ledger](migration-studio/verification_ledger.py)
+- [Replay UI](migration-studio/winter.js) and [bundle generator](migration-studio/build_replay.py). Regenerate both entry points after changing the evidence or UI.
+- [Original architecture](migration-studio/ARCHITECTURE.md) and [license](LICENSE)
