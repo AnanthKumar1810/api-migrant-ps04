@@ -45,3 +45,7 @@ html {scroll-behavior:auto}
 #ready-progress::-webkit-progress-bar{background:#e2ebef;border-radius:5px}
 #ready-progress::-webkit-progress-value{background:#087b80;border-radius:5px}
 #ready-progress::-moz-progress-bar{background:#087b80;border-radius:5px}
+
+.local-data{margin-bottom:16px;overflow-wrap:anywhere}
+.local-data summary{cursor:pointer;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.local-data p{line-height:1.55;margin:8px 0}

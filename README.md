@@ -4,11 +4,17 @@
 
 [Open the Winter demo](https://api-migrant-winter.vercel.app/) · [Run locally](#run-locally) · [Original PS-04 site](https://api-migrant-ps04.vercel.app/) · [Migration Studio guide](GUIDE.md)
 
+## Working with private code?
+
+[Run Local Studio](#run-locally) for internal contracts and source. The local server saves analyzed inputs on disk. Keep optional model assistance disabled when code must stay on your machine.
+
+Use the public site with synthetic examples. Browser analysis uses a worker that loads Pyodide from jsDelivr. [Review storage, network access and execution boundaries](migration-studio/SECURITY.md) before selecting files.
+
 ## Try the two examples
 
 1. Open **Payment units**. Review the two descriptions of `POST /payments`, confirm the unit change, and inspect the amount sent in each request. Change the input to reset confirmation. No money moves.
 2. Open **Patch tournament**. Compare the three diffs. The shared-helper edit breaks the legacy quote. The scoped call-site change preserves it. The adapter passes the payload checks but introduces a function, which the existing export policy blocks.
-3. Expand the counterexample and download the verification ledger. The original test catches an amount error but misses the key rename.
+3. Inspect the expanded counterexample and download the verification ledger. The original test catches an amount error but misses the key rename.
 
 The tournament replays recorded Python evidence for this example. The current request detector supports a narrowly defined whole-rupee to paise change. It does not infer currency units from arbitrary descriptions or modify uploaded projects. The existing response-side conversion is separate.
 
@@ -29,6 +35,8 @@ git clone --branch feature/winter-verification-engine --single-branch https://gi
 cd api-migrant-ps04/migration-studio
 python server.py --open --port 0
 ```
+
+Open the printed loopback URL. By default, local runs persist in `migration-studio/.state`. To choose a different private folder, add `--state-dir` followed by its absolute path to the server command. Keep this folder outside shared or synced directories.
 
 Use Python 3.12. On Windows you can substitute `py -3.12` for `python`. The two browser examples work offline. Analyzing custom projects in the public workspace requires Pyodide from jsDelivr. Keep proprietary projects in the local Studio.
 

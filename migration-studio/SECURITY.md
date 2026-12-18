@@ -1,4 +1,25 @@
-# Migration Studio 1.6 — current security boundary
+# Migration Studio data handling
+
+## Choose your workspace
+
+**Public Winter demo.** Try the built-in payment example and recorded tournament without supplying any files. Keep confidential files, credentials and production data out of the hosted app.
+
+- The browser downloads the site and its worker from Vercel. For project analysis and ZIP handling, the worker fetches Pyodide 0.27.7 from jsDelivr. Hosting and runtime providers can see normal request metadata such as IP addresses. The runtime runs inside the worker and is part of the trust boundary.
+- The app passes selected data to the worker in memory. The hosted analysis path does not post source files or contracts to a project server or LLM. The page's connection restrictions do not establish network isolation for separately loaded worker code. A compromised dependency, extension or site update could change those assumptions.
+- Reload to reset the working session. The app has no hosted project history. Browser caches, session restoration, downloaded files and device backups have separate lifetimes. Reloading is not secure erasure.
+- Public checks parse supported Python expressions and compile candidates without executing the project. A static pass cannot prove runtime behavior. The tournament shows recorded payload checks. Payment simulation moves no money.
+
+## Local Studio for private projects
+
+1. [Start the Winter version](../README.md#run-locally) on a trusted workstation. Open the printed loopback URL. Do not expose the server via a tunnel or shared proxy. Local processes and browser extensions remain part of your trust boundary.
+2. Use a restricted, non-synced directory. Analysis saves JSON run records, including source and contracts, under `migration-studio/.state` by default. Set `--state-dir` to change that location. Treat histories, edits, feedback, test plans and exports as sensitive. The app does not encrypt them at rest or automatically expire them.
+3. Keep optional AI disabled for private work. Enabling a provider and consenting to its use can transmit filenames, line numbers, replacement text, surrounding code, finding details, feedback and previous attempts. Small snippets can contain secrets. Review your provider's retention policy first.
+4. Static analysis does not require custom execution. Running custom tests is a separate, approved operation requiring qualified Linux isolation. If unavailable, keep the result unverified. Review patches in a separate working copy before applying them.
+5. To retire a workspace, stop its server, identify the correct state directory and remove only records you no longer need under your retention policy. Check downloads and backups separately. Closing the browser does not remove saved runs.
+
+These are implementation boundaries, not an independent privacy certification.
+
+## Local controls and limitations
 
 Read alongside [the shipped architecture](ARCHITECTURE.md). This describes the local browser app, not the earlier root CLI design.
 
