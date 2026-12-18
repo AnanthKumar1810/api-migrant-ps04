@@ -1,0 +1,117 @@
+{
+  "old_spec": {
+    "openapi": "3.0.3",
+    "info": {
+      "title": "Shipping",
+      "version": "1"
+    },
+    "servers": [
+      {
+        "url": "https://shipping.example"
+      }
+    ],
+    "paths": {
+      "/ship": {
+        "post": {
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "port"
+                  ],
+                  "properties": {
+                    "port": {
+                      "type": "string"
+                    },
+                    "boxes": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "201": {
+              "description": "Created"
+            }
+          }
+        }
+      }
+    }
+  },
+  "new_spec": {
+    "openapi": "3.0.3",
+    "info": {
+      "title": "Shipping",
+      "version": "1"
+    },
+    "servers": [
+      {
+        "url": "https://shipping.example"
+      }
+    ],
+    "paths": {
+      "/ship": {
+        "post": {
+          "requestBody": {
+            "required": true,
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "destination"
+                  ],
+                  "properties": {
+                    "destination": {
+                      "type": "string"
+                    },
+                    "boxes": {
+                      "type": "integer"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "responses": {
+            "201": {
+              "description": "Created"
+            }
+          }
+        }
+      }
+    }
+  },
+  "workspace_files": [
+    {
+      "path": "dispatch.py",
+      "content": "import requests\nfrom packing import package\n\ndef send(place, count):\n    return requests.post(\"https://shipping.example/ship\", json=package(place, count))\n\ndef preview(place, count):\n    return package(place, count)\n"
+    },
+    {
+      "path": "packing.py",
+      "content": "def package(city, number):\n    return {'port': city, 'boxes': number}\n"
+    }
+  ],
+  "mapping": {
+    "operation": "POST /ship",
+    "old_field": "port",
+    "new_field": "destination",
+    "confirmed": true
+  },
+  "sibling": "preview",
+  "inputs": [
+    [
+      "Mumbai",
+      1
+    ],
+    [
+      "Kochi",
+      3
+    ]
+  ]
+}

@@ -22,7 +22,9 @@ def digest(script):
 def bundle():
     old = payments.payment_contract("Indian rupees")
     new = payments.payment_contract("paise")
-    data = {"ledger": tournament.compare(**tournament.example()),
+    shipping = json.loads((ROOT / "fixtures/tournament-shipping.json").read_text(encoding="utf-8"))
+    data = {"invoice": tournament.compare(**tournament.example()),
+            "shipping": tournament.compare(**shipping),
             "proposal": payments.detect(old, new), "limit": payments.MAX_RUPEES}
     encoded = json.dumps(data, sort_keys=True).replace("<", r"\u003c")
     code = (ROOT / "winter.js").read_text(encoding="utf-8")

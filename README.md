@@ -1,40 +1,69 @@
-# API Migrant · Winter Challenge
+# API Migrant
 
-**A payment API returns HTTP 200, but ₹5,000 becomes ₹50.** Try the synthetic replay to see how changing a request field's unit can leave a client looking healthy while the booked amount is wrong.
+**An API returned HTTP 200. A ₹5,000 payment became ₹50.**
 
-[Open the Winter demo](https://api-migrant-winter.vercel.app/) · [Run locally](#run-locally) · [Original PS-04 site](https://api-migrant-ps04.vercel.app/) · [Migration Studio guide](GUIDE.md)
+The payment provider changed the unit from rupees to paise. The field was still an integer, so the request succeeded. API Migrant lets you replay that failure, confirm the conversion and check the amount the provider would actually book.
 
-## Working with private code?
+For Python developers updating REST clients, Migration Studio also answers a second question. **If I change a shared helper, which other caller breaks?**
 
-[Run Local Studio](#run-locally) for internal contracts and source. The local server saves analyzed inputs on disk. Keep optional model assistance disabled when code must stay on your machine.
+[Open the Winter demo](https://api-migrant-winter.vercel.app/) · [Run locally](#run-locally) · [Two-minute walkthrough](WINTER-DEMO.md) · [Review the Winter changes](https://github.com/AnanthKumar1810/api-migrant-ps04/compare/b1283004ac99eef016b04316c0433ee011d6ff94...feature/winter-verification-engine)
 
-Use the public site with synthetic examples. Browser analysis uses a worker that loads Pyodide from jsDelivr. [Review storage, network access and execution boundaries](migration-studio/SECURITY.md) before selecting files.
+> **Working with private code?** Use [Local Studio](#run-locally). It saves source and contracts on your machine. Leave optional AI assistance off to avoid sending snippets to a provider. Use synthetic data on the public site.
 
-## Try the two examples
+## How the patch tournament works
 
-1. Open **Payment units**. Review the two descriptions of `POST /payments`, confirm the unit change, and inspect the amount sent in each request. Change the input to reset confirmation. No money moves.
-2. Open **Patch tournament**. Compare the three diffs. The shared-helper edit breaks the legacy quote. The scoped call-site change preserves it. The adapter passes the payload checks but introduces a function, which the existing export policy blocks.
-3. Inspect the expanded counterexample and download the verification ledger. The original test catches an amount error but misses the key rename.
+```mermaid
+flowchart TD
+    A["Old and new OpenAPI contracts + Python files"] --> B["Trace the request and shared helper with Python AST"]
+    B --> C["Developer confirms the field mapping"]
+    C --> D["Generate three candidate patches"]
+    D --> E["Check each patch against export policy"]
+    D --> F["Probe the request and the other caller"]
+    D --> G["Check the pinned invoice test against two mutations"]
+    E --> H["Verification ledger"]
+    F --> H
+    G --> H
+    H --> I["Review the diff, failing input and limits"]
+```
 
-The tournament replays recorded Python evidence for this example. The current request detector supports a narrowly defined whole-rupee to paise change. It does not infer currency units from arbitrary descriptions or modify uploaded projects. The existing response-side conversion is separate.
+The tournament interprets a limited set of payload expressions without importing the supplied project. It compares behavior and export policy separately. A recommendation never authorizes an edit.
 
-## Explore a codebase
+## Try it in two minutes
 
-Open **Explore 3D Code City** below the public replays. This pre-Winter Django 5.2 snapshot maps 115 files and 437 internal imports. Search for `models/query_utils.py` to inspect 14 direct importers. The map describes static imports. The tournament separately tests supported payloads.
+| Open | Try | What to look for |
+| --- | --- | --- |
+| **Payment units** | Confirm the conversion, then change the amount. | 500,000 paise restores ₹5,000. Editing the amount clears approval. No real payment is sent. |
+| **Patch tournament → Invoice** | Select **Shared helper**, then **Call site**. | The quote for Ada loses `customer_name` after the shared edit. Changing only the invoice preserves the quote. |
+| **Patch tournament → Shipping** | Switch to the second example and inspect the failing input. | The shipping request needs `destination`. The preview still expects `port`. |
+| **Verification ledger** | Download the JSON after switching examples. | Each file contains the active example’s diffs, checks, policy decisions and unverified behavior. |
+| **Explore 3D Code City** | Search for `models/query_utils.py`. | Inspect 14 direct importers in the read-only Django 5.2 snapshot of 115 files and 437 internal imports. This pre-Winter map shows dependencies, not runtime coverage. |
 
-Browser analysis accepts up to 100 selected Python files totaling 1 MiB (1,048,576 UTF-8 bytes), with a 256,000-byte import cap per file. Folder and ZIP imports filter out hidden paths, virtual environments named `venv`, `node_modules`, `__pycache__` and non-Python files. Select a smaller subset if analysis times out. Local Studio still accepts 30 files totaling 256,000 bytes. Use Local Studio for private code regardless of size.
+The payment replay is interactive. The tournament displays **recorded Python results** generated when Studio is built. To run the comparisons yourself, use the [commands below](#reproduce-the-results). To analyze a new project, select **Try invoice sample** or supply supported files in the workspace.
 
-## What the three patches demonstrate
+## What each patch proved
 
-| Strategy | Invoice payload | Legacy quote | Decision |
-|---|---|---|---|
-| Rename the shared key | Pass | Fail | Reject and show the first failing input |
-| Modify the invoice call | Pass | Pass | Recommend for developer review |
-| Wrap the request in an adapter | Pass | Pass | Block export because the patch adds a function |
+The invoice client uses `httpx`. The shipping client uses `requests`. Each input pair produces two observations, one for the updated request and one for the caller that must keep its existing behavior.
 
-Each strategy gets the same three synthetic input pairs. For example, the legacy quote for Ada still needs `customer_name`. Editing the helper changes it to `customer_display_name`. The audit runs the original `test_values` method against two mutations to show why a passing test can miss this regression.
+| Patch | Invoice and quote | Shipping and preview | Decision |
+| --- | ---: | ---: | --- |
+| Rename the key in the shared helper | 3/6 | 2/4 | Reject. Every tested sibling call broke. |
+| Change only the request site | 6/6 | 4/4 | Recommend for developer review. |
+| Add an adapter | 6/6 | 4/4 | Block export. This policy forbids adding a function. |
+
+### Why a passing test missed the bug
+
+The existing invoice test, `PayloadTests.test_values`, checked the values in the payload. The mutation audit ran that same test after two deliberate changes.
+
+| Change | Test response | Meaning |
+| --- | --- | --- |
+| Rename the helper key | Missed | The values survived under a different key. |
+| Increase the amount by one | Caught | The test could detect a changed amount. |
+
+Shipping has no registered mutation test. Its ledger explicitly reports `not_run`. The payload probes do not establish end-to-end HTTP behavior, response parsing, other callers or untested inputs.
 
 ## Run locally
+
+Install Git and Python 3.12. From a terminal run
 
 ```sh
 git clone --branch feature/winter-verification-engine --single-branch https://github.com/AnanthKumar1810/api-migrant-ps04.git
@@ -42,35 +71,49 @@ cd api-migrant-ps04/migration-studio
 python server.py --open --port 0
 ```
 
-Open the printed loopback URL. By default, local runs persist in `migration-studio/.state`. To choose a different private folder, add `--state-dir` followed by its absolute path to the server command. Keep this folder outside shared or synced directories.
+On Windows, substitute `py -3.12` for `python`. The server opens a browser on `127.0.0.1` using an available port. If the browser does not open, follow the URL printed in your terminal. Stop the server with Ctrl+C.
 
-Use Python 3.12. On Windows you can substitute `py -3.12` for `python`. The two browser examples work offline. Analyzing custom projects in the public workspace requires Pyodide from jsDelivr. Keep proprietary projects in the local Studio.
+**Storage and consent.** Local runs persist in `migration-studio/.state` after the tab closes. Set `--state-dir` to a private, non-synced directory if required. A configured model can receive selected source context after consent. Review downloaded evidence before sharing it. [Read the data-handling and security guide](migration-studio/SECURITY.md).
 
-## Reproduce the checks
+## Reproduce the results
 
-From `migration-studio/` with Python 3.12 and pytest installed, run
+From `migration-studio/`, run these commands to generate a ledger for each example and rebuild both Studio entry points.
 
 ```sh
-python tournament.py
+python tournament.py > invoice-ledger.json
+python tournament.py --input fixtures/tournament-shipping.json > shipping-ledger.json
 python build_replay.py
-python -m pytest -q tests_tournament.py tests_semantic_drift.py tests_engine.py tests_benchmark.py tests_explorer.py tests_shared_payloads.py::SharedPayloadTests tests_semantics.py tests_response_workflow.py tests_model.py tests_guards.py
 ```
 
-The selected suite passed 134 tests locally. It covers a second shipping example, policy rejection, stale confirmations and existing migration behavior. It does not qualify arbitrary repositories or live payment processing.
+Run the selected regression suite with the Python standard library.
 
-The [tournament](migration-studio/tournament.py) interprets supported payload expressions without importing untrusted code. Only the pinned first-party test is used in the mutation audit. Custom execution still requires explicit authorization and a qualified isolation environment.
+```sh
+python -m unittest tests_semantic_drift tests_tournament tests_engine tests_benchmark tests_explorer tests_shared_payloads.SharedPayloadTests tests_semantics tests_response_workflow tests_model tests_guards test_workflow tests_privacy tests_browser_scope
+```
 
-## Project history and AI assistance
+The suite checks both embedded ledgers against the Python engine, script hashes, stale confirmations, unsupported inputs, file limits and local storage. Custom execution is a separate workflow requiring approval and qualified Linux isolation. The selected suite does not qualify that environment.
 
-The [pre-Winter baseline](https://github.com/AnanthKumar1810/api-migrant-ps04/commit/b1283004ac99eef016b04316c0433ee011d6ff94) includes the earlier API Migration Agent, Edvinci PS-04 work, and later improvements. It already had OpenAPI comparison, Python tracing, approval and export controls, missing-field refusal, invoice tests and a 3D explorer.
+## Supported scope
 
-This branch adds the mutation audit, competing patches, sibling counterexamples, verification ledger, request-unit replay and Studio integration. AI tools assisted with design, implementation, tests, debugging and documentation. The examples use deterministic checks.
+| Area | Current boundary |
+| --- | --- |
+| Contracts and code | OpenAPI 3.0 JSON and supported Python request patterns. Ambiguous mappings require manual review. |
+| Payment simulation | A narrowly specified whole-rupee to paise request change. Unrecognized wording or extra schema changes stop the conversion. |
+| Public browser | Up to 100 selected Python files, 1 MiB combined and 256,000 bytes per file. Custom analysis loads Pyodide from jsDelivr. |
+| Local Studio | Up to 30 Python files totaling 256,000 bytes. The full request also has a 1,000,000-byte limit. |
 
-[Review the Winter changes](https://github.com/AnanthKumar1810/api-migrant-ps04/compare/b1283004ac99eef016b04316c0433ee011d6ff94...feature/winter-verification-engine)
+Browser folder and ZIP selection skips hidden paths, `venv`, `node_modules`, `__pycache__` and non-Python files. Select a smaller set if analysis times out. A successful static check is a reason to continue reviewing and testing a patch.
 
-## Implementation map
+## Project history and disclosure
 
-- [Patch generation](migration-studio/strategy_generator.py), [counterexamples](migration-studio/counterexample_engine.py) and [mutation audit](migration-studio/test_blindness.py)
-- [Request unit detector](migration-studio/semantic_drift.py) and [verification ledger](migration-studio/verification_ledger.py)
-- [Replay UI](migration-studio/winter.js) and [bundle generator](migration-studio/build_replay.py). Regenerate both entry points after changing the evidence or UI.
-- [Original architecture](migration-studio/ARCHITECTURE.md) and [license](LICENSE)
+**Prior work.** The [pre-Winter baseline](https://github.com/AnanthKumar1810/api-migrant-ps04/tree/b1283004ac99eef016b04316c0433ee011d6ff94) includes the earlier API Migration Agent, [Edvinci PS-04](https://api-migrant-ps04.vercel.app/) and subsequent improvements. Contract comparison, Python tracing, approval and export controls, missing-field refusal, response conversion, invoice tests and the 3D explorer already existed.
+
+**Winter contribution.** This branch adds the mutation audit, competing patches, sibling counterexamples, downloadable ledger, request-side currency replay, invoice and shipping comparisons, and privacy guidance in Studio.
+
+**AI assistance.** ChatGPT/Codex assisted with implementation, debugging, tests, documentation and demo preparation. Claude and Gemini assisted with design and review. The showcased examples use deterministic checks and require no model API key.
+
+## Source guide
+
+- [Strategy generator](migration-studio/strategy_generator.py) · [Export policy](migration-studio/candidate_validation.py) · [Counterexample engine](migration-studio/counterexample_engine.py)
+- [Mutation audit](migration-studio/test_blindness.py) · [Verification ledger](migration-studio/verification_ledger.py) · [Payment detector](migration-studio/semantic_drift.py)
+- [Replay UI](migration-studio/winter.js) · [Bundle generator](migration-studio/build_replay.py) · [Architecture](migration-studio/ARCHITECTURE.md) · [License](LICENSE)

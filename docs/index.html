@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; worker-src 'self'; script-src 'sha256-SqwS0hjgSNjdjrXd/k18qShAUQjB5vJKlpPuF+X5FBg=' 'sha256-TdzvY61NvYkETiqG0Thi80to8XmVtlcLrxfV864u/R8='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'none'; worker-src 'self'; script-src 'sha256-SqwS0hjgSNjdjrXd/k18qShAUQjB5vJKlpPuF+X5FBg=' 'sha256-oWGv0tFVYlKvY/xsMJrljKV7hYkUck2dNneg7T7MFss='; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Migration Studio · API Migrant</title><style>*{box-sizing:border-box}body{margin:0;color:#152639;background:#f4f7fa;font:15px/1.5 "Segoe UI",Arial,sans-serif}body:has(dialog[open]){overflow:hidden}#app{--ink:#11263b;--muted:#566a7e;--green:#08776c;--line:#dae2ea}#app [hidden]{display:none!important}#app :is(h1,h2,h3,p){margin:0}#app :is(button,a){display:inline-flex;align-items:center;justify-content:center;gap:8px;font:inherit;font-weight:600;color:inherit;cursor:pointer;border:0;background:none;text-decoration:none;transition:background .16s,color .16s}#app button{padding:0}#app :focus-visible{outline:3px solid #36bcad;outline-offset:3px}#app svg{height:18px;width:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}#app .wrap{width:min(1280px,92%);margin:auto}#app nav{background:white;border-bottom:1px solid var(--line)}#app :is(.bar,.navlinks,.heading,.between,.maphead,.stack,.stats,.key,.row,footer,.score){display:flex;align-items:center}#app :is(.between,.heading,footer,.maphead){justify-content:space-between;gap:12px}#app .bar{height:72px;gap:6%}#app .brand{font-size:21px;letter-spacing:-.8px;font-weight:750;white-space:nowrap}#app .brand b{display:grid;place-items:center;background:#097b71;color:white;border-radius:10px;width:36px;height:36px}#app .brand svg{width:25px;height:25px}#app .navlinks{gap:30px;height:100%}#app .navlinks>*{height:100%;border-bottom:3px solid transparent;color:var(--muted);font-size:14px;padding-top:3px}#app .navlinks .current,#app .navlinks>*:hover{color:var(--green);border-color:currentColor}#app .git{margin-left:auto;font-size:14px}#app .heading{margin:32px 0 24px}#app h1{font-size:clamp(27px,2.65vw,38px);letter-spacing:-1.45px;line-height:1.18}#app h2{font-size:21px;line-height:1.3;letter-spacing:-.6px;display:flex;gap:10px;align-items:center}#app p{color:var(--muted);margin-top:7px}#app .outline,#app .row button,#app #examples button{border:1px solid #cdd9e2;padding:10px 14px;border-radius:9px;background:white;font-size:14px}#app .outline:hover,#app .row button:hover,#app #examples button:hover{background:#edf6f6;color:var(--green)}#app .workspace,#results{display:grid;grid-template-columns:minmax(0,1.46fr) minmax(380px,1fr);gap:22px}#app .card,#app .proof,#app .map{border-radius:18px;box-shadow:0 3px 10px #17395806,0 1px 2px #17395808;overflow:hidden}#app .card,#app .proof{background:white;border:1px solid var(--line);padding:clamp(21px,2vw,30px)}#app .request p,#app .review p,#app .proof p{font-size:14px}#app .tag{font-size:12px;font-weight:600;color:#096b60;background:#e3f6f1;padding:5px 10px;border-radius:20px}#examples{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:21px 0}#app #examples button{font-size:13px;padding:10px 4px;gap:7px}#examples button:before{content:"";width:7px;height:7px;border-radius:20px;border:1px solid #9aaebf}#app #examples .chosen{border-color:#0f9286;color:#07665f;background:#effbf8}#examples button.chosen:before{background:#118577;border-color:#118577}#app label{font-size:14px;font-weight:600}#app textarea,#app input[type=search]{font:inherit;padding:13px;border:1px solid #cbd7e1;background:#fafcfd;border-radius:10px;width:100%;display:block;margin:7px 0;resize:vertical;color:var(--ink)}#app .stack,#app .stats{font-size:12px;gap:10px;color:var(--muted)}#app i{height:3px;width:3px;background:currentColor;border-radius:50%}#app .primary,#app .row .primary{background:#08776c;color:#fff;border-radius:10px;padding:12px 18px;border:none}#app #start{width:100%;margin:19px 0 12px}#app .primary:hover,#app .row .primary:hover{background:#056057;color:white}#app .quiet,#app li small{font-size:13px;display:block;color:var(--muted)}#app button:disabled{cursor:default;opacity:.45}
 #app .map,#app #slot{display:flex;background:#0a192b}#scene{flex:1;min-width:0;background:radial-gradient(ellipse at 50% 47%,#173953 0%,#0d2239 49%,#0a192b 83%);color:white;display:flex;flex-direction:column;padding:24px 25px 18px;min-height:490px}#app .maphead small,#app .proof>div>small{font-size:11px;font-weight:700;letter-spacing:1.5px;color:#73dece}#app .maphead h2{font-size:25px;margin-top:2px}#app .maphead h2 span{color:#7194aa;font-weight:400}#app #expand,#app .tools button{font-size:13px;color:#eaf4ff;background:#ffffff0a;border:1px solid #ffffff35;padding:9px 12px;border-radius:9px}#app #expand:hover,#app .tools button:hover,#app #selection:hover{background:#ffffff19}#app .stats{color:#adc5d9;margin-top:4px;font:12px/1.5 Consolas,monospace}#app .plot{position:relative;flex:1;min-height:252px;margin:0 -20px;overflow:hidden}#sky{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}#sky:active{cursor:grabbing}#tip{position:absolute;pointer-events:none;background:white;color:#102335;padding:5px 9px;font:12px/1.5 monospace;border-radius:5px;max-width:94%;overflow-wrap:anywhere}#app .tools{position:absolute;right:16px;bottom:9px;display:grid;gap:5px}#app .tools button{width:30px;height:30px;padding:0;background:#10283f;font-size:18px}#app .tools svg{width:15px}#app .key{gap:16px;font-size:12px;color:#c2d6e8;margin:8px 0 15px;flex-wrap:wrap}#app .key span:before{content:"";width:8px;height:8px;background:#457799;display:inline-block;border-radius:2px;margin-right:6px}#app .key span:first-child:before{background:#ffb558}#app .key span:nth-child(2):before{background:#44decb}#app em{font-style:normal;margin-left:auto;color:#a5bed4}#app #selection{border-radius:11px;background:#ffffff0c;border:1px solid #ffffff1f;padding:13px 16px;justify-content:space-between;text-align:left;overflow-wrap:anywhere}#selection strong{font:600 14px/1.4 Consolas,monospace}#selection small{display:block;color:#bdcfe1;font-weight:400;margin-top:3px}#selection>span{display:flex;gap:7px;color:#77e6d7;font-size:13px;align-items:center}
 #app #results{margin:22px 0;grid-template-columns:1fr 1.46fr;scroll-margin:18px}#results h2 svg{color:var(--green)}#app ol{list-style:none;padding:0;counter-reset:step;margin:20px 0 0}#app li{counter-increment:step;padding:0 0 16px 42px;position:relative;font-weight:600;font-size:14px}#app li:last-child{padding-bottom:0}#app li:before{content:counter(step);display:grid;place-items:center;position:absolute;left:0;top:1px;border-radius:50%;width:28px;height:28px;background:#edf2f7;color:#456078}#app li.done:before{content:"✓";background:#dff6ef;color:#08776c}#app li small{font-weight:400}#app .error{color:#a44122}#app #empty{display:grid;justify-items:center;color:#526d83;gap:12px;padding:56px 0 4px}#app #empty svg{width:52px;height:52px;background:#edf4f8;border-radius:16px;padding:12px}#app .review:has(#diff[hidden]) #status{text-align:center}#app .review p{overflow-wrap:anywhere}#app .review h2{margin-bottom:20px}#app #diff{background:#10253a;color:#e9f1fa;padding:15px;border-radius:10px;overflow:auto;font:13px/1.65 Consolas,monospace}#diff span{display:block;min-height:1.65em}#diff .plus{color:#76efc4}#diff .minus{color:#ffada1}#app .row{gap:8px;flex-wrap:wrap;margin-top:16px}#app input{accent-color:var(--green)}#app .proof{display:flex;gap:3%;align-items:center;justify-content:space-between}#app .proof>div>small{color:#08776c}#app .score{font-size:25px;gap:9px;flex-wrap:wrap;width:130px;flex:none}#app .score small{font-size:11px;flex-basis:100%;letter-spacing:0}#app .score b{color:#08776c}#app .proof button{flex:none}#app footer{padding:28px 0;font-size:13px;color:#556a80}
@@ -2722,9 +2722,9 @@ function handoff(){
 }
 go(0);
 })();</script><script>// BEGIN MIGRATION REPLAY
-// Gate 2. Generated evidence is restricted to the two first-party examples.
+// Gate 2. Generated evidence is restricted to first-party examples.
 (() => {
-  const {ledger, proposal, limit} = {"ledger": {"arguments": [["Ada", 42], ["Customer \u2713", 1250], ["Zero amount", 0]], "export_authorized": false, "finding_id": "e6e462ca1cfb2893", "format": "migration-studio-tournament/1", "input_hash": "8af905eff8187e88593d95914af80e7b68e257f41ed8b7b57e83bed84f9a721f", "mapping": {"confirmed": true, "new_field": "customer_display_name", "old_field": "customer_name", "operation": "POST /invoices"}, "profile": "shared-helper payload expression replay", "recommendation": "call_site", "sibling": "create_legacy_quote", "strategies": [{"behavior": "failed", "candidate_hash": "7e290d17eb90a5517b540702bed95b9dbbb5a0b3163eab62b0c448895e5fec93", "counterexample": {"arguments": ["Ada", 42], "check": "create_legacy_quote", "expected": {"amount": 42, "customer_name": "Ada"}, "observed": {"amount": 42, "customer_display_name": "Ada"}}, "decision": "rejected_counterexample", "diff": "--- a/payloads.py\n+++ b/payloads.py\n@@ -1,5 +1,5 @@\n def build_payload(name, amount):\n-    return {\"customer_name\": name, \"amount\": amount}\n+    return {\"customer_display_name\": name, \"amount\": amount}\n \n def unrelated_metadata():\n     return {\"customer_name\": \"internal label\"}\n", "failed": 3, "policy": "requires_studio_review", "policy_reason": null, "probes": 6, "strategy": "helper_edit"}, {"behavior": "passed", "candidate_hash": "b6bcd95c2fcd7535501ab5b17073e1ff935797b99e3f95b49d3bd6edba857c7b", "counterexample": null, "decision": "recommend_for_review", "diff": "--- a/client.py\n+++ b/client.py\n@@ -3,7 +3,7 @@\n \n def create_invoice(name, amount):\n     with httpx.Client(base_url=\"http://127.0.0.1:8765\", trust_env=False, timeout=2.0) as client:\n-        response = client.post(\"/invoices\", json=build_payload(name, amount))\n+        response = client.post(\"/invoices\", json={'customer_display_name': name, 'amount': amount})\n         return response.json()\n \n \n", "failed": 0, "policy": "requires_studio_review", "policy_reason": null, "probes": 6, "strategy": "call_site"}, {"behavior": "passed", "candidate_hash": "c34f2faac8f1c7b120d671060e3a9a9988287f24995951194376708b9a5cb0a9", "counterexample": null, "decision": "policy_blocked_for_export", "diff": "--- a/client.py\n+++ b/client.py\n@@ -3,9 +3,13 @@\n \n def create_invoice(name, amount):\n     with httpx.Client(base_url=\"http://127.0.0.1:8765\", trust_env=False, timeout=2.0) as client:\n-        response = client.post(\"/invoices\", json=build_payload(name, amount))\n+        response = client.post(\"/invoices\", json=_migrant_wire_payload(build_payload(name, amount)))\n         return response.json()\n \n \n def create_legacy_quote(name, amount):\n     return build_payload(name, amount)\n+\n+\n+def _migrant_wire_payload(payload):\n+    return {'customer_display_name': payload['customer_name'], 'amount': payload['amount']}\n", "failed": 0, "policy": "policy_blocked_for_export", "policy_reason": "client.py: candidate removed, renamed, added or changed a function/class signature.", "probes": 6, "strategy": "adapter"}], "test_audit": {"baseline_passed": true, "mutations": [{"detected": false, "mutation": "helper_key_rename"}, {"detected": true, "mutation": "amount_plus_one"}], "status": "completed", "test": "PayloadTests.test_values", "test_sha256": "7230d930f466f8b5ba16ff96d2766bcd2a12ee5ae50017e340c06c1d3145dde2"}, "unverified": ["HTTP execution", "other callers", "response parsing", "unprobed inputs"]}, "limit": 10000000000, "proposal": {"binding": "fa6a6d40118f95eeae9d0a5131b9ce3da991af5dd2f1daebd389c8abccafce5c", "field": "amount", "new": "Amount in paise", "old": "Amount in Indian rupees", "operation": "POST /payments"}};
+  const {invoice, shipping, proposal, limit} = {"invoice": {"arguments": [["Ada", 42], ["Customer \u2713", 1250], ["Zero amount", 0]], "export_authorized": false, "finding_id": "e6e462ca1cfb2893", "format": "migration-studio-tournament/1", "input_hash": "8af905eff8187e88593d95914af80e7b68e257f41ed8b7b57e83bed84f9a721f", "mapping": {"confirmed": true, "new_field": "customer_display_name", "old_field": "customer_name", "operation": "POST /invoices"}, "profile": "shared-helper payload expression replay", "recommendation": "call_site", "sibling": "create_legacy_quote", "strategies": [{"behavior": "failed", "candidate_hash": "7e290d17eb90a5517b540702bed95b9dbbb5a0b3163eab62b0c448895e5fec93", "counterexample": {"arguments": ["Ada", 42], "check": "create_legacy_quote", "expected": {"amount": 42, "customer_name": "Ada"}, "observed": {"amount": 42, "customer_display_name": "Ada"}}, "decision": "rejected_counterexample", "diff": "--- a/payloads.py\n+++ b/payloads.py\n@@ -1,5 +1,5 @@\n def build_payload(name, amount):\n-    return {\"customer_name\": name, \"amount\": amount}\n+    return {\"customer_display_name\": name, \"amount\": amount}\n \n def unrelated_metadata():\n     return {\"customer_name\": \"internal label\"}\n", "failed": 3, "policy": "requires_studio_review", "policy_reason": null, "probes": 6, "strategy": "helper_edit"}, {"behavior": "passed", "candidate_hash": "b6bcd95c2fcd7535501ab5b17073e1ff935797b99e3f95b49d3bd6edba857c7b", "counterexample": null, "decision": "recommend_for_review", "diff": "--- a/client.py\n+++ b/client.py\n@@ -3,7 +3,7 @@\n \n def create_invoice(name, amount):\n     with httpx.Client(base_url=\"http://127.0.0.1:8765\", trust_env=False, timeout=2.0) as client:\n-        response = client.post(\"/invoices\", json=build_payload(name, amount))\n+        response = client.post(\"/invoices\", json={'customer_display_name': name, 'amount': amount})\n         return response.json()\n \n \n", "failed": 0, "policy": "requires_studio_review", "policy_reason": null, "probes": 6, "strategy": "call_site"}, {"behavior": "passed", "candidate_hash": "c34f2faac8f1c7b120d671060e3a9a9988287f24995951194376708b9a5cb0a9", "counterexample": null, "decision": "policy_blocked_for_export", "diff": "--- a/client.py\n+++ b/client.py\n@@ -3,9 +3,13 @@\n \n def create_invoice(name, amount):\n     with httpx.Client(base_url=\"http://127.0.0.1:8765\", trust_env=False, timeout=2.0) as client:\n-        response = client.post(\"/invoices\", json=build_payload(name, amount))\n+        response = client.post(\"/invoices\", json=_migrant_wire_payload(build_payload(name, amount)))\n         return response.json()\n \n \n def create_legacy_quote(name, amount):\n     return build_payload(name, amount)\n+\n+\n+def _migrant_wire_payload(payload):\n+    return {'customer_display_name': payload['customer_name'], 'amount': payload['amount']}\n", "failed": 0, "policy": "policy_blocked_for_export", "policy_reason": "client.py: candidate removed, renamed, added or changed a function/class signature.", "probes": 6, "strategy": "adapter"}], "test_audit": {"baseline_passed": true, "mutations": [{"detected": false, "mutation": "helper_key_rename"}, {"detected": true, "mutation": "amount_plus_one"}], "status": "completed", "test": "PayloadTests.test_values", "test_sha256": "7230d930f466f8b5ba16ff96d2766bcd2a12ee5ae50017e340c06c1d3145dde2"}, "unverified": ["HTTP execution", "other callers", "response parsing", "unprobed inputs"]}, "limit": 10000000000, "proposal": {"binding": "fa6a6d40118f95eeae9d0a5131b9ce3da991af5dd2f1daebd389c8abccafce5c", "field": "amount", "new": "Amount in paise", "old": "Amount in Indian rupees", "operation": "POST /payments"}, "shipping": {"arguments": [["Mumbai", 1], ["Kochi", 3]], "export_authorized": false, "finding_id": "e914435a295a83bd", "format": "migration-studio-tournament/1", "input_hash": "6b144c31a834a6d07775a4f12a1fa4e701399892b769cccb871d62ef36fb3e2b", "mapping": {"confirmed": true, "new_field": "destination", "old_field": "port", "operation": "POST /ship"}, "profile": "shared-helper payload expression replay", "recommendation": "call_site", "sibling": "preview", "strategies": [{"behavior": "failed", "candidate_hash": "e98f1081b0d76880fcc17cd52ffb5c5cd766bda81ee257938b1041713b8eb24d", "counterexample": {"arguments": ["Mumbai", 1], "check": "preview", "expected": {"boxes": 1, "port": "Mumbai"}, "observed": {"boxes": 1, "destination": "Mumbai"}}, "decision": "rejected_counterexample", "diff": "--- a/packing.py\n+++ b/packing.py\n@@ -1,2 +1,2 @@\n def package(city, number):\n-    return {'port': city, 'boxes': number}\n+    return {\"destination\": city, 'boxes': number}\n", "failed": 2, "policy": "requires_studio_review", "policy_reason": null, "probes": 4, "strategy": "helper_edit"}, {"behavior": "passed", "candidate_hash": "3c3b5942a7da16562b0d317ca3f79a2dc83d480b756ff9c412167b3924c3f4aa", "counterexample": null, "decision": "recommend_for_review", "diff": "--- a/dispatch.py\n+++ b/dispatch.py\n@@ -2,7 +2,7 @@\n from packing import package\n \n def send(place, count):\n-    return requests.post(\"https://shipping.example/ship\", json=package(place, count))\n+    return requests.post(\"https://shipping.example/ship\", json={'destination': place, 'boxes': count})\n \n def preview(place, count):\n     return package(place, count)\n", "failed": 0, "policy": "requires_studio_review", "policy_reason": null, "probes": 4, "strategy": "call_site"}, {"behavior": "passed", "candidate_hash": "9b40d559e5946cd4ed39931b863561ba83052d5dce06714bc7ea0da95e8e56fe", "counterexample": null, "decision": "policy_blocked_for_export", "diff": "--- a/dispatch.py\n+++ b/dispatch.py\n@@ -2,7 +2,11 @@\n from packing import package\n \n def send(place, count):\n-    return requests.post(\"https://shipping.example/ship\", json=package(place, count))\n+    return requests.post(\"https://shipping.example/ship\", json=_migrant_wire_payload(package(place, count)))\n \n def preview(place, count):\n     return package(place, count)\n+\n+\n+def _migrant_wire_payload(payload):\n+    return {'destination': payload['port'], 'boxes': payload['boxes']}\n", "failed": 0, "policy": "policy_blocked_for_export", "policy_reason": "dispatch.py: candidate removed, renamed, added or changed a function/class signature.", "probes": 4, "strategy": "adapter"}], "test_audit": {"reason": "No registered test for this workspace", "status": "not_run"}, "unverified": ["HTTP execution", "other callers", "response parsing", "unprobed inputs"]}};
   const setup = document.getElementById('setup');
   const anchor = setup || document.getElementById('view');
   const state = setup || document.querySelector('#steps [data-step="inputs"]');
@@ -2764,6 +2764,23 @@ go(0);
     button:disabled{opacity:.5;cursor:default}
     details{margin-top:12px;border-top:1px solid #deE6ec;padding-top:10px}
     summary{font-weight:600;cursor:pointer}pre{background:#10283b;color:#e3f4fe;padding:12px;border-radius:7px;overflow:auto;max-height:260px;font:12px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+    .domains{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+    .domains button{border-radius:24px;font-size:13px}
+    .domains [aria-pressed=true]{background:#12354c;color:white}
+    #cards button{text-align:left;cursor:pointer;border:2px solid transparent}
+    #cards button[aria-pressed=true]{border-color:currentColor}
+    #cards small{display:block;font-weight:400}
+    figure{background:#f6f9fc;border-radius:12px;margin:0;padding:12px}
+    figcaption{font-weight:650;overflow-wrap:anywhere}
+    svg{display:block;width:100%;max-width:620px;margin:6px auto}
+    svg text{font:600 13px monospace;fill:#17344b;text-anchor:middle}
+    #branch{stroke:#087461}#branchBox{fill:#d9f5ea}
+    .broken #branch{stroke:#b2331e;stroke-dasharray:7 4}
+    .broken #branchBox{fill:#ffe3d9}
+    @media(prefers-reduced-motion:no-preference){.broken #branch{animation:trace .8s ease-out 2}@keyframes trace{from{stroke-dashoffset:33}to{stroke-dashoffset:0}}}
+    #audit table{border-collapse:collapse;width:100%;margin:8px 0}
+    #audit th,#audit td{text-align:left;padding:7px;border-bottom:1px solid #d5e1e9}
+    #audit caption{text-align:left;font-weight:600;overflow-wrap:anywhere}
     @media(max-width:700px){.grid{grid-template-columns:1fr}article{padding:12px}header{padding:10px}nav{gap:2px}nav button{padding:6px}}
   </style>
   <section aria-label="Migration replay">
@@ -2785,12 +2802,27 @@ go(0);
       <small>Simulated request only. No payment is sent. The existing response conversion is unchanged.</small></details>
     </article>
     <article hidden id="tournament">
-      <h2>Which patch preserves the legacy quote?</h2>
-      <p>Recorded Python replay · The invoice needs a new field name. The quote still uses the original key.</p>
-      <div id="cards" class="grid"></div>
-      <div id="evidence"></div>
-      <details open><summary>Verification ledger</summary><p id="audit"></p><p id="limits"></p>
+      <div class="domains" role="group" aria-label="Recorded Python examples">
+        <button id="invoice">Invoice · httpx</button><button id="shipping">Shipping · requests</button>
+      </div>
+      <h2 id="question"></h2><p id="context"></p>
+      <div id="cards" class="grid" role="group" aria-label="Select a patch to trace"></div>
+      <figure>
+        <figcaption id="impact" aria-live="polite"></figcaption>
+        <svg viewBox="0 0 432 116" role="img" aria-labelledby="impact">
+          <path d="M158 55 H182 Q194 55 194 42 V27 H214" stroke="#087461" stroke-width="3" fill="none"/>
+          <path id="branch" d="M158 55 H182 Q194 55 194 70 V89 H214" stroke-width="3" fill="none"/>
+          <rect x="2" y="32" width="156" height="46" rx="9" fill="#dce9f6"/>
+          <rect x="214" y="4" width="216" height="46" rx="9" fill="#d9f5ea"/>
+          <rect id="branchBox" x="214" y="66" width="216" height="46" rx="9"/>
+          <text id="helper" x="80" y="60"></text><text id="caller" x="322" y="32"></text>
+          <text id="sibling" x="322" y="94"></text>
+        </svg>
+        <small id="independent"></small><p id="metadata"><code>unrelated_metadata</code> · Separate function, outside this call path.</p>
+      </figure>
+      <details open><summary>Verification ledger</summary><div id="audit"></div><p id="limits"></p>
       <button id="download">Download ledger JSON</button></details>
+      <div id="evidence"></div>
     </article>
   </section>`;
   const el = id => root.getElementById(id);
@@ -2835,26 +2867,69 @@ go(0);
   el('pay').onclick=()=>scenario(false); el('compare').onclick=()=>scenario(true);
   const labels={helper_edit:'Shared helper',call_site:'Call site',adapter:'Adapter'};
   function add(parent,tag,text){const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;}
-  for(const row of ledger.strategies){
-    const card=add(el('cards'),'div',labels[row.strategy]);
-    card.className='tile'+(row.failed?' bad':row.strategy===ledger.recommendation?' good':'');
-    add(card,'span',row.decision==='policy_blocked_for_export'?'Export blocked':row.failed?'Rejected':'Review suggested');
-    add(card,'small',(row.probes-row.failed)+' / '+row.probes+' payload checks passed');
-    const detail=add(el('evidence'),'details','');
-    add(detail,'summary',labels[row.strategy]+' · View diff'+(row.counterexample?' and failing input':''));
-    if(row.counterexample){
-      add(card,'small','Breaks '+row.counterexample.check).style.overflowWrap='anywhere';
-      detail.open=true;
-      add(detail,'pre',JSON.stringify(row.counterexample,null,2));
-    }
-    if(row.policy_reason)add(detail,'p',row.policy_reason);
-    add(detail,'pre',row.diff);
+  let ledger;
+  function trace(row){
+    const broken = row.counterexample?.check === ledger.sibling;
+    for(const btn of el('cards').children)btn.setAttribute('aria-pressed',String(btn.dataset.strategy===row.strategy));
+    el('branch').closest('figure').classList.toggle('broken',broken);
+    put('impact',labels[row.strategy]+' · '+(broken?'Breaks ':'Preserves ')+ledger.sibling);
+    put('independent',row.strategy==='call_site'
+      ?'Original flow shown. The patch bypasses the helper for this request only.'
+      :row.strategy==='adapter'?'The request gets a new wrapper. The other caller keeps the original key.'
+      :'Both callers receive the renamed key. The dashed line marks the failing path.');
   }
-  put('audit',ledger.test_audit.test+' · '+ledger.test_audit.mutations.map(m=>m.mutation.replaceAll('_',' ')+(m.detected?' detected':' missed')).join(' · '));
-  put('limits','Unverified: '+ledger.unverified.join(', ')+'. No export approval granted.');
+  function showDomain(isShipping){
+    ledger=isShipping?shipping:invoice;
+    for(const id of ['cards','evidence','audit'])el(id).replaceChildren();
+    el('invoice').setAttribute('aria-pressed',String(!isShipping));
+    el('shipping').setAttribute('aria-pressed',String(isShipping));
+    put('question',isShipping?'Which patch preserves the shipping preview?':'Which patch preserves the legacy quote?');
+    const m=ledger.mapping;
+    put('context','Recorded Python replay · '+m.operation+' needs '+m.new_field+'. '+ledger.sibling+' still needs '+m.old_field+'. Select a patch to trace its effect.');
+    el('metadata').hidden=isShipping;
+    put('helper',isShipping?'package':'build_payload');
+    put('caller',isShipping?'send':'create_invoice');
+    put('sibling',ledger.sibling);
+    for(const row of ledger.strategies){
+      const card=add(el('cards'),'button',labels[row.strategy]);
+      card.type='button';
+      card.dataset.strategy=row.strategy;
+      card.onclick=()=>trace(row);
+      card.className='tile'+(row.failed?' bad':row.strategy===ledger.recommendation?' good':'');
+      add(card,'span',row.failed?'Rejected':row.policy==='policy_blocked_for_export'?'Export blocked':'Review suggested');
+      add(card,'small',(row.probes-row.failed)+' / '+row.probes+' payload checks passed');
+      const detail=add(el('evidence'),'details','');
+      add(detail,'summary',labels[row.strategy]+' · View diff'+(row.counterexample?' and failing input':''));
+      if(row.counterexample){
+        add(card,'small','Breaks '+row.counterexample.check);
+        detail.open=true;
+        add(detail,'pre',JSON.stringify(row.counterexample,null,2));
+      }
+      if(row.policy_reason)add(detail,'p',row.policy_reason);
+      add(detail,'pre',row.diff);
+    }
+    trace(ledger.strategies.find(r=>r.strategy==='helper_edit'));
+    const audit=ledger.test_audit;
+    if(audit.status==='completed'){
+      const table=add(el('audit'),'table','');
+      add(table,'caption',audit.test+' · Mutation audit');
+      const head=table.createTHead().insertRow();
+      for(const label of ['Deliberate change','Test result'])add(head,'th',label).scope='col';
+      const body=table.createTBody();
+      for(const mutation of audit.mutations){
+        const tr=body.insertRow();
+        add(tr,'td',mutation.mutation==='helper_key_rename'?'Rename the helper key':'Increase amount by one');
+        add(tr,'td',mutation.detected?'Caught':'Missed').className=mutation.detected?'good':'bad';
+      }
+    }else add(el('audit'),'p','Mutation audit not run. '+audit.reason+'.');
+    put('limits','Unverified: '+ledger.unverified.join(', ')+'. No export approval granted.');
+  }
+  el('invoice').onclick=()=>showDomain(false);
+  el('shipping').onclick=()=>showDomain(true);
+  showDomain(false);
   el('download').onclick=()=>{
     const url=URL.createObjectURL(new Blob([JSON.stringify(ledger,null,2)],{type:'application/json'}));
-    const link=document.createElement('a');link.href=url;link.download='tournament-ledger.json';link.click();
+    const link=document.createElement('a');link.href=url;link.download=ledger===shipping?'shipping-ledger.json':'tournament-ledger.json';link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   new MutationObserver(sync).observe(state,{attributes:true,attributeFilter:['aria-current','hidden']});

@@ -1,6 +1,6 @@
-// Gate 2. Generated evidence is restricted to the two first-party examples.
+// Gate 2. Generated evidence is restricted to first-party examples.
 (() => {
-  const {ledger, proposal, limit} = __WINTER_DATA__;
+  const {invoice, shipping, proposal, limit} = __WINTER_DATA__;
   const setup = document.getElementById('setup');
   const anchor = setup || document.getElementById('view');
   const state = setup || document.querySelector('#steps [data-step="inputs"]');
@@ -40,6 +40,23 @@
     button:disabled{opacity:.5;cursor:default}
     details{margin-top:12px;border-top:1px solid #deE6ec;padding-top:10px}
     summary{font-weight:600;cursor:pointer}pre{background:#10283b;color:#e3f4fe;padding:12px;border-radius:7px;overflow:auto;max-height:260px;font:12px/1.6 monospace;white-space:pre-wrap;overflow-wrap:anywhere}
+    .domains{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+    .domains button{border-radius:24px;font-size:13px}
+    .domains [aria-pressed=true]{background:#12354c;color:white}
+    #cards button{text-align:left;cursor:pointer;border:2px solid transparent}
+    #cards button[aria-pressed=true]{border-color:currentColor}
+    #cards small{display:block;font-weight:400}
+    figure{background:#f6f9fc;border-radius:12px;margin:0;padding:12px}
+    figcaption{font-weight:650;overflow-wrap:anywhere}
+    svg{display:block;width:100%;max-width:620px;margin:6px auto}
+    svg text{font:600 13px monospace;fill:#17344b;text-anchor:middle}
+    #branch{stroke:#087461}#branchBox{fill:#d9f5ea}
+    .broken #branch{stroke:#b2331e;stroke-dasharray:7 4}
+    .broken #branchBox{fill:#ffe3d9}
+    @media(prefers-reduced-motion:no-preference){.broken #branch{animation:trace .8s ease-out 2}@keyframes trace{from{stroke-dashoffset:33}to{stroke-dashoffset:0}}}
+    #audit table{border-collapse:collapse;width:100%;margin:8px 0}
+    #audit th,#audit td{text-align:left;padding:7px;border-bottom:1px solid #d5e1e9}
+    #audit caption{text-align:left;font-weight:600;overflow-wrap:anywhere}
     @media(max-width:700px){.grid{grid-template-columns:1fr}article{padding:12px}header{padding:10px}nav{gap:2px}nav button{padding:6px}}
   </style>
   <section aria-label="Migration replay">
@@ -61,12 +78,27 @@
       <small>Simulated request only. No payment is sent. The existing response conversion is unchanged.</small></details>
     </article>
     <article hidden id="tournament">
-      <h2>Which patch preserves the legacy quote?</h2>
-      <p>Recorded Python replay · The invoice needs a new field name. The quote still uses the original key.</p>
-      <div id="cards" class="grid"></div>
-      <div id="evidence"></div>
-      <details open><summary>Verification ledger</summary><p id="audit"></p><p id="limits"></p>
+      <div class="domains" role="group" aria-label="Recorded Python examples">
+        <button id="invoice">Invoice · httpx</button><button id="shipping">Shipping · requests</button>
+      </div>
+      <h2 id="question"></h2><p id="context"></p>
+      <div id="cards" class="grid" role="group" aria-label="Select a patch to trace"></div>
+      <figure>
+        <figcaption id="impact" aria-live="polite"></figcaption>
+        <svg viewBox="0 0 432 116" role="img" aria-labelledby="impact">
+          <path d="M158 55 H182 Q194 55 194 42 V27 H214" stroke="#087461" stroke-width="3" fill="none"/>
+          <path id="branch" d="M158 55 H182 Q194 55 194 70 V89 H214" stroke-width="3" fill="none"/>
+          <rect x="2" y="32" width="156" height="46" rx="9" fill="#dce9f6"/>
+          <rect x="214" y="4" width="216" height="46" rx="9" fill="#d9f5ea"/>
+          <rect id="branchBox" x="214" y="66" width="216" height="46" rx="9"/>
+          <text id="helper" x="80" y="60"></text><text id="caller" x="322" y="32"></text>
+          <text id="sibling" x="322" y="94"></text>
+        </svg>
+        <small id="independent"></small><p id="metadata"><code>unrelated_metadata</code> · Separate function, outside this call path.</p>
+      </figure>
+      <details open><summary>Verification ledger</summary><div id="audit"></div><p id="limits"></p>
       <button id="download">Download ledger JSON</button></details>
+      <div id="evidence"></div>
     </article>
   </section>`;
   const el = id => root.getElementById(id);
@@ -111,26 +143,69 @@
   el('pay').onclick=()=>scenario(false); el('compare').onclick=()=>scenario(true);
   const labels={helper_edit:'Shared helper',call_site:'Call site',adapter:'Adapter'};
   function add(parent,tag,text){const node=document.createElement(tag);node.textContent=text;parent.append(node);return node;}
-  for(const row of ledger.strategies){
-    const card=add(el('cards'),'div',labels[row.strategy]);
-    card.className='tile'+(row.failed?' bad':row.strategy===ledger.recommendation?' good':'');
-    add(card,'span',row.decision==='policy_blocked_for_export'?'Export blocked':row.failed?'Rejected':'Review suggested');
-    add(card,'small',(row.probes-row.failed)+' / '+row.probes+' payload checks passed');
-    const detail=add(el('evidence'),'details','');
-    add(detail,'summary',labels[row.strategy]+' · View diff'+(row.counterexample?' and failing input':''));
-    if(row.counterexample){
-      add(card,'small','Breaks '+row.counterexample.check).style.overflowWrap='anywhere';
-      detail.open=true;
-      add(detail,'pre',JSON.stringify(row.counterexample,null,2));
-    }
-    if(row.policy_reason)add(detail,'p',row.policy_reason);
-    add(detail,'pre',row.diff);
+  let ledger;
+  function trace(row){
+    const broken = row.counterexample?.check === ledger.sibling;
+    for(const btn of el('cards').children)btn.setAttribute('aria-pressed',String(btn.dataset.strategy===row.strategy));
+    el('branch').closest('figure').classList.toggle('broken',broken);
+    put('impact',labels[row.strategy]+' · '+(broken?'Breaks ':'Preserves ')+ledger.sibling);
+    put('independent',row.strategy==='call_site'
+      ?'Original flow shown. The patch bypasses the helper for this request only.'
+      :row.strategy==='adapter'?'The request gets a new wrapper. The other caller keeps the original key.'
+      :'Both callers receive the renamed key. The dashed line marks the failing path.');
   }
-  put('audit',ledger.test_audit.test+' · '+ledger.test_audit.mutations.map(m=>m.mutation.replaceAll('_',' ')+(m.detected?' detected':' missed')).join(' · '));
-  put('limits','Unverified: '+ledger.unverified.join(', ')+'. No export approval granted.');
+  function showDomain(isShipping){
+    ledger=isShipping?shipping:invoice;
+    for(const id of ['cards','evidence','audit'])el(id).replaceChildren();
+    el('invoice').setAttribute('aria-pressed',String(!isShipping));
+    el('shipping').setAttribute('aria-pressed',String(isShipping));
+    put('question',isShipping?'Which patch preserves the shipping preview?':'Which patch preserves the legacy quote?');
+    const m=ledger.mapping;
+    put('context','Recorded Python replay · '+m.operation+' needs '+m.new_field+'. '+ledger.sibling+' still needs '+m.old_field+'. Select a patch to trace its effect.');
+    el('metadata').hidden=isShipping;
+    put('helper',isShipping?'package':'build_payload');
+    put('caller',isShipping?'send':'create_invoice');
+    put('sibling',ledger.sibling);
+    for(const row of ledger.strategies){
+      const card=add(el('cards'),'button',labels[row.strategy]);
+      card.type='button';
+      card.dataset.strategy=row.strategy;
+      card.onclick=()=>trace(row);
+      card.className='tile'+(row.failed?' bad':row.strategy===ledger.recommendation?' good':'');
+      add(card,'span',row.failed?'Rejected':row.policy==='policy_blocked_for_export'?'Export blocked':'Review suggested');
+      add(card,'small',(row.probes-row.failed)+' / '+row.probes+' payload checks passed');
+      const detail=add(el('evidence'),'details','');
+      add(detail,'summary',labels[row.strategy]+' · View diff'+(row.counterexample?' and failing input':''));
+      if(row.counterexample){
+        add(card,'small','Breaks '+row.counterexample.check);
+        detail.open=true;
+        add(detail,'pre',JSON.stringify(row.counterexample,null,2));
+      }
+      if(row.policy_reason)add(detail,'p',row.policy_reason);
+      add(detail,'pre',row.diff);
+    }
+    trace(ledger.strategies.find(r=>r.strategy==='helper_edit'));
+    const audit=ledger.test_audit;
+    if(audit.status==='completed'){
+      const table=add(el('audit'),'table','');
+      add(table,'caption',audit.test+' · Mutation audit');
+      const head=table.createTHead().insertRow();
+      for(const label of ['Deliberate change','Test result'])add(head,'th',label).scope='col';
+      const body=table.createTBody();
+      for(const mutation of audit.mutations){
+        const tr=body.insertRow();
+        add(tr,'td',mutation.mutation==='helper_key_rename'?'Rename the helper key':'Increase amount by one');
+        add(tr,'td',mutation.detected?'Caught':'Missed').className=mutation.detected?'good':'bad';
+      }
+    }else add(el('audit'),'p','Mutation audit not run. '+audit.reason+'.');
+    put('limits','Unverified: '+ledger.unverified.join(', ')+'. No export approval granted.');
+  }
+  el('invoice').onclick=()=>showDomain(false);
+  el('shipping').onclick=()=>showDomain(true);
+  showDomain(false);
   el('download').onclick=()=>{
     const url=URL.createObjectURL(new Blob([JSON.stringify(ledger,null,2)],{type:'application/json'}));
-    const link=document.createElement('a');link.href=url;link.download='tournament-ledger.json';link.click();
+    const link=document.createElement('a');link.href=url;link.download=ledger===shipping?'shipping-ledger.json':'tournament-ledger.json';link.click();
     setTimeout(()=>URL.revokeObjectURL(url),1000);
   };
   new MutationObserver(sync).observe(state,{attributes:true,attributeFilter:['aria-current','hidden']});

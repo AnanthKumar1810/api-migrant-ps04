@@ -89,6 +89,17 @@ class TournamentTests(unittest.TestCase):
         self.assertIn("function/class", adapter["policy_reason"])
         self.assertIn("def _migrant_wire_payload", adapter["diff"])
 
+    def test_bundled_ledgers_match_both_independent_examples(self):
+        import build_replay
+        bundle = build_replay.bundle()
+        start = bundle.index('{"invoice":')
+        data, _ = json.JSONDecoder().raw_decode(bundle[start:])
+        self.assertEqual(data["invoice"], tournament.compare(**self.data))
+        self.assertEqual(data["shipping"], tournament.compare(**shipping()))
+        self.assertEqual(data["shipping"]["test_audit"]["status"], "not_run")
+        self.assertEqual(data["shipping"]["sibling"], "preview")
+        self.assertEqual([row["probes"] for row in data["shipping"]["strategies"]], [4, 4, 4])
+
     def test_second_domain(self):
         report = tournament.compare(**shipping())
         helper, scoped, adapter = report["strategies"]
