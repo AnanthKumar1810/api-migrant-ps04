@@ -18,6 +18,12 @@ Use the public site with synthetic examples. Browser analysis uses a worker that
 
 The tournament replays recorded Python evidence for this example. The current request detector supports a narrowly defined whole-rupee to paise change. It does not infer currency units from arbitrary descriptions or modify uploaded projects. The existing response-side conversion is separate.
 
+## Explore a codebase
+
+Open **Explore 3D Code City** below the public replays. This pre-Winter Django 5.2 snapshot maps 115 files and 437 internal imports. Search for `models/query_utils.py` to inspect 14 direct importers. The map describes static imports. The tournament separately tests supported payloads.
+
+Browser analysis accepts up to 100 selected Python files totaling 1 MiB (1,048,576 UTF-8 bytes), with a 256,000-byte import cap per file. Folder and ZIP imports filter out hidden paths, virtual environments named `venv`, `node_modules`, `__pycache__` and non-Python files. Select a smaller subset if analysis times out. Local Studio still accepts 30 files totaling 256,000 bytes. Use Local Studio for private code regardless of size.
+
 ## What the three patches demonstrate
 
 | Strategy | Invoice payload | Legacy quote | Decision |
