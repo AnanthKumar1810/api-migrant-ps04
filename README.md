@@ -48,9 +48,11 @@ API Migrant helps you answer both questions. The payment replay checks the value
 
 ## Try it in two minutes
 
+In **Patch tournament**, switch between **Invoice · httpx** and **Shipping · requests**. Select a patch to update the interactive 2D diagram. Follow the dashed red path from `build_payload` to `create_legacy_quote`, or from `package` to `preview`, to see which caller breaks.
+
 | In Migration Studio | What to try | What you should see |
 | --- | --- | --- |
-| **Payment units** | Confirm the conversion, then change the amount. | Sending 500,000 paise restores ₹5,000. Editing the input clears confirmation. |
+| **Payment units** | Confirm the conversion, open **Inspect the request and verification**, then change the amount. | Sending 500,000 paise restores ₹5,000. Editing the input clears confirmation. |
 | **Patch tournament → Invoice** | Switch from **Shared helper** to **Call site**. | The invoice gets the new key while the legacy quote keeps the old one. |
 | **Patch tournament → Shipping** | Inspect the preview request. | Shipping needs `destination`. The preview still expects `port`. |
 | **Verification ledger** | Download the JSON for either example. | Diffs, checks, policy decisions and remaining uncertainties for the selected example. |
@@ -161,6 +163,8 @@ On Windows, substitute `py -3.12` for `python`. The server opens a browser on `1
 
 ## Reproduce the results
 
+At [`53c72af`](https://github.com/AnanthKumar1810/api-migrant-ps04/commit/53c72afb70ac82e90a060b4a8da4104afebd46cd), the selected regression suite passed **168 tests and 74 subtests** on Python 3.12.10 with pytest 9.2.0. The browser’s **8/8 demo cases** are a separate check.
+
 <details>
 <summary><strong>Generate the invoice and shipping ledgers, rebuild Studio and run regression tests</strong></summary>
 
@@ -172,7 +176,14 @@ python tournament.py --input fixtures/tournament-shipping.json > shipping-ledger
 python build_replay.py
 ```
 
-Run the selected regression suite with the Python standard library.
+To reproduce the recorded test run in a clean Python 3.12 virtual environment, use the same test selection.
+
+```sh
+python -m pip install pytest==9.2.0 requests httpx
+python -m pytest -q tests_semantic_drift.py tests_tournament.py tests_engine.py tests_benchmark.py tests_explorer.py tests_shared_payloads.py::SharedPayloadTests tests_semantics.py tests_response_workflow.py tests_model.py tests_guards.py test_workflow.py tests_privacy.py tests_browser_scope.py
+```
+
+You can also run these tests with the standard library test runner.
 
 ```sh
 python -m unittest tests_semantic_drift tests_tournament tests_engine tests_benchmark tests_explorer tests_shared_payloads.SharedPayloadTests tests_semantics tests_response_workflow tests_model tests_guards test_workflow tests_privacy tests_browser_scope
@@ -188,7 +199,7 @@ The suite checks both embedded ledgers against the Python engine, script hashes,
 | --- | --- |
 | Contracts and code | OpenAPI 3.0 JSON and supported Python request patterns. Ambiguous mappings require manual review. |
 | Payment simulation | A narrowly specified whole-rupee to paise request change. Unrecognized wording or extra schema changes stop the conversion. |
-| Public browser | Up to 100 selected Python files, 1 MiB combined and 256,000 bytes per file. Custom analysis loads Pyodide from jsDelivr. |
+| Public browser | 100 Python files · 1 MiB total · 256 KB per file (256,000 bytes). Custom analysis loads Pyodide from jsDelivr. |
 | Local Studio | Up to 30 Python files totaling 256,000 bytes. The full request also has a 1,000,000-byte limit. |
 
 Browser folder and ZIP selection skips hidden paths, `venv`, `node_modules`, `__pycache__` and non-Python files. Select a smaller set if analysis times out. A successful static check is a reason to continue reviewing and testing a patch.
