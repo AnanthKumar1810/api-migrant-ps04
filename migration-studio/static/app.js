@@ -501,14 +501,14 @@
   const {ledger, proposal, limit} = {"ledger": {"arguments": [["Ada", 42], ["Customer \u2713", 1250], ["Zero amount", 0]], "export_authorized": false, "finding_id": "e6e462ca1cfb2893", "format": "migration-studio-tournament/1", "input_hash": "8af905eff8187e88593d95914af80e7b68e257f41ed8b7b57e83bed84f9a721f", "mapping": {"confirmed": true, "new_field": "customer_display_name", "old_field": "customer_name", "operation": "POST /invoices"}, "profile": "shared-helper payload expression replay", "recommendation": "call_site", "sibling": "create_legacy_quote", "strategies": [{"behavior": "failed", "candidate_hash": "7e290d17eb90a5517b540702bed95b9dbbb5a0b3163eab62b0c448895e5fec93", "counterexample": {"arguments": ["Ada", 42], "check": "create_legacy_quote", "expected": {"amount": 42, "customer_name": "Ada"}, "observed": {"amount": 42, "customer_display_name": "Ada"}}, "decision": "rejected_counterexample", "diff": "--- a/payloads.py\n+++ b/payloads.py\n@@ -1,5 +1,5 @@\n def build_payload(name, amount):\n-    return {\"customer_name\": name, \"amount\": amount}\n+    return {\"customer_display_name\": name, \"amount\": amount}\n \n def unrelated_metadata():\n     return {\"customer_name\": \"internal label\"}\n", "failed": 3, "policy": "requires_studio_review", "policy_reason": null, "probes": 6, "strategy": "helper_edit"}, {"behavior": "passed", "candidate_hash": "b6bcd95c2fcd7535501ab5b17073e1ff935797b99e3f95b49d3bd6edba857c7b", "counterexample": null, "decision": "recommend_for_review", "diff": "--- a/client.py\n+++ b/client.py\n@@ -3,7 +3,7 @@\n \n def create_invoice(name, amount):\n     with httpx.Client(base_url=\"http://127.0.0.1:8765\", trust_env=False, timeout=2.0) as client:\n-        response = client.post(\"/invoices\", json=build_payload(name, amount))\n+        response = client.post(\"/invoices\", json={'customer_display_name': name, 'amount': amount})\n         return response.json()\n \n \n", "failed": 0, "policy": "requires_studio_review", "policy_reason": null, "probes": 6, "strategy": "call_site"}, {"behavior": "passed", "candidate_hash": "c34f2faac8f1c7b120d671060e3a9a9988287f24995951194376708b9a5cb0a9", "counterexample": null, "decision": "policy_blocked_for_export", "diff": "--- a/client.py\n+++ b/client.py\n@@ -3,9 +3,13 @@\n \n def create_invoice(name, amount):\n     with httpx.Client(base_url=\"http://127.0.0.1:8765\", trust_env=False, timeout=2.0) as client:\n-        response = client.post(\"/invoices\", json=build_payload(name, amount))\n+        response = client.post(\"/invoices\", json=_migrant_wire_payload(build_payload(name, amount)))\n         return response.json()\n \n \n def create_legacy_quote(name, amount):\n     return build_payload(name, amount)\n+\n+\n+def _migrant_wire_payload(payload):\n+    return {'customer_display_name': payload['customer_name'], 'amount': payload['amount']}\n", "failed": 0, "policy": "policy_blocked_for_export", "policy_reason": "client.py: candidate removed, renamed, added or changed a function/class signature.", "probes": 6, "strategy": "adapter"}], "test_audit": {"baseline_passed": true, "mutations": [{"detected": false, "mutation": "helper_key_rename"}, {"detected": true, "mutation": "amount_plus_one"}], "status": "completed", "test": "PayloadTests.test_values", "test_sha256": "7230d930f466f8b5ba16ff96d2766bcd2a12ee5ae50017e340c06c1d3145dde2"}, "unverified": ["HTTP execution", "other callers", "response parsing", "unprobed inputs"]}, "limit": 10000000000, "proposal": {"binding": "fa6a6d40118f95eeae9d0a5131b9ce3da991af5dd2f1daebd389c8abccafce5c", "field": "amount", "new": "Amount in paise", "old": "Amount in Indian rupees", "operation": "POST /payments"}};
   const setup = document.getElementById('setup');
   const anchor = setup || document.getElementById('view');
-  if (!anchor) return;
+  const state = setup || document.querySelector('#steps [data-step="inputs"]');
+  if (!anchor || !state) return;
   // Code city still opens the Django snapshot in its existing dialog.
   if (setup) document.getElementById('map')?.style.setProperty('display','none','important');
   const host = document.createElement('div');
   host.id = 'migration-replay';
   anchor.before(host);
   const root = host.attachShadow({mode:'open'});
-  const state = setup || document.querySelector('#steps [data-step="inputs"]');
   const sync = () => {
     host.hidden = setup ? setup.hidden : !state.hasAttribute('aria-current');
     if (host.hidden) reset();
@@ -616,7 +616,11 @@
     add(card,'small',(row.probes-row.failed)+' / '+row.probes+' payload checks passed');
     const detail=add(el('evidence'),'details','');
     add(detail,'summary',labels[row.strategy]+' · View diff'+(row.counterexample?' and failing input':''));
-    if(row.counterexample)add(detail,'pre',JSON.stringify(row.counterexample,null,2));
+    if(row.counterexample){
+      add(card,'small','Breaks '+row.counterexample.check).style.overflowWrap='anywhere';
+      detail.open=true;
+      add(detail,'pre',JSON.stringify(row.counterexample,null,2));
+    }
     if(row.policy_reason)add(detail,'p',row.policy_reason);
     add(detail,'pre',row.diff);
   }

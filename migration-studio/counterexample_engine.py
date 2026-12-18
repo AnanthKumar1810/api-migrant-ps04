@@ -1,27 +1,34 @@
 """Bounded payload probes. No imports, eval, or execution of workspace code."""
 import ast
 
-from strategy_generator import function, source
+from strategy_generator import function, literal_keys, literal_return, source
 
 
 def helper_payload(files, provenance, args):
     fn = function(files, provenance["helper_path"], provenance["helper_name"])
     names = [a.arg for a in fn.args.posonlyargs + fn.args.args]
-    return _dictionary(fn.body[-1].value, dict(zip(names, args, strict=True)))
+    return _dictionary(literal_return(fn), dict(zip(names, args, strict=True)))
 
 
 def _dictionary(node, env):
     if not isinstance(node, ast.Dict):
         raise ValueError("Expected a literal payload")
 
+    literal_keys(node)
+
     def read(expr):
         if isinstance(expr, ast.Name):
+            if expr.id not in env:
+                raise ValueError("Unknown payload variable")
             return env[expr.id]
         if isinstance(expr, ast.Constant):
             return expr.value
         if (isinstance(expr, ast.Subscript) and isinstance(expr.value, ast.Name)
                 and isinstance(expr.slice, ast.Constant)):
-            return env[expr.value.id][expr.slice.value]
+            data = env.get(expr.value.id)
+            if not isinstance(data, dict) or expr.slice.value not in data:
+                raise ValueError("Unknown payload key")
+            return data[expr.slice.value]
         raise ValueError("Unsupported value expression")
 
     return {key.value: read(expr) for key, expr in zip(node.keys, node.values, strict=True)}
@@ -41,14 +48,20 @@ def _request(files, usage, env, helper_name):
     expr = _wire(ast.parse(source(files, path)), usage)
     if isinstance(expr, ast.Dict):
         return _dictionary(expr, env)
+    if not isinstance(expr, ast.Call) or not isinstance(expr.func, ast.Name) or expr.keywords:
+        raise ValueError("Expected a direct positional payload call")
     adapter = expr.func.id == "_migrant_wire_payload"
+    if adapter and len(expr.args) != 1:
+        raise ValueError("Expected one adapter argument")
     call = expr.args[0] if adapter else expr
-    if not isinstance(call, ast.Call) or call.func.id != helper_name:
+    if (not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name)
+            or call.func.id != helper_name or call.keywords
+            or not all(isinstance(a, ast.Name) and a.id in env for a in call.args)):
         raise ValueError("Unexpected helper")
     data = helper_payload(files, usage["provenance"], [env[a.id] for a in call.args])
     if adapter:
         fn = function(files, path, expr.func.id)
-        data = _dictionary(fn.body[0].value, {"payload": data})
+        data = _dictionary(literal_return(fn), {"payload": data})
     return data
 
 
@@ -70,6 +83,9 @@ def probe(files, finding, candidates, sibling, inputs):
     """Use the confirmed key mapping as the oracle, independently of candidate edits."""
     usage = finding["usages"][0]
     original = _wire(ast.parse(source(files, usage["path"])), usage)
+    if (not isinstance(original, ast.Call) or not isinstance(original.func, ast.Name)
+            or original.keywords or not all(isinstance(a, ast.Name) for a in original.args)):
+        raise ValueError("Expected a direct helper with positional variables")
     helper = original.func.id
     names = [a.id for a in original.args]
     if not isinstance(inputs, list) or not 1 <= len(inputs) <= 32:

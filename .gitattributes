@@ -1,2 +1,4 @@
-# Preserve byte-exact fixtures, approvals and evidence across checkouts.
-* -text
+docs/index.html text eol=lf
+migration-studio/static/app.js text eol=lf
+migration-studio/winter.js text eol=lf
+migration-studio/*.py text eol=lf

@@ -3,14 +3,14 @@
   const {ledger, proposal, limit} = __WINTER_DATA__;
   const setup = document.getElementById('setup');
   const anchor = setup || document.getElementById('view');
-  if (!anchor) return;
+  const state = setup || document.querySelector('#steps [data-step="inputs"]');
+  if (!anchor || !state) return;
   // Code city still opens the Django snapshot in its existing dialog.
   if (setup) document.getElementById('map')?.style.setProperty('display','none','important');
   const host = document.createElement('div');
   host.id = 'migration-replay';
   anchor.before(host);
   const root = host.attachShadow({mode:'open'});
-  const state = setup || document.querySelector('#steps [data-step="inputs"]');
   const sync = () => {
     host.hidden = setup ? setup.hidden : !state.hasAttribute('aria-current');
     if (host.hidden) reset();
@@ -118,7 +118,11 @@
     add(card,'small',(row.probes-row.failed)+' / '+row.probes+' payload checks passed');
     const detail=add(el('evidence'),'details','');
     add(detail,'summary',labels[row.strategy]+' · View diff'+(row.counterexample?' and failing input':''));
-    if(row.counterexample)add(detail,'pre',JSON.stringify(row.counterexample,null,2));
+    if(row.counterexample){
+      add(card,'small','Breaks '+row.counterexample.check).style.overflowWrap='anywhere';
+      detail.open=true;
+      add(detail,'pre',JSON.stringify(row.counterexample,null,2));
+    }
     if(row.policy_reason)add(detail,'p',row.policy_reason);
     add(detail,'pre',row.diff);
   }

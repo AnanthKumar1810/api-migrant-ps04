@@ -37,6 +37,30 @@ def preview(place, count):
 
 
 class TournamentTests(unittest.TestCase):
+    def test_failed_blocked_strategy_retains_both_results(self):
+        rows = [dict(strategy="adapter", failed=1, policy="policy_blocked_for_export")]
+        report = tournament.ledger({}, {}, {"id": "example"}, [], "preview", {}, rows)
+        self.assertNotIn("decision", rows[0])
+        item = report["strategies"][0]
+        self.assertEqual(item["decision"], "rejected_counterexample")
+        self.assertEqual(item["policy"], "policy_blocked_for_export")
+        self.assertIsNone(report["recommendation"])
+
+    def test_unsupported_probe_shapes_are_refused(self):
+        import ast
+        import counterexample_engine as probes
+        for text in ("{x: 1}", "{**x}", "{'x': 1, 'x': 2}", "{'x': y}", "{'x': x['k']}"):
+            with self.subTest(text=text), self.assertRaises(ValueError):
+                probes._dictionary(ast.parse(text, mode="eval").body, {"x": 1})
+        for body in ("pass", "x = 1; return {'x': x}", "return x"):
+            with self.subTest(body=body), self.assertRaises(ValueError):
+                probes.helper_payload([dict(path="a.py", content="def f(x): " + body)],
+                                      dict(helper_path="a.py", helper_name="f"), [1])
+        for expr in ("x", "obj.f(x)", "f(3)", "f(y)", "_migrant_wire_payload()"):
+            with self.subTest(expr=expr), self.assertRaises(ValueError):
+                probes._request([dict(path="a.py", content=f"post(json={expr})")],
+                                dict(path="a.py", call_line=1, column=11), {"x": 1}, "f")
+
     def setUp(self):
         self.data = tournament.example()
 

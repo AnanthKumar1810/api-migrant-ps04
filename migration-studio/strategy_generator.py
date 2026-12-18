@@ -23,6 +23,22 @@ def replace(files, path, text):
     return [dict(f, content=text) if f["path"] == path else f for f in files]
 
 
+def literal_return(fn):
+    if (fn.decorator_list or len(fn.body) != 1 or not isinstance(fn.body[0], ast.Return)
+            or not isinstance(fn.body[0].value, ast.Dict)):
+        raise ValueError("Expected one direct dictionary return")
+    return fn.body[0].value
+
+
+def literal_keys(node):
+    if not all(isinstance(k, ast.Constant) and isinstance(k.value, str) for k in node.keys):
+        raise ValueError("Payload keys must be literal strings")
+    keys = {k.value: k for k in node.keys}
+    if len(keys) != len(node.keys):
+        raise ValueError("Duplicate payload key")
+    return keys
+
+
 def generate(old_spec, new_spec, workspace_files, mapping):
     """Mapping is a semantic confirmation, never authorization to execute or export."""
     if mapping.get("confirmed") is not True:
@@ -40,15 +56,18 @@ def generate(old_spec, new_spec, workspace_files, mapping):
         raise ValueError("Expected a proven shared helper")
     hp, hn = prov["helper_path"], prov["helper_name"]
     helper = function(workspace_files, hp, hn)
-    body = helper.body[-1].value
+    body = literal_return(helper)
     old, new = finding["old_field"], finding["new_field"]
-    key = next(k for k in body.keys if k.value == old)
+    keys = literal_keys(body)
+    if old not in keys or new in keys:
+        raise ValueError("Ambiguous key rename")
+    key = keys[old]
     scoped = engine.build_candidate(value, finding["id"])
     site = scoped["edits"][0]
     call = ast.parse(site["before"], mode="eval").body
     if not isinstance(call, ast.Call) or not isinstance(call.func, ast.Name):
         raise ValueError("Expected a direct payload call")
-    if not all(isinstance(a, ast.Name) for a in call.args):
+    if call.keywords or not all(isinstance(a, ast.Name) for a in call.args):
         raise ValueError("Tournament needs named arguments for reproducible probes")
     if len(set(a.id for a in call.args)) != len(call.args):
         raise ValueError("Repeated arguments are outside this probe profile")
