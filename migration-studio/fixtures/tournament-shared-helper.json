@@ -1,0 +1,29 @@
+{
+  "base": "shared-helper-project.json",
+  "mapping": {
+    "operation": "POST /invoices",
+    "old_field": "customer_name",
+    "new_field": "customer_display_name",
+    "confirmed": true
+  },
+  "additional_caller": {
+    "path": "client.py",
+    "source": "\n\ndef create_legacy_quote(name, amount):\n    return build_payload(name, amount)\n"
+  },
+  "sibling": "create_legacy_quote",
+  "inputs": [
+    [
+      "Ada",
+      42
+    ],
+    [
+      "Customer ✓",
+      1250
+    ],
+    [
+      "Zero amount",
+      0
+    ]
+  ],
+  "note": "Synthetic comparison. Mapping confirmation applies only to this example."
+}
