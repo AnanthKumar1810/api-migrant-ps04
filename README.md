@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/img/api-migrant.svg" width="88" height="88" alt="API Migrant logo" />
+<img src="docs/img/api-migrant.svg" width="76" height="76" alt="API Migrant logo" />
 
 # API Migrant
 
@@ -8,9 +8,14 @@
 
 Compare two OpenAPI contracts, trace the affected Python request and review competing fixes side by side.
 
-[**Open Winter Studio**](https://api-migrant-winter.vercel.app/) · [**Run locally**](#run-locally) · [Try the examples](#try-it-in-two-minutes) · [How it works](#how-it-works) · [Documentation](#documentation)
+[![Python 3.12+](https://img.shields.io/badge/Python-3.12%2B-3776AB?logo=python&logoColor=white)](#run-locally)
+[![OpenAPI 3.0](https://img.shields.io/badge/OpenAPI-3.0-176B5C?logo=openapiinitiative&logoColor=white)](#supported-scope)
+[![MIT License](https://img.shields.io/badge/License-MIT-334155)](LICENSE)
+[![Live Winter demo](https://img.shields.io/badge/Live_demo-Winter-087A68)](https://api-migrant-winter.vercel.app/)
 
-Start with **Payment units**. For every example shown below, use the [local Winter build](#run-locally). No sign-up, source files or API key required.
+[**Open Winter Studio**](https://api-migrant-winter.vercel.app/) · [**Run locally**](#run-locally) · [Try the examples](#try-it-in-two-minutes) · [How it works](#how-it-works) · [Winter changes](https://github.com/AnanthKumar1810/api-migrant-ps04/compare/b1283004ac99eef016b04316c0433ee011d6ff94...feature/winter-verification-engine) · [Documentation](#documentation)
+
+Start with **Payment units**. No sign-up, source files or API key required. The [local Winter build](#run-locally) includes every example below.
 
 <br />
 
@@ -92,7 +97,17 @@ The existing invoice test, `PayloadTests.test_values`, checked the values in the
 | Rename the helper key | Missed | The values survived under a different key. |
 | Increase the amount by one | Caught | The test could detect a changed amount. |
 
-Shipping has no registered mutation test. Its ledger explicitly reports `not_run`. The payload probes do not establish end-to-end HTTP behavior, response parsing, other callers or untested inputs.
+Shipping has no registered mutation test. Its ledger explicitly reports `not_run`.
+
+### What the verification ledger covers
+
+| Verified for the example | Outside the checks |
+| --- | --- |
+| The request payload matches the expected keys and values for each passing input. | Sending the HTTP request and parsing the response. |
+| The named sibling caller keeps its expected payload for each passing input. | Other callers and inputs outside the recorded cases. |
+| Each candidate is checked against the export policy. | Permission to export. Every tournament ledger records `"export_authorized": false`. |
+
+A recommendation means the patch is ready for review. [Inspect the ledger implementation](migration-studio/verification_ledger.py).
 
 ## How it works
 
@@ -187,6 +202,13 @@ Browser folder and ZIP selection skips hidden paths, `venv`, `node_modules`, `__
 | Inspect the patch decision | [Strategy generator](migration-studio/strategy_generator.py) · [Payload probes](migration-studio/counterexample_engine.py) · [Export policy](migration-studio/candidate_validation.py) |
 | Verify the evidence | [Mutation audit](migration-studio/test_blindness.py) · [Ledger](migration-studio/verification_ledger.py) · [Payment detector](migration-studio/semantic_drift.py) |
 | Work on Studio | [Replay UI](migration-studio/winter.js) · [Build script](migration-studio/build_replay.py) · [Contributing](GUIDE.md#contributing) · [MIT License](LICENSE) |
+
+## Roadmap
+
+- **Local CLI** — Package the tournament so developers can compare patches and save a ledger from a single command.
+- **Python tracing** — Follow payloads through additional helper calls and variable aliases.
+- **Response handling** — Trace changed response fields to the calculations that use them.
+- **Pull request checks** — Publish a short summary of failing inputs and policy decisions through GitHub Actions.
 
 ## Project history and disclosure
 
